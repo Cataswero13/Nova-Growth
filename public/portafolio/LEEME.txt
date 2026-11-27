@@ -1,0 +1,2 @@
+Guarda aquí las capturas de tus proyectos (JPG o WebP, 1200x900 px aprox.).
+Luego escribe la ruta en src/content.ts → portfolio.items[].image, por ejemplo "/portafolio/mi-proyecto.jpg".

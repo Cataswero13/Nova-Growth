@@ -1,0 +1,2 @@
+Guarda aquí tu reel como reel.mp4 (vertical 9:16, idealmente menos de 8 MB, sin audio).
+Luego escribe en src/content.ts → reel.src: "/video/reel.mp4"
