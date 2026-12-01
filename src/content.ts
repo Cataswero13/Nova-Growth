@@ -299,9 +299,9 @@ export const reel = {
   title: "Videos que hacen que te elijan",
   subtitle:
     "Grabamos y editamos videos promocionales, recorridos narrados de espacios en renta y shorts para TikTok, Instagram y Facebook.",
-  // [RUTA O LINK DE TU REEL] Sube tu video a /public/video/reel.mp4 y escribe aquí "/video/reel.mp4"
-  src: "",
-  poster: "", // opcional: "/video/reel-poster.jpg"
+  // Para cambiar el reel: reemplaza /public/video/reel.mp4 (vertical 9:16, idealmente menos de 8 MB)
+  src: "/video/reel.mp4",
+  poster: "/video/reel-poster.jpg",
 };
 
 // ------------------------------------------------------------

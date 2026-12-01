@@ -2,6 +2,7 @@ import { reel } from "@/content";
 import { Container, SectionHeading } from "../ui/Section";
 import { Play, Sparkle } from "../ui/Icons";
 import WhatsAppButton from "../ui/WhatsAppButton";
+import ReelVideo from "../ReelVideo";
 
 export default function Reel() {
   return (
@@ -28,17 +29,7 @@ export default function Reel() {
             <div aria-hidden className="absolute -inset-10 rounded-full bg-gold/10 blur-[80px]" />
             <div className="relative aspect-[9/16] overflow-hidden rounded-[2rem] border border-white/15 bg-navy shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)]">
               {reel.src ? (
-                <video
-                  className="h-full w-full object-cover"
-                  src={reel.src}
-                  poster={reel.poster || undefined}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  aria-label="Reel de trabajos de contenido de Nova Growth"
-                />
+                <ReelVideo src={reel.src} poster={reel.poster || undefined} label="Reel de trabajos de contenido de Nova Growth: videos para Casa el Mangrullo y otras marcas" />
               ) : (
                 // Marcador de posición mientras subes tu reel
                 <div className="relative flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
