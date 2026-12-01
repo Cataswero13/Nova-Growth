@@ -27,8 +27,8 @@ export const site = {
 export const contact = {
   whatsappDisplay: "55 8452 9265",
   whatsappNumber: "525584529265", // formato internacional sin "+" ni espacios
-  email: "[TU CORREO]",
-  city: "[TU CIUDAD]",
+  email: "catas2619@icloud.com",
+  city: "CDMX",
   country: "México",
   // Tiempo de respuesta que prometes por WhatsApp
   responseTime: "[X horas]",
@@ -318,33 +318,34 @@ export const portfolio = {
   subtitle: "Trabajo real con marcas reales. Los conceptos de arriba son ejemplos; esto es lo que ya entregamos.",
   items: [
     {
-      placeholder: true,
-      name: "[NOMBRE DE LA MARCA]",
-      industry: "[GIRO: inmobiliaria, gym, restaurante...]",
-      work: "[QUÉ HICIMOS: recorrido narrado en video]",
+      placeholder: false,
+      name: "Quinta Rubi",
+      industry: "Villa vacacional · Oaxtepec, Morelos",
+      work: "Página web con recorrido en video, galería y reservas en línea.",
       result: "", // solo si es real, ej. "más mensajes por WhatsApp"
-      link: "",
-      image: "",
+      link: "https://quinta-rubi.vercel.app",
+      image: "/portafolio/quinta-rubi.jpg",
     },
     {
-      placeholder: true,
-      name: "[NOMBRE DE LA MARCA]",
-      industry: "[GIRO]",
-      work: "[QUÉ HICIMOS: shorts para TikTok e Instagram]",
+      placeholder: false,
+      name: "Casa el Mangrullo",
+      industry: "Hospedaje y jardín para eventos · Tlalpan, CDMX",
+      work: "Página web con habitaciones, eventos y reservas directas por WhatsApp.",
       result: "",
-      link: "",
-      image: "",
+      link: "https://casa-el-mangrullo.vercel.app/#inicio",
+      image: "/portafolio/casa-el-mangrullo.jpg",
     },
     {
-      placeholder: true,
-      name: "[NOMBRE DE LA MARCA]",
-      industry: "[GIRO]",
-      work: "[QUÉ HICIMOS: página web / automatización]",
+      placeholder: false,
+      name: "Cariocas F.C.",
+      industry: "Fútbol y entrenamiento funcional · Querétaro",
+      work: "Página web con video, clases, horarios y agenda por WhatsApp.",
       result: "",
-      link: "",
-      image: "",
+      link: "https://cariocasfc.github.io/cariocasfuntionaleffect/",
+      image: "/portafolio/cariocas.jpg",
     },
   ],
+  // Mientras placeholder sea true, el testimonio NO se muestra en la página.
   testimonial: {
     placeholder: true,
     quote: "[TESTIMONIO DE CLIENTE]",

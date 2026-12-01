@@ -1,13 +1,7 @@
 import Link from "next/link";
 import { contact, footer, nav, site } from "@/content";
 import Logo from "./ui/Logo";
-import { Facebook, Instagram, Mail, Pin, TikTok, WhatsApp } from "./ui/Icons";
-
-const socials = [
-  { key: "instagram", label: "Instagram", Icon: Instagram },
-  { key: "tiktok", label: "TikTok", Icon: TikTok },
-  { key: "facebook", label: "Facebook", Icon: Facebook },
-] as const;
+import { Mail, Pin, WhatsApp } from "./ui/Icons";
 
 export default function Footer() {
   const year = 2026;
@@ -17,25 +11,17 @@ export default function Footer() {
         <div>
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-haze">{footer.blurb}</p>
-          <ul className="mt-6 flex gap-3">
-            {socials.map(({ key, label, Icon }) => {
-              const s = contact.social[key];
-              return (
-                <li key={key}>
-                  <a
-                    href={s.url || "#"}
-                    target={s.url ? "_blank" : undefined}
-                    rel="noopener noreferrer"
-                    aria-label={`${label} ${s.handle}`}
-                    title={s.handle}
-                    className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/75 transition hover:border-gold hover:text-gold"
-                  >
-                    <Icon className="h-5 w-5" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          {/* Redes sociales ocultas por ahora: solo WhatsApp. Para volver a mostrarlas, restaura la lista con contact.social. */}
+          <a
+            href={`https://wa.me/${contact.whatsappNumber}`}
+            data-wa-message="Hola Nova Growth, quiero agendar mi diagnóstico gratis."
+            data-wa-source="footer"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/85 transition hover:border-gold hover:text-gold-light"
+          >
+            <WhatsApp className="h-4 w-4 text-[#25D366]" /> Escríbenos por WhatsApp
+          </a>
         </div>
 
         <nav aria-label="Pie de página">
