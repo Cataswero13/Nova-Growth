@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { site, contact } from "@/content";
+import { siteUrl } from "@/lib/site-url";
 import Analytics from "@/components/Analytics";
 import ClientEffects from "@/components/ClientEffects";
 
@@ -14,7 +15,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(siteUrl),
   title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: site.locale,
-    url: site.url,
+    url: siteUrl,
     siteName: site.name,
     title: site.title,
     description: site.description,
@@ -43,9 +44,9 @@ const jsonLd = {
   "@type": "ProfessionalService",
   name: site.name,
   description: site.description,
-  url: site.url,
-  logo: `${site.url}/logo.svg`,
-  image: `${site.url}/opengraph-image`,
+  url: siteUrl,
+  logo: `${siteUrl}/logo.svg`,
+  image: `${siteUrl}/opengraph-image`,
   telephone: `+${contact.whatsappNumber}`,
   ...(contact.email.startsWith("[") ? {} : { email: contact.email }),
   address: {

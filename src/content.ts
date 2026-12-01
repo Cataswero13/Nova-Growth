@@ -16,11 +16,12 @@
 export const site = {
   name: "Nova Growth",
   tagline: "Consultoría de crecimiento digital",
-  // [TU DOMINIO] Cambia esto por tu dominio real cuando lo conectes en Vercel.
-  url: "https://www.novagrowth.mx",
-  title: "Nova Growth | Consultoría de crecimiento digital en México",
+  // Tu dominio propio, ej. "https://www.novagrowth.mx".
+  // Déjalo vacío ("") y en Vercel se usa sola la dirección de tu proyecto (.vercel.app o tu dominio conectado).
+  url: "",
+  title: "Nova Growth · Vende más por la vía digital",
   description:
-    "Páginas web, automatización con IA, contenido y estrategia para que tu negocio venda más por la vía digital. Agenda tu diagnóstico gratis de 30 minutos por WhatsApp.",
+    "Páginas web, automatización con IA, videos y estrategia para que tu negocio venda más. Agenda tu diagnóstico gratis de 30 minutos por WhatsApp.",
   locale: "es_MX",
 };
 
