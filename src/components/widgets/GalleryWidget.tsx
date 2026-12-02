@@ -9,15 +9,19 @@ import RestaurantSite from "../mockups/RestaurantSite";
 import CoachSite from "../mockups/CoachSite";
 import StoreSite from "../mockups/StoreSite";
 import RealEstateSite from "../mockups/RealEstateSite";
+import CompanySite from "../mockups/CompanySite";
+import LocalBusinessSite from "../mockups/LocalBusinessSite";
 import { Check } from "../ui/Icons";
 import WhatsAppButton from "../ui/WhatsAppButton";
 
 const sites = [
-  { key: "gym", label: "Gym", url: "pulsostudio.mx", Comp: GymSite, features: ["Horario de clases", "Reservas en línea", "Membresías"] },
-  { key: "restaurante", label: "Restaurante", url: "casaolivo.mx", Comp: RestaurantSite, features: ["Menú digital", "Pedidos por WhatsApp", "Reservaciones"] },
-  { key: "coach", label: "Coach", url: "elevar.coach", Comp: CoachSite, features: ["Sesiones 1 a 1", "Venta de curso", "Agenda automática"] },
-  { key: "tienda", label: "Tienda", url: "raizcafe.mx", Comp: StoreSite, features: ["Catálogo", "Carrito de compra", "Envíos a todo México"] },
-  { key: "inmobiliaria", label: "Inmobiliaria", url: "bahiarentas.mx", Comp: RealEstateSite, features: ["Propiedades", "Buscador de fechas", "Recorrido en video"] },
+  { key: "empresa", label: "Empresa", phrase: "una empresa", url: "vertice.com.mx", Comp: CompanySite, features: ["Cotizador en línea", "Servicios y casos", "Formulario para ventas"] },
+  { key: "negocio", label: "Negocio local", phrase: "un negocio local", url: "sonriemas.mx", Comp: LocalBusinessSite, features: ["Precios claros", "Citas por WhatsApp", "Ubicación y horarios"] },
+  { key: "tienda", label: "Tienda digital", phrase: "una tienda digital", url: "raizcafe.mx", Comp: StoreSite, features: ["Catálogo", "Carrito de compra", "Envíos a todo México"] },
+  { key: "marca", label: "Marca personal", phrase: "una marca personal", url: "elevar.coach", Comp: CoachSite, features: ["Sesiones 1 a 1", "Venta de curso", "Agenda automática"] },
+  { key: "gym", label: "Gym", phrase: "un gym", url: "pulsostudio.mx", Comp: GymSite, features: ["Horario de clases", "Reservas en línea", "Membresías"] },
+  { key: "restaurante", label: "Restaurante", phrase: "un restaurante", url: "casaolivo.mx", Comp: RestaurantSite, features: ["Menú digital", "Pedidos por WhatsApp", "Reservaciones"] },
+  { key: "inmobiliaria", label: "Inmobiliaria", phrase: "una inmobiliaria", url: "bahiarentas.mx", Comp: RealEstateSite, features: ["Propiedades", "Buscador de fechas", "Recorrido en video"] },
 ];
 
 export default function GalleryWidget() {
@@ -114,7 +118,7 @@ export default function GalleryWidget() {
                   <p className="mt-6 hidden text-sm text-haze sm:block">Pasa el mouse sobre la pantalla para pausar el recorrido.</p>
                   <WhatsAppButton
                     source={`galeria-${site.key}`}
-                    message={`Hola Nova Growth, me gustó el ejemplo de página para ${site.label.toLowerCase()}. Quiero una para mi negocio.`}
+                    message={`Hola Nova Growth, me gustó el ejemplo de página para ${site.phrase}. Quiero una para mi negocio.`}
                     className="mt-6"
                   >
                     Quiero una así
