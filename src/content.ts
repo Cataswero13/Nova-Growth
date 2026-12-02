@@ -26,8 +26,8 @@ export const site = {
 };
 
 export const contact = {
-  whatsappDisplay: "55 8452 9265",
-  whatsappNumber: "525584529265", // formato internacional sin "+" ni espacios
+  whatsappDisplay: "56 6651 1658",
+  whatsappNumber: "525666511658", // formato internacional sin "+" ni espacios
   email: "catas2619@icloud.com",
   city: "CDMX",
   country: "México",
