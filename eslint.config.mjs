@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // App de fidelización: proyecto independiente con su propio ESLint.
+    "fidelidad/**",
   ]),
 ]);
 

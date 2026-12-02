@@ -56,3 +56,9 @@ src/
 ```
 
 Comandos: `npm run dev` (desarrollo) · `npm run build` (compilar) · `npm run lint` (revisar código).
+
+---
+
+## App de fidelización para cafeterías
+
+La carpeta **`fidelidad/`** contiene un proyecto independiente (tarjeta de sellos digital con Supabase). Instrucciones en [`fidelidad/README.md`](fidelidad/README.md). En Vercel se despliega como un proyecto aparte con *Root Directory* = `fidelidad`.

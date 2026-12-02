@@ -1,0 +1,125 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getOwnerContext, requireBusiness } from "@/lib/auth";
+import { isHexColor } from "@/lib/color";
+import { COUNTRY_CODES, TIMEZONES } from "@/lib/constants";
+import { SUPABASE_URL } from "@/lib/env";
+import { errorMessage } from "@/lib/errors";
+import { isValidSlug, slugify } from "@/lib/slug";
+import { formError, type ActionState } from "@/lib/types";
+
+type BusinessResult = { ok: boolean; message?: string; id?: string };
+
+function parseBusiness(formData: FormData) {
+  const name = String(formData.get("name") ?? "").trim();
+  const slug = slugify(String(formData.get("slug") ?? "") || name);
+  const color = String(formData.get("color") ?? "").toLowerCase();
+  const stamps = Number(formData.get("stamps_required"));
+  const reward = String(formData.get("reward_text") ?? "").trim();
+  const timezone = String(formData.get("timezone") ?? "America/Mexico_City");
+  const country = String(formData.get("country_code") ?? "52");
+
+  if (name.length < 2 || name.length > 80) return { error: "El nombre debe tener entre 2 y 80 caracteres." };
+  if (!isValidSlug(slug)) return { error: "La dirección debe tener de 3 a 40 letras, números o guiones." };
+  if (!isHexColor(color)) return { error: "Elige un color válido." };
+  if (!Number.isInteger(stamps) || stamps < 3 || stamps > 20) return { error: "Los sellos deben ser entre 3 y 20." };
+  if (reward.length < 2 || reward.length > 120) return { error: "Describe la recompensa (2 a 120 caracteres)." };
+  if (!TIMEZONES.some((t) => t.value === timezone)) return { error: "Zona horaria no válida." };
+  if (!COUNTRY_CODES.some((c) => c.code === country)) return { error: "Código de país no válido." };
+
+  return {
+    values: { name, slug, color, stamps_required: stamps, reward_text: reward, timezone, country_code: country },
+  };
+}
+
+function dbError(code: string | undefined, message: string | undefined) {
+  if (code === "23505") return "Esa dirección ya la usa otro negocio. Prueba con otra.";
+  return message ?? "No se pudo guardar.";
+}
+
+export async function createBusiness(formData: FormData): Promise<BusinessResult> {
+  const { supabase, user, business } = await getOwnerContext();
+  if (!user) return { ok: false, message: "Tu sesión expiró. Vuelve a entrar." };
+  if (business) return { ok: true, id: business.id };
+
+  const parsed = parseBusiness(formData);
+  if ("error" in parsed) return { ok: false, message: parsed.error };
+
+  const { data, error } = await supabase
+    .from("businesses")
+    .insert({ ...parsed.values, owner_id: user.id })
+    .select("id")
+    .single();
+  if (error) return { ok: false, message: dbError(error.code, error.message) };
+
+  revalidatePath("/panel", "layout");
+  return { ok: true, id: data.id };
+}
+
+export async function updateBusiness(formData: FormData): Promise<BusinessResult> {
+  const { supabase, business } = await requireBusiness();
+  const parsed = parseBusiness(formData);
+  if ("error" in parsed) return { ok: false, message: parsed.error };
+
+  const { error } = await supabase.from("businesses").update(parsed.values).eq("id", business.id);
+  if (error) return { ok: false, message: dbError(error.code, error.message) };
+
+  revalidatePath("/panel", "layout");
+  return { ok: true, id: business.id, message: "Cambios guardados." };
+}
+
+/** Guarda la URL del logo ya subido a Storage (desde el navegador). */
+export async function setBusinessLogo(url: string | null): Promise<BusinessResult> {
+  const { supabase, business } = await requireBusiness();
+  const prefix = `${SUPABASE_URL}/storage/v1/object/public/logos/${business.id}/`;
+  if (url !== null && !url.startsWith(prefix)) return { ok: false, message: "Logo no válido." };
+
+  const { error } = await supabase.from("businesses").update({ logo_url: url }).eq("id", business.id);
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/panel", "layout");
+  return { ok: true };
+}
+
+export async function saveWinbackMessage(text: string): Promise<ActionState> {
+  const { supabase, business } = await requireBusiness();
+  const message = text.trim().slice(0, 600);
+  if (!message) return { ok: false, message: "El mensaje no puede estar vacío." };
+  const { error } = await supabase.from("businesses").update({ winback_message: message }).eq("id", business.id);
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/panel/riesgo");
+  return { ok: true, message: "Mensaje guardado como predeterminado." };
+}
+
+// ---------------------------------------------------------------- Equipo
+
+export async function createStaff(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase, business } = await requireBusiness();
+  const name = String(formData.get("name") ?? "").trim();
+  const pin = String(formData.get("pin") ?? "").trim();
+  const { data, error } = await supabase.rpc("create_staff", { p_business_id: business.id, p_name: name, p_pin: pin });
+  if (error || !data?.ok) return formError(errorMessage(data?.error), formData);
+  revalidatePath("/panel/equipo");
+  return { ok: true, message: `${name} ya puede entrar con su PIN.` };
+}
+
+export async function setStaffPin(staffId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireBusiness();
+  const pin = String(formData.get("pin") ?? "").trim();
+  const { data, error } = await supabase.rpc("set_staff_pin", { p_staff_id: staffId, p_pin: pin });
+  if (error || !data?.ok) return { ok: false, message: errorMessage(data?.error) };
+  return { ok: true, message: "PIN actualizado. Se cerraron sus sesiones abiertas." };
+}
+
+export async function setStaffActive(staffId: string, active: boolean) {
+  const { supabase } = await requireBusiness();
+  await supabase.from("staff").update({ active }).eq("id", staffId);
+  revalidatePath("/panel/equipo");
+}
+
+export async function deleteStaff(staffId: string) {
+  const { supabase } = await requireBusiness();
+  // El historial conserva el nombre del empleado (stamps.staff_name).
+  await supabase.from("staff").delete().eq("id", staffId);
+  revalidatePath("/panel/equipo");
+}
