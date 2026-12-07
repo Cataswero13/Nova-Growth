@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { StampGrid } from "@/components/StampGrid";
-import { CameraIcon, CupIcon, QrIcon, UsersIcon } from "@/components/icons";
-import { APP_NAME, APP_TAGLINE } from "@/lib/app";
+import { CameraIcon, QrIcon, UsersIcon } from "@/components/icons";
+import { SellitoLogo } from "@/components/Logo";
+import { APP_TAGLINE } from "@/lib/app";
 
 const STEPS = [
   { Icon: QrIcon, title: "Imprime tu QR", text: "Tus clientes lo escanean y reciben su tarjeta al instante. Sin apps ni contraseñas." },
@@ -13,10 +14,7 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-md px-5 pb-12 pt-6">
       <header className="flex items-center justify-between">
-        <span className="flex items-center gap-2 text-cafe">
-          <CupIcon className="h-7 w-7" />
-          <span className="text-xl font-bold">{APP_NAME}</span>
-        </span>
+        <SellitoLogo />
         <Link href="/entrar" className="btn btn-ghost btn-sm">Entrar</Link>
       </header>
 
@@ -35,7 +33,7 @@ export default function Home() {
         </div>
 
         <div className="mt-10 grid gap-3">
-          <Link href="/registro" className="btn btn-primary w-full text-lg">Crear mi tarjeta gratis</Link>
+          <Link href="/registro" className="btn btn-primary w-full text-lg">Crear la tarjeta de mi café</Link>
           <Link href="/barista" className="btn btn-secondary w-full">Soy barista</Link>
         </div>
       </section>
@@ -53,6 +51,11 @@ export default function Home() {
           </div>
         ))}
       </section>
+
+      <footer className="mt-12 flex justify-center gap-4 text-xs text-muted">
+        <Link href="/privacidad" className="underline">Aviso de privacidad</Link>
+        <Link href="/terminos" className="underline">Términos de uso</Link>
+      </footer>
     </main>
   );
 }

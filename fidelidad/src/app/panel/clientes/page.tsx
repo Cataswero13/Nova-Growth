@@ -53,7 +53,8 @@ export default async function CustomersPage({ searchParams }: PageProps<"/panel/
                     {c.name} {birthdayMonth && <span title="Cumple este mes">🎂</span>}
                   </p>
                   <p className="truncate text-xs text-muted">
-                    {formatPhone(c.whatsapp)} · cumple {formatBirthday(c.birthday)}
+                    {formatPhone(c.whatsapp)}
+                    {c.birthday && ` · cumple ${formatBirthday(c.birthday)}`}
                   </p>
                   <p className="text-xs text-muted">
                     {plural(c.card?.total_stamps ?? 0, "visita")} · {Math.min(c.card?.stamps_count ?? 0, business.stamps_required)}/

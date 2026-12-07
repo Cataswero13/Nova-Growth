@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -57,8 +58,10 @@ export function SignupForm({
       </div>
 
       <div>
-        <label htmlFor="birthday" className="label">Fecha de cumpleaños</label>
-        <input id="birthday" name="birthday" type="date" defaultValue={state?.fields?.birthday} required max={today} min="1900-01-01" className="input" />
+        <label htmlFor="birthday" className="label">
+          Fecha de cumpleaños <span className="font-normal text-muted">(opcional)</span>
+        </label>
+        <input id="birthday" name="birthday" type="date" defaultValue={state?.fields?.birthday} max={today} min="1900-01-01" className="input" />
         <p className="hint">Para darte una sorpresa en tu mes 🎂</p>
       </div>
 
@@ -74,7 +77,10 @@ export function SignupForm({
 
       <p className="text-center text-xs leading-relaxed text-muted">
         Al registrarte aceptas que {businessName} guarde estos datos para tu tarjeta de sellos y pueda escribirte por
-        WhatsApp. No necesitas contraseña.
+        WhatsApp. No necesitas contraseña.{" "}
+        <Link href="/privacidad" target="_blank" className="underline">
+          Aviso de privacidad
+        </Link>
       </p>
     </form>
   );

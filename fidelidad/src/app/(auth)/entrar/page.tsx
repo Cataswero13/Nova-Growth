@@ -23,7 +23,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/entrar">)
           <Link href="/recuperar" className="text-cafe underline">¿Olvidaste tu contraseña?</Link>
         </p>
         <p className="text-muted">
-          ¿No tienes cuenta? <Link href="/registro" className="font-semibold text-cafe underline">Regístrate gratis</Link>
+          ¿No tienes cuenta? <Link href="/registro" className="font-semibold text-cafe underline">Regístrate</Link>
         </p>
         <p className="text-muted">
           ¿Eres barista? <Link href="/barista" className="text-cafe underline">Entra con tu PIN</Link>

@@ -11,18 +11,18 @@ export async function registerCustomer(slug: string, _prev: ActionState, formDat
   const name = String(formData.get("name") ?? "").trim();
   const country = String(formData.get("country") ?? "52");
   const whatsapp = String(formData.get("whatsapp") ?? "");
-  const birthday = String(formData.get("birthday") ?? "");
+  const birthday = String(formData.get("birthday") ?? "").trim();
 
   if (!name) return formError("Escribe tu nombre.", formData);
   if (whatsapp.replace(/\D/g, "").length < 7) return formError(errorMessage("whatsapp_invalido"), formData);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return formError("Elige tu fecha de cumpleaños.", formData);
+  if (birthday && !/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return formError(errorMessage("cumple_invalido"), formData);
 
   const { data, error } = await createAnonClient().rpc("register_customer", {
     p_slug: slug,
     p_name: name,
     p_country_code: country,
     p_whatsapp: whatsapp,
-    p_birthday: birthday,
+    p_birthday: birthday || null,
   });
 
   if (error || !data?.ok) return formError(errorMessage(data?.error), formData);
