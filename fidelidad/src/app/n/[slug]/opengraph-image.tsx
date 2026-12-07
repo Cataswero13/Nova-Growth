@@ -21,12 +21,12 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", background: business.color, color: fg, display: "flex", flexDirection: "column", padding: 70 }}>
+      <div style={{ width: "100%", height: "100%", background: business.color, color: fg, display: "flex", flexDirection: "column", padding: "60px 70px", position: "relative" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
           {logo ? (
-            <img alt="" src={logo} width={170} height={170} style={{ borderRadius: 170, background: "#fff", objectFit: "cover" }} />
+            <img alt="" src={logo} width={150} height={150} style={{ borderRadius: 150, background: "#fff", objectFit: "cover" }} />
           ) : (
-            <div style={{ width: 170, height: 170, borderRadius: 170, background: SELLITO_CREMA, color: business.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, fontWeight: 700 }}>
+            <div style={{ width: 150, height: 150, borderRadius: 150, background: SELLITO_CREMA, color: business.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, fontWeight: 700 }}>
               {initials(business.name)}
             </div>
           )}
@@ -36,19 +36,21 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 50, background: "#fff", color: "#23180f", borderRadius: 36, padding: "36px 44px", gap: 24 }}>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 36, background: "#fff", color: "#23180f", borderRadius: 36, padding: "28px 40px", gap: 20 }}>
           <div style={{ display: "flex", gap: 18 }}>
             {Array.from({ length: dots }, (_, i) => (
-              <div key={i} style={{ width: 62, height: 62, borderRadius: 62, border: `5px solid ${business.color}`, background: i < 3 ? business.color : "transparent" }} />
+              <div key={i} style={{ width: 54, height: 54, borderRadius: 54, border: `5px solid ${business.color}`, background: i < 3 ? business.color : "transparent" }} />
             ))}
           </div>
-          <div style={{ fontSize: 38, display: "flex" }}>
+          <div style={{ fontSize: 36, display: "flex", flexWrap: "wrap", lineHeight: 1.25 }}>
             Junta {business.stamps_required} sellos y llévate:&nbsp;<strong>{business.reward_text}</strong>
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: "auto", fontSize: 28, opacity: 0.9 }}>
-          <img alt="" src={sellitoMarkDataUri()} width={44} height={44} />
+        <div style={{ display: "flex", alignItems: "center", gap: 14, position: "absolute", left: 70, bottom: 36, fontSize: 28, opacity: 0.9 }}>
+          <div style={{ width: 52, height: 52, borderRadius: 52, background: SELLITO_CREMA, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <img alt="" src={sellitoMarkDataUri()} width={42} height={42} />
+          </div>
           Regístrate en 20 segundos · Sellito
         </div>
       </div>
