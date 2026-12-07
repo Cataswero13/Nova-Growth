@@ -7,7 +7,15 @@ import type { PublicBusiness } from "@/lib/types";
 import { baristaLogin } from "../../barista/actions";
 import { PinPad } from "./PinPad";
 
-export const metadata: Metadata = { title: "Acceso de barista", robots: { index: false } };
+export async function generateMetadata({ params }: PageProps<"/b/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    title: "Acceso de barista",
+    robots: { index: false },
+    manifest: `/b/${slug}/manifest.webmanifest`,
+    appleWebApp: { capable: true, title: "Barista" },
+  };
+}
 
 export default async function BaristaLoginPage({ params }: PageProps<"/b/[slug]">) {
   const { slug } = await params;

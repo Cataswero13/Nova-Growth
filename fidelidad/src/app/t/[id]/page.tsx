@@ -20,10 +20,16 @@ const getCard = cache(async (id: string) => {
 });
 
 export async function generateMetadata({ params }: PageProps<"/t/[id]">): Promise<Metadata> {
-  const card = await getCard((await params).id);
+  const { id } = await params;
+  const card = await getCard(id);
+  if (!card) return { title: "Tarjeta no encontrada", robots: { index: false, follow: false } };
   return {
-    title: card ? `Mi tarjeta · ${card.business.name}` : "Tarjeta no encontrada",
+    title: `Mi tarjeta · ${card.business.name}`,
     robots: { index: false, follow: false },
+    // Al agregarla a la pantalla de inicio se ve con el logo y nombre del negocio.
+    manifest: `/t/${id}/manifest.webmanifest`,
+    icons: { apple: `/t/${id}/icono?s=180` },
+    appleWebApp: { capable: true, title: card.business.name },
   };
 }
 

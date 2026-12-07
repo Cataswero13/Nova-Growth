@@ -7,7 +7,12 @@ import { slugify } from "@/lib/slug";
 import { baristaLogout } from "./actions";
 import { Scanner } from "./Scanner";
 
-export const metadata: Metadata = { title: "Barista", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Barista",
+  robots: { index: false },
+  manifest: "/barista/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Barista" },
+};
 
 async function goToBusiness(formData: FormData) {
   "use server";
