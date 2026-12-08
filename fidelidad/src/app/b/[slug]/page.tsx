@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { BusinessLogo } from "@/components/BusinessLogo";
+import { getBaristaSession } from "@/lib/barista";
+import { createAnonClient } from "@/lib/supabase/server";
+import type { PublicBusiness } from "@/lib/types";
+import { baristaLogin } from "../../barista/actions";
+import { PinPad } from "./PinPad";
+
+export async function generateMetadata({ params }: PageProps<"/b/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    title: "Acceso de barista",
+    robots: { index: false },
+    manifest: `/b/${slug}/manifest.webmanifest`,
+    appleWebApp: { capable: true, title: "Barista" },
+  };
+}
+
+export default async function BaristaLoginPage({ params }: PageProps<"/b/[slug]">) {
+  const { slug } = await params;
+  const { data } = await createAnonClient().rpc("get_public_business", { p_slug: slug });
+  const business = ((data as PublicBusiness[] | null) ?? [])[0];
+  if (!business) notFound();
+
+  const session = await getBaristaSession();
+  if (session?.business.slug === business.slug) redirect("/barista");
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
+      <div className="mb-8 text-center">
+        <BusinessLogo name={business.name} logoUrl={business.logo_url} color={business.color} size={72} className="mx-auto" />
+        <h1 className="mt-3 text-xl font-bold">{business.name}</h1>
+        <p className="text-muted">Escribe tu PIN de barista</p>
+      </div>
+      <PinPad action={baristaLogin.bind(null, business.slug)} color={business.color} />
+    </main>
+  );
+}

@@ -1,0 +1,101 @@
+export type Business = {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  color: string;
+  stamps_required: number;
+  reward_text: string;
+  timezone: string;
+  country_code: string;
+  winback_message: string;
+  created_at: string;
+};
+
+export const BUSINESS_COLUMNS =
+  "id, owner_id, name, slug, logo_url, color, stamps_required, reward_text, timezone, country_code, winback_message, created_at";
+
+/** Lo que cualquiera puede ver de un negocio (página /n/[slug]). */
+export type PublicBusiness = Pick<
+  Business,
+  "id" | "name" | "slug" | "logo_url" | "color" | "stamps_required" | "reward_text" | "country_code"
+>;
+
+export type CardBranding = Pick<Business, "name" | "slug" | "logo_url" | "color" | "stamps_required" | "reward_text">;
+
+/** Tarjeta pública /t/[id]. */
+export type PublicCard = {
+  public_id: string;
+  code: string;
+  first_name: string;
+  stamps_count: number;
+  total_redemptions: number;
+  last_stamp_at: string | null;
+  business: CardBranding;
+};
+
+/** Tarjeta tal como la ve el barista tras escanearla. */
+export type StaffCardState = {
+  card_id: string;
+  code: string;
+  customer_name: string;
+  stamps_count: number;
+  stamps_required: number;
+  reward_text: string;
+  total_stamps: number;
+  total_redemptions: number;
+  last_stamp_at: string | null;
+  can_redeem: boolean;
+  minutes_to_next_stamp: number;
+  is_birthday_month: boolean;
+};
+
+export type StaffSession = {
+  staff_name: string;
+  business: CardBranding;
+};
+
+export type RiskCustomer = {
+  id: string;
+  name: string;
+  whatsapp: string;
+  stamps_count: number;
+  visits: number;
+  last_visit_at: string;
+  days_since: number;
+};
+
+export type Dashboard = {
+  period_days: number;
+  total_customers: number;
+  new_this_week: number;
+  visits_this_week: number;
+  redemptions_this_month: number;
+  visits_by_weekday: { day: number; visits: number }[];
+  visits_by_hour: { hour: number; visits: number }[];
+  top_customers: {
+    id: string;
+    name: string;
+    whatsapp: string;
+    visits: number;
+    redemptions: number;
+    stamps_count: number;
+    last_visit_at: string;
+  }[];
+  at_risk_15: RiskCustomer[];
+  at_risk_30: RiskCustomer[];
+  recent_activity: { kind: "sello" | "canje"; created_at: string; staff_name: string; customer_name: string }[];
+};
+
+/** Resultado de un formulario. `fields` devuelve lo escrito para no borrarlo si hay error. */
+export type ActionState = { ok: boolean; message?: string; fields?: Record<string, string> } | null;
+
+/** Error de formulario conservando lo que la persona escribió (nunca contraseñas ni PIN). */
+export function formError(message: string, formData?: FormData): ActionState {
+  const fields: Record<string, string> = {};
+  formData?.forEach((value, key) => {
+    if (typeof value === "string" && !/password|pin/i.test(key)) fields[key] = value;
+  });
+  return { ok: false, message, fields };
+}

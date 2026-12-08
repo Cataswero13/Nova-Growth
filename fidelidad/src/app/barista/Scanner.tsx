@@ -1,0 +1,337 @@
+"use client";
+
+import jsQR from "jsqr";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { StampGrid } from "@/components/StampGrid";
+import { CameraIcon, CheckIcon, GiftIcon } from "@/components/icons";
+import { readableTextOn } from "@/lib/color";
+import { plural } from "@/lib/format";
+import type { StaffCardState } from "@/lib/types";
+import { addStamp, lookupCard, redeemReward, type CardActionResult } from "./actions";
+
+type Notice = { tone: "ok" | "bad"; text: string };
+type Phase =
+  | { kind: "scan" }
+  | { kind: "loading" }
+  | { kind: "card"; card: StaffCardState; notice?: Notice }
+  | { kind: "error"; message: string; sessionExpired?: boolean };
+
+type Detector = { detect(source: CanvasImageSource): Promise<{ rawValue: string }[]> };
+type DetectorCtor = new (opts: { formats: string[] }) => Detector;
+
+/** Extrae el id de la tarjeta de lo que traiga el QR (URL .../t/ID) o un código tecleado. */
+function parseRef(text: string): string | null {
+  const t = text.trim();
+  const fromUrl = /\/t\/([A-Za-z0-9_-]{4,64})/.exec(t);
+  if (fromUrl) return fromUrl[1];
+  return /^[A-Za-z0-9_-]{4,64}$/.test(t) ? t : null;
+}
+
+export function Scanner({ color, baristaLoginUrl }: { color: string; baristaLoginUrl: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const scanningRef = useRef(true);
+  // Última tarjeta atendida: se ignora unos segundos al volver a escanear
+  // (el teléfono del cliente suele seguir frente a la cámara).
+  const lastRef = useRef<{ ref: string; at: number } | null>(null);
+  const [phase, setPhase] = useState<Phase>({ kind: "scan" });
+  const [camera, setCamera] = useState<"starting" | "on" | "error">("starting");
+  const [cameraAttempt, setCameraAttempt] = useState(0);
+  const [manual, setManual] = useState("");
+  const [confirmRedeem, setConfirmRedeem] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const onColor = readableTextOn(color);
+
+  const showResult = useCallback((res: CardActionResult, okNotice?: (card: StaffCardState) => string) => {
+    if (res.error === "sesion_invalida") {
+      setPhase({ kind: "error", message: res.message ?? "Tu sesión terminó.", sessionExpired: true });
+      return;
+    }
+    if (!res.card) {
+      setPhase({ kind: "error", message: res.message ?? "No encontramos esa tarjeta." });
+      return;
+    }
+    const card = res.card;
+    const notice: Notice | undefined = res.ok
+      ? okNotice
+        ? { tone: "ok", text: okNotice(card) }
+        : undefined
+      : { tone: "bad", text: res.message ?? "No se pudo completar." };
+    setPhase({ kind: "card", card, notice });
+  }, []);
+
+  const handleRef = useCallback(
+    (raw: string) => {
+      const ref = parseRef(raw);
+      const last = lastRef.current;
+      if (ref && last && ref.toUpperCase() === last.ref.toUpperCase() && Date.now() - last.at < 4000) return;
+      lastRef.current = ref ? { ref, at: Date.now() } : null;
+      scanningRef.current = false;
+      setConfirmRedeem(false);
+      if (!ref) {
+        setPhase({ kind: "error", message: "Ese QR no es una tarjeta de este negocio." });
+        return;
+      }
+      navigator.vibrate?.(60);
+      setPhase({ kind: "loading" });
+      startTransition(async () => showResult(await lookupCard(ref)));
+    },
+    [showResult],
+  );
+
+  // Cámara + lectura del QR (BarcodeDetector nativo si existe; si no, jsQR).
+  useEffect(() => {
+    let cancelled = false;
+    let raf = 0;
+    let last = 0;
+    let busy = false;
+    let stream: MediaStream | null = null;
+
+    const Ctor = (window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector;
+    let detector: Detector | null = null;
+    try {
+      detector = Ctor ? new Ctor({ formats: ["qr_code"] }) : null;
+    } catch {
+      detector = null;
+    }
+
+    const decode = async (video: HTMLVideoElement): Promise<string | null> => {
+      if (detector) {
+        try {
+          const codes = await detector.detect(video);
+          return codes[0]?.rawValue ?? null;
+        } catch {
+          detector = null; // algunos navegadores lo anuncian pero fallan: usamos jsQR
+        }
+      }
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (!w || !h) return null;
+      const scale = Math.min(1, 720 / Math.max(w, h));
+      const cw = Math.round(w * scale);
+      const ch = Math.round(h * scale);
+      const canvas = (canvasRef.current ??= document.createElement("canvas"));
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(video, 0, 0, cw, ch);
+      const img = ctx.getImageData(0, 0, cw, ch);
+      return jsQR(img.data, cw, ch, { inversionAttempts: "dontInvert" })?.data ?? null;
+    };
+
+    const loop = (now: number) => {
+      if (cancelled) return;
+      raf = requestAnimationFrame(loop);
+      const video = videoRef.current;
+      if (!video || busy || !scanningRef.current || now - last < 150 || video.readyState < 2) return;
+      last = now;
+      busy = true;
+      decode(video)
+        .then((text) => {
+          if (text && scanningRef.current && !cancelled) handleRef(text);
+        })
+        .finally(() => {
+          busy = false;
+        });
+    };
+
+    (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        });
+        if (cancelled) return stream.getTracks().forEach((t) => t.stop());
+        const video = videoRef.current;
+        if (!video) return;
+        video.srcObject = stream;
+        await video.play();
+        setCamera("on");
+        raf = requestAnimationFrame(loop);
+      } catch {
+        if (!cancelled) setCamera("error");
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [handleRef, cameraAttempt]);
+
+  const scanAgain = () => {
+    if (lastRef.current) lastRef.current.at = Date.now();
+    setPhase({ kind: "scan" });
+    setConfirmRedeem(false);
+    setManual("");
+    scanningRef.current = true;
+    videoRef.current?.play().catch(() => {});
+  };
+
+  const onStamp = (card: StaffCardState) =>
+    startTransition(async () =>
+      showResult(await addStamp(card.card_id), (c) =>
+        c.can_redeem
+          ? `Sello agregado. ¡Tarjeta completa! Ya puede canjear ${c.reward_text}.`
+          : `Sello agregado: ${c.stamps_count} de ${c.stamps_required}.`,
+      ),
+    );
+
+  const onRedeem = (card: StaffCardState) => {
+    if (!confirmRedeem) return setConfirmRedeem(true);
+    setConfirmRedeem(false);
+    startTransition(async () =>
+      showResult(await redeemReward(card.card_id), (c) => `Recompensa canjeada. Entrega: ${c.reward_text}.`),
+    );
+  };
+
+  const showingCamera = phase.kind === "scan";
+
+  return (
+    <div className="space-y-4">
+      {/* El video se mantiene montado para no pedir la cámara en cada escaneo. */}
+      <div className={showingCamera ? "" : "hidden"}>
+        <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-ink">
+          <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
+          <div className="pointer-events-none absolute inset-[14%] rounded-3xl border-4 border-white/85 shadow-[0_0_0_999px_rgba(0,0,0,0.35)]" />
+          {camera !== "on" && (
+            <div className="absolute inset-0 grid place-items-center p-6 text-center text-white">
+              {camera === "starting" ? (
+                <p>Activando cámara…</p>
+              ) : (
+                <div className="space-y-3">
+                  <CameraIcon className="mx-auto h-10 w-10" />
+                  <p>No pudimos usar la cámara. Revisa el permiso del navegador o escribe el código abajo.</p>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => {
+                      setCamera("starting");
+                      setCameraAttempt((n) => n + 1);
+                    }}
+                  >
+                    Reintentar
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        <p className="mt-3 text-center text-sm text-muted">Apunta al QR de la tarjeta del cliente</p>
+
+        <form
+          className="mt-4 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (manual.trim()) handleRef(manual);
+          }}
+        >
+          <input
+            value={manual}
+            onChange={(e) => setManual(e.target.value.toUpperCase())}
+            placeholder="Código (ej. K7M2QX)"
+            aria-label="Código de la tarjeta"
+            autoCapitalize="characters"
+            autoComplete="off"
+            maxLength={64}
+            className="input font-mono tracking-widest"
+          />
+          <button type="submit" className="btn btn-secondary shrink-0">
+            Buscar
+          </button>
+        </form>
+      </div>
+
+      {phase.kind === "loading" && <div className="panel text-center text-muted">Buscando tarjeta…</div>}
+
+      {phase.kind === "error" && (
+        <div className="panel space-y-4 text-center">
+          <p className="rounded-xl bg-bad-bg px-4 py-3 text-bad">{phase.message}</p>
+          {phase.sessionExpired ? (
+            <a href={baristaLoginUrl} className="btn btn-primary w-full">
+              Ingresar PIN
+            </a>
+          ) : (
+            <button type="button" onClick={scanAgain} className="btn btn-primary w-full">
+              Escanear de nuevo
+            </button>
+          )}
+        </div>
+      )}
+
+      {phase.kind === "card" && (
+        <div className="panel space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-xl font-bold">{phase.card.customer_name}</p>
+              <p className="text-sm text-muted">
+                {plural(phase.card.total_stamps, "visita")} · {plural(phase.card.total_redemptions, "canje")} · {phase.card.code}
+              </p>
+            </div>
+            {phase.card.is_birthday_month && (
+              <span className="shrink-0 rounded-full bg-warn-bg px-3 py-1 text-sm font-medium text-warn">🎂 Cumple este mes</span>
+            )}
+          </div>
+
+          {phase.notice && (
+            <p
+              role="status"
+              className={`flex items-center gap-2 rounded-xl px-4 py-3 font-medium ${
+                phase.notice.tone === "ok" ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"
+              }`}
+            >
+              {phase.notice.tone === "ok" && <CheckIcon className="h-5 w-5 shrink-0" />}
+              {phase.notice.text}
+            </p>
+          )}
+
+          <div>
+            <StampGrid filled={phase.card.stamps_count} total={phase.card.stamps_required} color={color} size="sm" />
+            <p className="mt-2 text-center text-lg font-semibold">
+              {Math.min(phase.card.stamps_count, phase.card.stamps_required)} de {phase.card.stamps_required} sellos
+            </p>
+          </div>
+
+          {phase.card.can_redeem ? (
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => onRedeem(phase.card)}
+                className="btn h-16 w-full text-lg"
+                style={{ background: confirmRedeem ? "var(--color-ok)" : color, color: confirmRedeem ? "#fff" : onColor }}
+              >
+                <GiftIcon className="h-6 w-6" />
+                {pending ? "Canjeando…" : confirmRedeem ? "Toca otra vez para confirmar" : `Canjear: ${phase.card.reward_text}`}
+              </button>
+              <p className="text-center text-xs text-muted">Para dar más sellos, primero canjea la recompensa.</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={pending || phase.card.minutes_to_next_stamp > 0}
+                onClick={() => onStamp(phase.card)}
+                className="btn h-16 w-full text-xl"
+                style={{ background: color, color: onColor }}
+              >
+                {pending ? "Guardando…" : "+1 sello"}
+              </button>
+              {phase.card.minutes_to_next_stamp > 0 && (
+                <p className="text-center text-sm text-warn">
+                  Ya recibió un sello. Podrá recibir otro en {phase.card.minutes_to_next_stamp} min.
+                </p>
+              )}
+            </div>
+          )}
+
+          <button type="button" onClick={scanAgain} className="btn btn-secondary w-full">
+            Escanear otra tarjeta
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
