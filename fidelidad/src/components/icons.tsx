@@ -69,3 +69,9 @@ export const ExternalIcon = ({ className }: P) => (
     <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
   </svg>
 );
+export const WalletIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...base}>
+    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v4" /><path d="M4 7.5V17a2 2 0 0 0 2 2h14V9H6.5A2.5 2.5 0 0 1 4 7.5Z" />
+    <circle cx="16" cy="14" r="1.2" />
+  </svg>
+);

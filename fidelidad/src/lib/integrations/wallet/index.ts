@@ -10,7 +10,7 @@ export function getWalletProvider(id: string): WalletProvider | null {
   return id in PROVIDERS ? PROVIDERS[id as WalletProviderId] : null;
 }
 
-/** Proveedores configurados (hoy ninguno: la tarjeta no muestra botones). */
+/** Proveedores con credenciales configuradas (sin ellas la tarjeta no muestra el botón). */
 export function getEnabledWalletProviders(): Pick<WalletProvider, "id" | "label">[] {
   return Object.values(PROVIDERS)
     .filter((p) => p.isEnabled())

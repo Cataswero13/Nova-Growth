@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getOwnerContext, requireBusiness } from "@/lib/auth";
 import { isHexColor } from "@/lib/color";
 import { COUNTRY_CODES, TIMEZONES } from "@/lib/constants";
 import { SUPABASE_URL } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
+import { updateGoogleWalletBusiness } from "@/lib/integrations/wallet/google";
 import { defaultWinback, getNiche, isNicheKey } from "@/lib/niches";
+import { getSiteUrl } from "@/lib/site";
 import { isValidSlug, slugify } from "@/lib/slug";
 import { formError, type ActionState } from "@/lib/types";
 
@@ -95,6 +98,8 @@ export async function updateBusiness(formData: FormData): Promise<BusinessResult
     .eq("id", business.id);
   if (error) return { ok: false, message: dbError(error.code, error.message) };
 
+  const siteUrl = await getSiteUrl();
+  after(() => updateGoogleWalletBusiness({ ...business, ...parsed.values }, siteUrl));
   revalidatePath("/panel", "layout");
   return { ok: true, id: business.id, message: "Cambios guardados." };
 }
@@ -107,6 +112,8 @@ export async function setBusinessLogo(url: string | null): Promise<BusinessResul
 
   const { error } = await supabase.from("businesses").update({ logo_url: url }).eq("id", business.id);
   if (error) return { ok: false, message: error.message };
+  const siteUrl = await getSiteUrl();
+  after(() => updateGoogleWalletBusiness({ ...business, logo_url: url }, siteUrl));
   revalidatePath("/panel", "layout");
   return { ok: true };
 }
@@ -119,6 +126,34 @@ export async function saveWinbackMessage(text: string): Promise<ActionState> {
   if (error) return { ok: false, message: error.message };
   revalidatePath("/panel/riesgo");
   return { ok: true, message: "Mensaje guardado como predeterminado." };
+}
+
+/** Enlace de reseñas de Google. Solo se aceptan enlaces de Google (g.page, maps, search). */
+export async function saveReviewUrl(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase, business } = await requireBusiness();
+  const raw = String(formData.get("review_url") ?? "").trim();
+  let url: string | null = null;
+  if (raw) {
+    try {
+      const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+      const host = u.hostname.replace(/^www\./, "");
+      const isGoogle =
+        host === "g.page" || host === "goo.gl" || host === "maps.app.goo.gl" || /^(google\.[a-z.]+|maps\.google\.[a-z.]+|search\.google\.com)$/.test(host);
+      if (!isGoogle) return formError("Pega el enlace que te da Google (empieza con g.page, maps.app.goo.gl o google.com).", formData);
+      u.protocol = "https:";
+      url = u.toString();
+    } catch {
+      return formError("Ese enlace no es válido.", formData);
+    }
+    if (url.length > 300) return formError("El enlace es demasiado largo.", formData);
+  }
+  const { error } = await supabase.from("businesses").update({ review_url: url }).eq("id", business.id);
+  if (error) return formError(error.message, formData);
+  revalidatePath("/panel/ajustes");
+  return {
+    ok: true,
+    message: url ? "Listo: tus clientes verán la invitación a partir de su 3er sello." : "Ya no se pedirán reseñas.",
+  };
 }
 
 // ---------------------------------------------------------------- Equipo

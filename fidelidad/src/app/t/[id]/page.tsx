@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { BusinessLogo } from "@/components/BusinessLogo";
 import { QrCode } from "@/components/QrCode";
 import { StampGrid } from "@/components/StampGrid";
-import { GiftIcon } from "@/components/icons";
+import { GiftIcon, WalletIcon } from "@/components/icons";
 import { readableTextOn } from "@/lib/color";
 import { formatDate } from "@/lib/format";
 import { getNiche } from "@/lib/niches";
@@ -14,6 +15,7 @@ import { getSiteUrl } from "@/lib/site";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { PublicCard } from "@/lib/types";
 import { CardLive } from "./CardLive";
+import { ReviewPrompt } from "./ReviewPrompt";
 
 const getCard = cache(async (id: string) => {
   const { data } = await createAnonClient().rpc("get_card", { p_public_id: id });
@@ -47,7 +49,10 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
   const missing = Math.max(0, required - card.stamps_count);
   const niche = getNiche(business.category, business.category_label);
   const cardUrl = `${await getSiteUrl()}/t/${card.public_id}`;
-  const wallets = getEnabledWalletProviders();
+  // Google Wallet no existe en iPhone y Apple Wallet no existe en Android: solo mostramos el que sirve.
+  const ua = (await headers()).get("user-agent") ?? "";
+  const isApple = /iPhone|iPad|iPod|Macintosh/i.test(ua);
+  const wallets = getEnabledWalletProviders().filter((w) => (w.id === "google" ? !isApple : isApple));
 
   return (
     <main className="mx-auto min-h-dvh max-w-md pb-10">
@@ -127,10 +132,25 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
           <p className="font-mono text-2xl font-bold tracking-[0.3em]">{card.code}</p>
         </div>
 
+        {business.review_url && (card.stamps_count >= 3 || card.total_redemptions > 0) && (
+          <ReviewPrompt
+            slug={business.slug}
+            url={business.review_url}
+            businessName={business.name}
+            color={business.color}
+            textColor={onColor}
+          />
+        )}
+
         {wallets.length > 0 && (
           <div className="mt-4 grid gap-2">
             {wallets.map((w) => (
-              <a key={w.id} href={`/api/wallet/${w.id}/${card.public_id}`} className="btn btn-secondary w-full">
+              <a
+                key={w.id}
+                href={`/api/wallet/${w.id}/${card.public_id}`}
+                className="btn w-full gap-2 rounded-full bg-black text-white hover:bg-neutral-800"
+              >
+                <WalletIcon className="h-5 w-5" />
                 {w.label}
               </a>
             ))}
