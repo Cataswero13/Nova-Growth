@@ -2,9 +2,11 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getBaristaToken } from "@/lib/barista";
 import { BARISTA_COOKIE, BARISTA_COOKIE_MAX_AGE } from "@/lib/constants";
 import { errorMessage } from "@/lib/errors";
+import { updateGoogleWalletCard } from "@/lib/integrations/wallet/google";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { ActionState, StaffCardState } from "@/lib/types";
 
@@ -65,10 +67,17 @@ export async function lookupCard(ref: string) {
   return callCardFunction("staff_lookup_card", { p_ref: clean });
 }
 
+/** Tras un sello o canje, actualiza el pase de Google Wallet sin hacer esperar al equipo. */
+function syncWallet(result: CardActionResult) {
+  const card = result.card;
+  if (result.ok && card) after(() => updateGoogleWalletCard(card));
+  return result;
+}
+
 export async function addStamp(cardId: string) {
-  return callCardFunction("staff_add_stamp", { p_card_id: cardId });
+  return syncWallet(await callCardFunction("staff_add_stamp", { p_card_id: cardId }));
 }
 
 export async function redeemReward(cardId: string) {
-  return callCardFunction("staff_redeem", { p_card_id: cardId });
+  return syncWallet(await callCardFunction("staff_redeem", { p_card_id: cardId }));
 }

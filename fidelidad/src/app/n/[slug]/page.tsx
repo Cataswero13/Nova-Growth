@@ -6,6 +6,7 @@ import { BusinessLogo } from "@/components/BusinessLogo";
 import { StampGrid } from "@/components/StampGrid";
 import { readableTextOn } from "@/lib/color";
 import { cardCookieName } from "@/lib/constants";
+import { getNiche } from "@/lib/niches";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { PublicBusiness, PublicCard } from "@/lib/types";
 import { registerCustomer } from "./actions";
@@ -52,7 +53,13 @@ export default async function JoinPage({ params, searchParams }: PageProps<"/n/[
       <section className="-mt-10 px-4 pb-10">
         <div className="panel">
           <div className="mx-auto mb-6 max-w-[240px] opacity-90">
-            <StampGrid filled={0} total={business.stamps_required} color={business.color} size="sm" />
+            <StampGrid
+              filled={0}
+              total={business.stamps_required}
+              color={business.color}
+              size="sm"
+              icon={getNiche(business.category, business.category_label).icon}
+            />
           </div>
           <h2 className="mb-4 text-lg font-semibold">Crea tu tarjeta en 20 segundos</h2>
           <SignupForm

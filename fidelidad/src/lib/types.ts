@@ -10,19 +10,27 @@ export type Business = {
   timezone: string;
   country_code: string;
   winback_message: string;
+  /** Clave del giro (lib/niches) y, si es "otro", el nombre escrito a mano. */
+  category: string;
+  category_label: string | null;
+  /** Enlace para dejar reseña en Google (null = no se pide). */
+  review_url: string | null;
   created_at: string;
 };
 
 export const BUSINESS_COLUMNS =
-  "id, owner_id, name, slug, logo_url, color, stamps_required, reward_text, timezone, country_code, winback_message, created_at";
+  "id, owner_id, name, slug, logo_url, color, stamps_required, reward_text, timezone, country_code, winback_message, category, category_label, review_url, created_at";
 
 /** Lo que cualquiera puede ver de un negocio (página /n/[slug]). */
 export type PublicBusiness = Pick<
   Business,
-  "id" | "name" | "slug" | "logo_url" | "color" | "stamps_required" | "reward_text" | "country_code"
+  "id" | "name" | "slug" | "logo_url" | "color" | "stamps_required" | "reward_text" | "country_code" | "category" | "category_label"
 >;
 
-export type CardBranding = Pick<Business, "name" | "slug" | "logo_url" | "color" | "stamps_required" | "reward_text">;
+export type CardBranding = Pick<
+  Business,
+  "name" | "slug" | "logo_url" | "color" | "stamps_required" | "reward_text" | "category" | "category_label"
+>;
 
 /** Tarjeta pública /t/[id]. */
 export type PublicCard = {
@@ -32,7 +40,7 @@ export type PublicCard = {
   stamps_count: number;
   total_redemptions: number;
   last_stamp_at: string | null;
-  business: CardBranding;
+  business: CardBranding & { review_url?: string | null };
 };
 
 /** Tarjeta tal como la ve el barista tras escanearla. */

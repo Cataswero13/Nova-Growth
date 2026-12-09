@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BusinessLogo } from "@/components/BusinessLogo";
 import { QrCode } from "@/components/QrCode";
 import { StampGrid } from "@/components/StampGrid";
+import { getNiche } from "@/lib/niches";
 import { requireBusiness } from "@/lib/auth";
 import { readableTextOn } from "@/lib/color";
 import { getSiteUrl } from "@/lib/site";
@@ -32,7 +33,13 @@ export default async function PrintPosterPage() {
           <p className="text-2xl font-bold">📱 Escanea y obtén tu tarjeta</p>
           <QrCode value={url} label={`QR de ${business.name}`} className="mx-auto aspect-square w-72" />
           <div className="mx-auto max-w-[260px]">
-            <StampGrid filled={0} total={business.stamps_required} color={business.color} size="sm" />
+            <StampGrid
+              filled={0}
+              total={business.stamps_required}
+              color={business.color}
+              size="sm"
+              icon={getNiche(business.category, business.category_label).icon}
+            />
           </div>
           <p className="text-muted">Sin apps ni contraseñas · Gratis</p>
           <p className="break-all text-xs text-muted">{url}</p>

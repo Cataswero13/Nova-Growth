@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { BusinessLogo } from "@/components/BusinessLogo";
 import { getBaristaSession } from "@/lib/barista";
+import { getNiche, staffSingular } from "@/lib/niches";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { PublicBusiness } from "@/lib/types";
 import { baristaLogin } from "../../barista/actions";
@@ -10,10 +11,10 @@ import { PinPad } from "./PinPad";
 export async function generateMetadata({ params }: PageProps<"/b/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   return {
-    title: "Acceso de barista",
+    title: "Acceso del equipo",
     robots: { index: false },
     manifest: `/b/${slug}/manifest.webmanifest`,
-    appleWebApp: { capable: true, title: "Barista" },
+    appleWebApp: { capable: true, title: "Equipo" },
   };
 }
 
@@ -31,7 +32,7 @@ export default async function BaristaLoginPage({ params }: PageProps<"/b/[slug]"
       <div className="mb-8 text-center">
         <BusinessLogo name={business.name} logoUrl={business.logo_url} color={business.color} size={72} className="mx-auto" />
         <h1 className="mt-3 text-xl font-bold">{business.name}</h1>
-        <p className="text-muted">Escribe tu PIN de barista</p>
+        <p className="text-muted">Escribe tu PIN de {staffSingular(getNiche(business.category, business.category_label))}</p>
       </div>
       <PinPad action={baristaLogin.bind(null, business.slug)} color={business.color} />
     </main>

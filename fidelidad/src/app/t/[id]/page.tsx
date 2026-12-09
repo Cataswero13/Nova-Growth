@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { BusinessLogo } from "@/components/BusinessLogo";
 import { QrCode } from "@/components/QrCode";
 import { StampGrid } from "@/components/StampGrid";
-import { GiftIcon } from "@/components/icons";
+import { GiftIcon, WalletIcon } from "@/components/icons";
 import { readableTextOn } from "@/lib/color";
 import { formatDate } from "@/lib/format";
+import { getNiche } from "@/lib/niches";
 import { getEnabledWalletProviders } from "@/lib/integrations/wallet";
 import { getSiteUrl } from "@/lib/site";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { PublicCard } from "@/lib/types";
 import { CardLive } from "./CardLive";
+import { ReviewPrompt } from "./ReviewPrompt";
 
 const getCard = cache(async (id: string) => {
   const { data } = await createAnonClient().rpc("get_card", { p_public_id: id });
@@ -44,8 +47,12 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
   const required = business.stamps_required;
   const isFull = card.stamps_count >= required;
   const missing = Math.max(0, required - card.stamps_count);
+  const niche = getNiche(business.category, business.category_label);
   const cardUrl = `${await getSiteUrl()}/t/${card.public_id}`;
-  const wallets = getEnabledWalletProviders();
+  // Google Wallet no existe en iPhone y Apple Wallet no existe en Android: solo mostramos el que sirve.
+  const ua = (await headers()).get("user-agent") ?? "";
+  const isApple = /iPhone|iPad|iPod|Macintosh/i.test(ua);
+  const wallets = getEnabledWalletProviders().filter((w) => (w.id === "google" ? !isApple : isApple));
 
   return (
     <main className="mx-auto min-h-dvh max-w-md pb-10">
@@ -54,8 +61,10 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
         publicId={card.public_id}
         stamps={card.stamps_count}
         redemptions={card.total_redemptions}
+        required={required}
         color={business.color}
         textColor={onColor}
+        emoji={niche.emoji}
       />
 
       <section className="px-4 pt-5">
@@ -82,7 +91,13 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
           </div>
 
           <div className="mx-4 my-5 rounded-2xl bg-white p-4 text-ink">
-            <StampGrid filled={card.stamps_count} total={required} color={business.color} highlightLast />
+            <StampGrid
+              filled={card.stamps_count}
+              total={required}
+              color={business.color}
+              highlightLast
+              icon={niche.icon}
+            />
             <p className="mt-4 text-center text-2xl font-bold">
               {Math.min(card.stamps_count, required)} <span className="text-base font-medium text-muted">de {required} sellos</span>
             </p>
@@ -104,12 +119,12 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
             <GiftIcon className="h-8 w-8 shrink-0" />
             <p className="text-sm">
               <strong className="block text-base">Tu recompensa está lista: {business.reward_text}</strong>
-              Muestra este código al barista para canjearla.
+              Muestra este código a quien te atiende para canjearla.
             </p>
           </div>
         )}
 
-        {/* QR para el barista */}
+        {/* QR para quien da los sellos */}
         <div className="panel mt-4 text-center">
           <p className="text-sm font-medium text-muted">Muestra este código al pedir</p>
           <QrCode value={cardUrl} label="Código QR de tu tarjeta" className="mx-auto mt-3 aspect-square w-full max-w-[240px]" />
@@ -117,10 +132,25 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
           <p className="font-mono text-2xl font-bold tracking-[0.3em]">{card.code}</p>
         </div>
 
+        {business.review_url && (card.stamps_count >= 3 || card.total_redemptions > 0) && (
+          <ReviewPrompt
+            slug={business.slug}
+            url={business.review_url}
+            businessName={business.name}
+            color={business.color}
+            textColor={onColor}
+          />
+        )}
+
         {wallets.length > 0 && (
           <div className="mt-4 grid gap-2">
             {wallets.map((w) => (
-              <a key={w.id} href={`/api/wallet/${w.id}/${card.public_id}`} className="btn btn-secondary w-full">
+              <a
+                key={w.id}
+                href={`/api/wallet/${w.id}/${card.public_id}`}
+                className="btn w-full gap-2 rounded-full bg-black text-white hover:bg-neutral-800"
+              >
+                <WalletIcon className="h-5 w-5" />
                 {w.label}
               </a>
             ))}

@@ -3,6 +3,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { BusinessForm } from "@/components/BusinessForm";
 import { requireBusiness } from "@/lib/auth";
 import { getSiteUrl } from "@/lib/site";
+import { ReviewLinkForm } from "./ReviewLinkForm";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -14,6 +15,21 @@ export default async function SettingsPage() {
       <section className="panel">
         <BusinessForm mode="edit" initial={business} siteUrl={await getSiteUrl()} />
       </section>
+      <section className="panel space-y-3">
+        <div>
+          <h2 className="font-bold">⭐ Reseñas en Google</h2>
+          <p className="text-sm text-muted">
+            A partir del 3er sello, la tarjeta de tus clientes les invita a dejarte una reseña. Más reseñas = apareces más
+            arriba en Google Maps.
+          </p>
+        </div>
+        <ReviewLinkForm initial={business.review_url} />
+        <p className="text-xs text-muted">
+          Importante: Google no permite dar sellos, descuentos ni regalos a cambio de reseñas, ni pedirlas solo a clientes
+          contentos. Sellito invita a todos por igual y sin premio.
+        </p>
+      </section>
+
       <section className="panel flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-muted">Sesión iniciada como</p>

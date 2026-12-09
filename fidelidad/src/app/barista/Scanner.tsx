@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { StampGrid } from "@/components/StampGrid";
 import { CameraIcon, CheckIcon, GiftIcon } from "@/components/icons";
 import { readableTextOn } from "@/lib/color";
+import type { NicheIconKey } from "@/lib/niches";
 import { plural } from "@/lib/format";
 import type { StaffCardState } from "@/lib/types";
 import { addStamp, lookupCard, redeemReward, type CardActionResult } from "./actions";
@@ -27,7 +28,15 @@ function parseRef(text: string): string | null {
   return /^[A-Za-z0-9_-]{4,64}$/.test(t) ? t : null;
 }
 
-export function Scanner({ color, baristaLoginUrl }: { color: string; baristaLoginUrl: string }) {
+export function Scanner({
+  color,
+  icon,
+  baristaLoginUrl,
+}: {
+  color: string;
+  icon: NicheIconKey;
+  baristaLoginUrl: string;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scanningRef = useRef(true);
@@ -288,7 +297,13 @@ export function Scanner({ color, baristaLoginUrl }: { color: string; baristaLogi
           )}
 
           <div>
-            <StampGrid filled={phase.card.stamps_count} total={phase.card.stamps_required} color={color} size="sm" />
+            <StampGrid
+              filled={phase.card.stamps_count}
+              total={phase.card.stamps_required}
+              color={color}
+              size="sm"
+              icon={icon}
+            />
             <p className="mt-2 text-center text-lg font-semibold">
               {Math.min(phase.card.stamps_count, phase.card.stamps_required)} de {phase.card.stamps_required} sellos
             </p>

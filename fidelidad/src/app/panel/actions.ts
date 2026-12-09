@@ -1,11 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getOwnerContext, requireBusiness } from "@/lib/auth";
 import { isHexColor } from "@/lib/color";
 import { COUNTRY_CODES, TIMEZONES } from "@/lib/constants";
 import { SUPABASE_URL } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
+import { updateGoogleWalletBusiness } from "@/lib/integrations/wallet/google";
+import { defaultWinback, getNiche, isNicheKey } from "@/lib/niches";
+import { getSiteUrl } from "@/lib/site";
 import { isValidSlug, slugify } from "@/lib/slug";
 import { formError, type ActionState } from "@/lib/types";
 
@@ -19,6 +23,8 @@ function parseBusiness(formData: FormData) {
   const reward = String(formData.get("reward_text") ?? "").trim();
   const timezone = String(formData.get("timezone") ?? "America/Mexico_City");
   const country = String(formData.get("country_code") ?? "52");
+  const category = String(formData.get("category") ?? "cafeteria");
+  const customLabel = String(formData.get("category_label") ?? "").trim().replace(/\s+/g, " ");
 
   if (name.length < 2 || name.length > 80) return { error: "El nombre debe tener entre 2 y 80 caracteres." };
   if (!isValidSlug(slug)) return { error: "La dirección debe tener de 3 a 40 letras, números o guiones." };
@@ -27,9 +33,22 @@ function parseBusiness(formData: FormData) {
   if (reward.length < 2 || reward.length > 120) return { error: "Describe la recompensa (2 a 120 caracteres)." };
   if (!TIMEZONES.some((t) => t.value === timezone)) return { error: "Zona horaria no válida." };
   if (!COUNTRY_CODES.some((c) => c.code === country)) return { error: "Código de país no válido." };
+  if (!isNicheKey(category)) return { error: "Elige el giro de tu negocio." };
+  if (category === "otro" && (customLabel.length < 2 || customLabel.length > 40))
+    return { error: "Escribe a qué se dedica tu negocio (2 a 40 caracteres)." };
 
   return {
-    values: { name, slug, color, stamps_required: stamps, reward_text: reward, timezone, country_code: country },
+    values: {
+      name,
+      slug,
+      color,
+      stamps_required: stamps,
+      reward_text: reward,
+      timezone,
+      country_code: country,
+      category,
+      category_label: category === "otro" ? customLabel : null,
+    },
   };
 }
 
@@ -48,7 +67,11 @@ export async function createBusiness(formData: FormData): Promise<BusinessResult
 
   const { data, error } = await supabase
     .from("businesses")
-    .insert({ ...parsed.values, owner_id: user.id })
+    .insert({
+      ...parsed.values,
+      owner_id: user.id,
+      winback_message: defaultWinback(getNiche(parsed.values.category).emoji),
+    })
     .select("id")
     .single();
   if (error) return { ok: false, message: dbError(error.code, error.message) };
@@ -62,9 +85,21 @@ export async function updateBusiness(formData: FormData): Promise<BusinessResult
   const parsed = parseBusiness(formData);
   if ("error" in parsed) return { ok: false, message: parsed.error };
 
-  const { error } = await supabase.from("businesses").update(parsed.values).eq("id", business.id);
+  // Si el mensaje de WhatsApp sigue siendo el predeterminado, cambia su emoji al del nuevo giro.
+  const oldDefault = defaultWinback(getNiche(business.category).emoji);
+  const winback =
+    business.winback_message === oldDefault
+      ? { winback_message: defaultWinback(getNiche(parsed.values.category).emoji) }
+      : {};
+
+  const { error } = await supabase
+    .from("businesses")
+    .update({ ...parsed.values, ...winback })
+    .eq("id", business.id);
   if (error) return { ok: false, message: dbError(error.code, error.message) };
 
+  const siteUrl = await getSiteUrl();
+  after(() => updateGoogleWalletBusiness({ ...business, ...parsed.values }, siteUrl));
   revalidatePath("/panel", "layout");
   return { ok: true, id: business.id, message: "Cambios guardados." };
 }
@@ -77,6 +112,8 @@ export async function setBusinessLogo(url: string | null): Promise<BusinessResul
 
   const { error } = await supabase.from("businesses").update({ logo_url: url }).eq("id", business.id);
   if (error) return { ok: false, message: error.message };
+  const siteUrl = await getSiteUrl();
+  after(() => updateGoogleWalletBusiness({ ...business, logo_url: url }, siteUrl));
   revalidatePath("/panel", "layout");
   return { ok: true };
 }
@@ -89,6 +126,34 @@ export async function saveWinbackMessage(text: string): Promise<ActionState> {
   if (error) return { ok: false, message: error.message };
   revalidatePath("/panel/riesgo");
   return { ok: true, message: "Mensaje guardado como predeterminado." };
+}
+
+/** Enlace de reseñas de Google. Solo se aceptan enlaces de Google (g.page, maps, search). */
+export async function saveReviewUrl(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase, business } = await requireBusiness();
+  const raw = String(formData.get("review_url") ?? "").trim();
+  let url: string | null = null;
+  if (raw) {
+    try {
+      const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+      const host = u.hostname.replace(/^www\./, "");
+      const isGoogle =
+        host === "g.page" || host === "goo.gl" || host === "maps.app.goo.gl" || /^(google\.[a-z.]+|maps\.google\.[a-z.]+|search\.google\.com)$/.test(host);
+      if (!isGoogle) return formError("Pega el enlace que te da Google (empieza con g.page, maps.app.goo.gl o google.com).", formData);
+      u.protocol = "https:";
+      url = u.toString();
+    } catch {
+      return formError("Ese enlace no es válido.", formData);
+    }
+    if (url.length > 300) return formError("El enlace es demasiado largo.", formData);
+  }
+  const { error } = await supabase.from("businesses").update({ review_url: url }).eq("id", business.id);
+  if (error) return formError(error.message, formData);
+  revalidatePath("/panel/ajustes");
+  return {
+    ok: true,
+    message: url ? "Listo: tus clientes verán la invitación a partir de su 3er sello." : "Ya no se pedirán reseñas.",
+  };
 }
 
 // ---------------------------------------------------------------- Equipo
