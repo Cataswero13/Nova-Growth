@@ -18,7 +18,7 @@ export function initials(name: string) {
     .join("");
 }
 
-/** El logo de Sellito (sello con grano de café) como data URI, para usarlo en imágenes generadas. */
+/** El logo de Sellito (vaso feliz dentro de un sello) como data URI, para usarlo en imágenes generadas. */
 export function sellitoMarkDataUri() {
   const svg = readFileSync(join(process.cwd(), "public/icons/sellito-mark.svg"));
   return `data:image/svg+xml;base64,${svg.toString("base64")}`;

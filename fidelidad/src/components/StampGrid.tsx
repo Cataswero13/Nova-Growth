@@ -1,4 +1,6 @@
-import { CupIcon, GiftIcon } from "@/components/icons";
+import { GiftIcon } from "@/components/icons";
+import { NicheIcon } from "@/components/NicheIcon";
+import type { NicheIconKey } from "@/lib/niches";
 import { readableTextOn } from "@/lib/color";
 
 /**
@@ -11,12 +13,15 @@ export function StampGrid({
   color,
   highlightLast = false,
   size = "md",
+  icon = "cup",
 }: {
   filled: number;
   total: number;
   color: string;
   highlightLast?: boolean;
   size?: "sm" | "md";
+  /** Ícono del giro para los sellos llenos. */
+  icon?: NicheIconKey;
 }) {
   const shown = Math.min(filled, total);
   const cols = total <= 6 ? total : total <= 10 ? 5 : 6;
@@ -45,7 +50,7 @@ export function StampGrid({
             {isReward ? (
               <GiftIcon className={size === "sm" ? "h-4 w-4" : "h-1/2 w-1/2"} />
             ) : isFilled ? (
-              <CupIcon className={size === "sm" ? "h-4 w-4" : "h-1/2 w-1/2"} />
+              <NicheIcon icon={icon} className={size === "sm" ? "h-4 w-4" : "h-1/2 w-1/2"} />
             ) : (
               <span className={`font-semibold ${size === "sm" ? "text-[10px]" : "text-sm"}`}>{i + 1}</span>
             )}

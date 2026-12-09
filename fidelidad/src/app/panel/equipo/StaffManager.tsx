@@ -34,7 +34,7 @@ export function NewStaffForm() {
       </div>
       <p className="hint">PIN de 4 a 6 números, distinto para cada persona: así sabrás quién dio cada sello.</p>
       <FormMessage state={state} />
-      <SubmitButton pendingText="Agregando…">Agregar barista</SubmitButton>
+      <SubmitButton pendingText="Agregando…">Agregar al equipo</SubmitButton>
     </form>
   );
 }
@@ -57,7 +57,7 @@ export function StaffList({ staff }: { staff: Staff[] }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  if (staff.length === 0) return <p className="text-sm text-muted">Todavía no hay baristas.</p>;
+  if (staff.length === 0) return <p className="text-sm text-muted">Todavía no agregas a nadie.</p>;
 
   return (
     <ul className="divide-y divide-line">

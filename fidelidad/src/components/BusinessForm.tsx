@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createBusiness, setBusinessLogo, updateBusiness } from "@/app/panel/actions";
 import { BusinessLogo } from "@/components/BusinessLogo";
+import { NicheIcon } from "@/components/NicheIcon";
 import { FormMessage } from "@/components/FormMessage";
 import { StampGrid } from "@/components/StampGrid";
 import { readableTextOn } from "@/lib/color";
 import { COUNTRY_CODES, TIMEZONES } from "@/lib/constants";
 import { resizeImage } from "@/lib/image";
+import { getNiche, NICHES, OTHER_NICHE } from "@/lib/niches";
 import { slugify } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/client";
 import type { ActionState, Business } from "@/lib/types";
@@ -17,7 +19,16 @@ const COLORS = ["#6f4e37", "#7c4a2d", "#a0522d", "#1f3a2e", "#2f4858", "#8a2846"
 
 type Initial = Pick<
   Business,
-  "name" | "slug" | "color" | "stamps_required" | "reward_text" | "timezone" | "country_code" | "logo_url"
+  | "name"
+  | "slug"
+  | "color"
+  | "stamps_required"
+  | "reward_text"
+  | "timezone"
+  | "country_code"
+  | "logo_url"
+  | "category"
+  | "category_label"
 > & { id?: string };
 
 const EMPTY: Initial = {
@@ -25,10 +36,12 @@ const EMPTY: Initial = {
   slug: "",
   color: COLORS[0],
   stamps_required: 8,
-  reward_text: "Un café gratis",
+  reward_text: "",
   timezone: "America/Mexico_City",
   country_code: "52",
   logo_url: null,
+  category: "",
+  category_label: null,
 };
 
 export function BusinessForm({
@@ -51,6 +64,19 @@ export function BusinessForm({
   const [reward, setReward] = useState(initial.reward_text);
   const [logoPreview, setLogoPreview] = useState<string | null>(initial.logo_url);
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [category, setCategory] = useState(initial.category);
+  const [customLabel, setCustomLabel] = useState(initial.category_label ?? "");
+  // Al crear, elegir un giro rellena color, sellos y recompensa sugeridos hasta que la persona los cambie.
+  const [touched, setTouched] = useState({ color: mode === "edit", stamps: mode === "edit", reward: mode === "edit" });
+  const niche = getNiche(category, customLabel);
+
+  const pickNiche = (key: string) => {
+    setCategory(key);
+    const n = getNiche(key);
+    if (!touched.color) setColor(n.color);
+    if (!touched.stamps) setStamps(n.stamps);
+    if (!touched.reward) setReward(n.reward);
+  };
 
   const effectiveSlug = slugTouched ? slug : slugify(name);
 
@@ -60,6 +86,10 @@ export function BusinessForm({
     formData.delete("logo");
     formData.set("slug", effectiveSlug);
     setState(null);
+    if (!category) {
+      setState({ ok: false, message: "Elige a qué se dedica tu negocio." });
+      return;
+    }
 
     startTransition(async () => {
       const res = mode === "create" ? await createBusiness(formData) : await updateBusiness(formData);
@@ -117,19 +147,63 @@ export function BusinessForm({
       {/* Vista previa */}
       <div className="overflow-hidden rounded-3xl shadow-md" style={{ background: color, color: onColor }}>
         <div className="flex items-center gap-3 px-5 pt-5">
-          <BusinessLogo name={name || "Tu café"} logoUrl={logoPreview} color={color} size={48} />
+          <BusinessLogo name={name || "Tu negocio"} logoUrl={logoPreview} color={color} size={48} />
           <div className="min-w-0">
-            <p className="truncate text-lg font-bold">{name || "Tu cafetería"}</p>
+            <p className="truncate text-lg font-bold">{name || "Tu negocio"}</p>
             <p className="text-sm opacity-85">Vista previa de la tarjeta</p>
           </div>
         </div>
         <div className="mx-4 my-4 rounded-2xl bg-white p-4 text-ink">
-          <StampGrid filled={Math.min(3, stamps)} total={stamps} color={color} size="sm" />
+          <StampGrid filled={Math.min(3, stamps)} total={stamps} color={color} size="sm" icon={niche.icon} />
           <p className="mt-3 text-center text-sm text-muted">
             3 de {stamps} sellos · <strong className="text-ink">{reward || "tu recompensa"}</strong>
           </p>
         </div>
       </div>
+
+      <fieldset>
+        <legend className="label">¿A qué se dedica tu negocio?</legend>
+        <input type="hidden" name="category" value={category} />
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {[...NICHES, OTHER_NICHE].map((n) => {
+            const active = category === n.key;
+            return (
+              <button
+                key={n.key}
+                type="button"
+                onClick={() => pickNiche(n.key)}
+                aria-pressed={active}
+                title={n.hint}
+                className={`flex flex-col items-center gap-1 rounded-2xl border px-1 py-2.5 text-center text-xs font-medium leading-tight transition ${
+                  active ? "border-transparent text-white shadow-sm" : "border-line bg-white text-ink hover:border-cafe/40"
+                }`}
+                style={active ? { background: color, color: onColor } : undefined}
+              >
+                <NicheIcon icon={n.icon} className="h-6 w-6" />
+                {n.label}
+              </button>
+            );
+          })}
+        </div>
+        {category === "otro" ? (
+          <div className="mt-3">
+            <label htmlFor="category_label" className="label">Escribe tu giro</label>
+            <input
+              id="category_label"
+              name="category_label"
+              required
+              minLength={2}
+              maxLength={40}
+              value={customLabel}
+              onChange={(e) => setCustomLabel(e.target.value)}
+              className="input"
+              placeholder="Ej. Tatuajes, óptica, papelería…"
+            />
+          </div>
+        ) : (
+          category && <p className="hint">{niche.hint}</p>
+        )}
+      </fieldset>
 
       <fieldset className="space-y-4">
         <div>
@@ -142,7 +216,7 @@ export function BusinessForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="input"
-            placeholder="Café La Esquina"
+            placeholder="Como lo conocen tus clientes"
           />
         </div>
 
@@ -162,7 +236,7 @@ export function BusinessForm({
               maxLength={40}
               className="h-12 w-full bg-transparent pr-4 text-base outline-none"
               autoCapitalize="none"
-              placeholder="cafe-la-esquina"
+              placeholder="mi-negocio"
             />
           </div>
           <p className="hint break-all">
@@ -174,7 +248,7 @@ export function BusinessForm({
         <div>
           <span className="label">Logo</span>
           <div className="flex items-center gap-3">
-            <BusinessLogo name={name || "Tu café"} logoUrl={logoPreview} color={color} size={56} />
+            <BusinessLogo name={name || "Tu negocio"} logoUrl={logoPreview} color={color} size={56} />
             <label className="btn btn-secondary btn-sm cursor-pointer">
               {logoPreview ? "Cambiar" : "Subir logo"}
               <input
@@ -205,7 +279,10 @@ export function BusinessForm({
               <button
                 key={c}
                 type="button"
-                onClick={() => setColor(c)}
+                onClick={() => {
+                  setColor(c);
+                  setTouched((t) => ({ ...t, color: true }));
+                }}
                 aria-label={`Color ${c}`}
                 aria-pressed={color === c}
                 className={`h-9 w-9 rounded-full ring-offset-2 ${color === c ? "ring-2 ring-ink" : ""}`}
@@ -224,7 +301,10 @@ export function BusinessForm({
                 type="color"
                 name="color"
                 value={color}
-                onChange={(e) => setColor(e.target.value)}
+                onChange={(e) => {
+                  setColor(e.target.value);
+                  setTouched((t) => ({ ...t, color: true }));
+                }}
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 aria-label="Elegir otro color"
               />
@@ -241,7 +321,10 @@ export function BusinessForm({
               id="stamps_required"
               name="stamps_required"
               value={stamps}
-              onChange={(e) => setStamps(Number(e.target.value))}
+              onChange={(e) => {
+                setStamps(Number(e.target.value));
+                setTouched((t) => ({ ...t, stamps: true }));
+              }}
               className="input"
             >
               {Array.from({ length: 18 }, (_, i) => i + 3).map((n) => (
@@ -257,9 +340,12 @@ export function BusinessForm({
               required
               maxLength={120}
               value={reward}
-              onChange={(e) => setReward(e.target.value)}
+              onChange={(e) => {
+                setReward(e.target.value);
+                setTouched((t) => ({ ...t, reward: true }));
+              }}
               className="input"
-              placeholder="Un café gratis"
+              placeholder={niche.reward}
             />
           </div>
         </div>

@@ -6,6 +6,7 @@ import { isHexColor } from "@/lib/color";
 import { COUNTRY_CODES, TIMEZONES } from "@/lib/constants";
 import { SUPABASE_URL } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
+import { defaultWinback, getNiche, isNicheKey } from "@/lib/niches";
 import { isValidSlug, slugify } from "@/lib/slug";
 import { formError, type ActionState } from "@/lib/types";
 
@@ -19,6 +20,8 @@ function parseBusiness(formData: FormData) {
   const reward = String(formData.get("reward_text") ?? "").trim();
   const timezone = String(formData.get("timezone") ?? "America/Mexico_City");
   const country = String(formData.get("country_code") ?? "52");
+  const category = String(formData.get("category") ?? "cafeteria");
+  const customLabel = String(formData.get("category_label") ?? "").trim().replace(/\s+/g, " ");
 
   if (name.length < 2 || name.length > 80) return { error: "El nombre debe tener entre 2 y 80 caracteres." };
   if (!isValidSlug(slug)) return { error: "La dirección debe tener de 3 a 40 letras, números o guiones." };
@@ -27,9 +30,22 @@ function parseBusiness(formData: FormData) {
   if (reward.length < 2 || reward.length > 120) return { error: "Describe la recompensa (2 a 120 caracteres)." };
   if (!TIMEZONES.some((t) => t.value === timezone)) return { error: "Zona horaria no válida." };
   if (!COUNTRY_CODES.some((c) => c.code === country)) return { error: "Código de país no válido." };
+  if (!isNicheKey(category)) return { error: "Elige el giro de tu negocio." };
+  if (category === "otro" && (customLabel.length < 2 || customLabel.length > 40))
+    return { error: "Escribe a qué se dedica tu negocio (2 a 40 caracteres)." };
 
   return {
-    values: { name, slug, color, stamps_required: stamps, reward_text: reward, timezone, country_code: country },
+    values: {
+      name,
+      slug,
+      color,
+      stamps_required: stamps,
+      reward_text: reward,
+      timezone,
+      country_code: country,
+      category,
+      category_label: category === "otro" ? customLabel : null,
+    },
   };
 }
 
@@ -48,7 +64,11 @@ export async function createBusiness(formData: FormData): Promise<BusinessResult
 
   const { data, error } = await supabase
     .from("businesses")
-    .insert({ ...parsed.values, owner_id: user.id })
+    .insert({
+      ...parsed.values,
+      owner_id: user.id,
+      winback_message: defaultWinback(getNiche(parsed.values.category).emoji),
+    })
     .select("id")
     .single();
   if (error) return { ok: false, message: dbError(error.code, error.message) };
@@ -62,7 +82,17 @@ export async function updateBusiness(formData: FormData): Promise<BusinessResult
   const parsed = parseBusiness(formData);
   if ("error" in parsed) return { ok: false, message: parsed.error };
 
-  const { error } = await supabase.from("businesses").update(parsed.values).eq("id", business.id);
+  // Si el mensaje de WhatsApp sigue siendo el predeterminado, cambia su emoji al del nuevo giro.
+  const oldDefault = defaultWinback(getNiche(business.category).emoji);
+  const winback =
+    business.winback_message === oldDefault
+      ? { winback_message: defaultWinback(getNiche(parsed.values.category).emoji) }
+      : {};
+
+  const { error } = await supabase
+    .from("businesses")
+    .update({ ...parsed.values, ...winback })
+    .eq("id", business.id);
   if (error) return { ok: false, message: dbError(error.code, error.message) };
 
   revalidatePath("/panel", "layout");

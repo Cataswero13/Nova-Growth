@@ -11,7 +11,7 @@ export function sellitoManifest(opts: { id: string; name: string; shortName: str
     id: opts.id,
     name: opts.name,
     short_name: opts.shortName,
-    description: "Tarjeta de lealtad digital para cafeterías",
+    description: "Tarjeta de lealtad digital para tu negocio",
     start_url: opts.startUrl,
     scope: "/",
     display: "standalone",

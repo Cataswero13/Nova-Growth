@@ -13,7 +13,7 @@ export default async function SignUpPage() {
   return (
     <>
       <h1 className="text-2xl font-bold">Crea tu cuenta</h1>
-      <p className="mb-6 mt-1 text-muted">En el siguiente paso configuras tu cafetería y tu tarjeta.</p>
+      <p className="mb-6 mt-1 text-muted">En el siguiente paso configuras tu negocio y tu tarjeta.</p>
       <AuthForm action={signUp} submitLabel="Crear cuenta" pendingLabel="Creando…" passwordAutoComplete="new-password" />
       <p className="mt-4 text-center text-xs leading-relaxed text-muted">
         Al crear tu cuenta aceptas los{" "}

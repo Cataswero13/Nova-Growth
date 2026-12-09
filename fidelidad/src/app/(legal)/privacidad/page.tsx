@@ -15,8 +15,8 @@ export default function PrivacyPage() {
       <p className="text-sm text-muted">Última actualización: {OPERATOR.updated}</p>
 
       <p>
-        Sellito es una tarjeta de sellos digital que ofrece {operatorIdentity()} («Sellito», «nosotros») a cafeterías y
-        otros negocios («el Negocio»). Este aviso explica qué datos personales se recaban, para qué y cómo puedes ejercer
+        Sellito es una tarjeta de sellos digital que ofrece {operatorIdentity()} («Sellito», «nosotros») a cafeterías,
+        barberías, estéticas, gimnasios y otros negocios («el Negocio»). Este aviso explica qué datos personales se recaban, para qué y cómo puedes ejercer
         tus derechos, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares
         (LFPDPPP).
       </p>
