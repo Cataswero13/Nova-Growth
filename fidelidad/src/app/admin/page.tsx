@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { signOut } from "@/app/(auth)/actions";
 import { SellitoMark } from "@/components/Logo";
 import { DownloadIcon } from "@/components/icons";
 import { businessStatus, getAdminOverview } from "@/lib/admin";
+import { getOwnerContext } from "@/lib/auth";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { getNiche } from "@/lib/niches";
 import { AdminList, type AdminRow } from "./AdminList";
@@ -10,7 +12,7 @@ import { AdminList, type AdminRow } from "./AdminList";
 export const metadata: Metadata = { title: "Administrador", robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
-  const data = await getAdminOverview();
+  const [data, { business }] = await Promise.all([getAdminOverview(), getOwnerContext()]);
   const now = new Date(data.generated_at).getTime();
   const t = data.totals;
 
@@ -31,9 +33,15 @@ export default async function AdminPage() {
           <a href="/admin/exportar" className="btn btn-secondary btn-sm" download>
             <DownloadIcon className="h-4 w-4" /> Excel
           </a>
-          <Link href="/panel" className="btn btn-ghost btn-sm">
-            Mi panel
-          </Link>
+          {business ? (
+            <Link href="/panel" className="btn btn-ghost btn-sm">
+              Mi panel
+            </Link>
+          ) : (
+            <form action={signOut}>
+              <button className="btn btn-ghost btn-sm">Salir</button>
+            </form>
+          )}
         </div>
       </header>
 

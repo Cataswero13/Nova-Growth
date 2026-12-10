@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BusinessForm } from "@/components/BusinessForm";
+import { isAppAdmin } from "@/lib/admin";
 import { getOwnerContext } from "@/lib/auth";
 import { getSiteUrl } from "@/lib/site";
 
@@ -10,6 +11,8 @@ export default async function WelcomePage() {
   const { user, business } = await getOwnerContext();
   if (!user) redirect("/entrar");
   if (business) redirect("/panel");
+  // Un administrador sin negocio propio va directo a su panel.
+  if (await isAppAdmin()) redirect("/admin");
 
   return (
     <main className="mx-auto max-w-md px-4 py-8">
