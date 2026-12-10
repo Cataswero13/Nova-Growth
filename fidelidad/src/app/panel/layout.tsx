@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { BusinessLogo } from "@/components/BusinessLogo";
 import { ExternalIcon } from "@/components/icons";
+import { isAppAdmin } from "@/lib/admin";
 import { requireBusiness } from "@/lib/auth";
 import { PanelNav } from "./PanelNav";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const { business } = await requireBusiness();
+  const admin = await isAppAdmin();
 
   return (
     <div className="min-h-dvh pb-24 md:pb-10">
@@ -16,6 +18,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <p className="truncate font-bold leading-tight">{business.name}</p>
             <p className="text-xs text-muted">Panel del dueño</p>
           </div>
+          {admin && (
+            <Link href="/admin" className="btn btn-secondary btn-sm">
+              Admin
+            </Link>
+          )}
           <Link href={`/n/${business.slug}?nuevo=1`} target="_blank" className="btn btn-ghost btn-sm">
             Ver página <ExternalIcon className="h-4 w-4" />
           </Link>

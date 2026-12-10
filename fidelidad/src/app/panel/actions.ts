@@ -9,6 +9,7 @@ import { SUPABASE_URL } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
 import { updateGoogleWalletBusiness } from "@/lib/integrations/wallet/google";
 import { defaultWinback, getNiche, isNicheKey } from "@/lib/niches";
+import { notifyNewBusiness } from "@/lib/integrations/email/aviso";
 import { getSiteUrl } from "@/lib/site";
 import { isValidSlug, slugify } from "@/lib/slug";
 import { formError, type ActionState } from "@/lib/types";
@@ -76,6 +77,17 @@ export async function createBusiness(formData: FormData): Promise<BusinessResult
     .single();
   if (error) return { ok: false, message: dbError(error.code, error.message) };
 
+  const siteUrl = await getSiteUrl();
+  after(() =>
+    notifyNewBusiness({
+      name: parsed.values.name,
+      slug: parsed.values.slug,
+      nicheLabel: getNiche(parsed.values.category, parsed.values.category_label).label,
+      reward: parsed.values.reward_text,
+      ownerEmail: user.email,
+      siteUrl,
+    }),
+  );
   revalidatePath("/panel", "layout");
   return { ok: true, id: data.id };
 }
