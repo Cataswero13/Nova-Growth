@@ -15,6 +15,7 @@ import { getSiteUrl } from "@/lib/site";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { PublicCard } from "@/lib/types";
 import { CardLive } from "./CardLive";
+import { IosSaveHint } from "./IosSaveHint";
 import { ReviewPrompt } from "./ReviewPrompt";
 
 const getCard = cache(async (id: string) => {
@@ -74,6 +75,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
             escanear el QR del local.
           </p>
         )}
+        <IosSaveHint color={business.color} textColor={onColor} />
         {recuperada && (
           <p className="mb-4 rounded-2xl bg-ok-bg px-4 py-3 text-sm text-ok">
             Encontramos tu tarjeta, {card.first_name}. ¡Tus sellos siguen aquí!
