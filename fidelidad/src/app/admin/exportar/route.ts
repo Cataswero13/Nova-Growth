@@ -1,4 +1,5 @@
 import { businessStatus, isAppAdmin, STATUS_LABEL, type AdminOverview } from "@/lib/admin";
+import { STATUS_TEXT } from "@/lib/billing";
 import { getNiche } from "@/lib/niches";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,12 +17,15 @@ export async function GET() {
     "Negocio", "Página", "Giro", "Estado", "Correo del dueño", "Fecha de registro", "Clientes",
     "Clientes nuevos (7 días)", "Sellos (7 días)", "Sellos (30 días)", "Sellos totales", "Premios canjeados",
     "Equipo", "Último sello", "Último acceso del dueño", "Recompensa", "Sellos para premio", "Reseñas Google",
+    "Suscripción", "Fin de prueba", "Siguiente cobro",
   ];
   const rows = overview.businesses.map((b) => [
     b.name, `/n/${b.slug}`, getNiche(b.category, b.category_label).label, STATUS_LABEL[businessStatus(b, now)],
     b.owner_email, day(b.created_at), b.customers, b.customers_7d, b.stamps_7d, b.stamps_30d, b.stamps_total,
     b.redemptions, b.staff, day(b.last_stamp_at), day(b.owner_last_sign_in), b.reward_text, b.stamps_required,
     b.has_review ? "Sí" : "No",
+    b.billing_exempt ? "Cortesía" : b.subscription_status ? STATUS_TEXT[b.subscription_status] : "Sin tarjeta",
+    day(b.trial_ends_at), day(b.current_period_end),
   ]);
 
   // BOM para que Excel respete los acentos.
