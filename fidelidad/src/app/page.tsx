@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CameraIcon, QrIcon, UsersIcon } from "@/components/icons";
-import { SellitoLogo } from "@/components/Logo";
+import { BrandLogo } from "@/components/Logo";
 import { APP_TAGLINE } from "@/lib/app";
 import { NICHE_SHOWCASE } from "@/lib/niches";
 import { NicheCarousel } from "./NicheCarousel";
@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-md px-5 pb-12 pt-6">
       <header className="flex items-center justify-between">
-        <SellitoLogo />
+        <BrandLogo />
         <Link href="/entrar" className="btn btn-ghost btn-sm">Entrar</Link>
       </header>
 

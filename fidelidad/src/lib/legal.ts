@@ -1,5 +1,5 @@
 /**
- * Datos de quien opera Sellito. Se muestran en el aviso de privacidad y en los términos.
+ * Datos de quien opera WinkCard. Se muestran en el aviso de privacidad y en los términos.
  * Completa `legalName` y `address` cuando los tengas (razón social y domicilio fiscal):
  * la LFPDPPP pide identificar al responsable con su domicilio.
  */

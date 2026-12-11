@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 
-export const SELLITO_ICONS: MetadataRoute.Manifest["icons"] = [
+export const APP_ICONS: MetadataRoute.Manifest["icons"] = [
   { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
   { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
   { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
 ];
 
-export function sellitoManifest(opts: { id: string; name: string; shortName: string; startUrl: string }): MetadataRoute.Manifest {
+export function appManifest(opts: { id: string; name: string; shortName: string; startUrl: string }): MetadataRoute.Manifest {
   return {
     id: opts.id,
     name: opts.name,
@@ -18,7 +18,7 @@ export function sellitoManifest(opts: { id: string; name: string; shortName: str
     background_color: "#faf6f1",
     theme_color: "#6f4e37",
     lang: "es",
-    icons: SELLITO_ICONS,
+    icons: APP_ICONS,
   };
 }
 

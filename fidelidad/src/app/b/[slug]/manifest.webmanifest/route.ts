@@ -1,4 +1,4 @@
-import { manifestResponse, sellitoManifest } from "@/lib/manifest";
+import { manifestResponse, appManifest } from "@/lib/manifest";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { PublicBusiness } from "@/lib/types";
 
@@ -9,7 +9,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/b/[slug]/manife
   const business = ((data as PublicBusiness[] | null) ?? [])[0];
   if (!business) return new Response("No encontrado", { status: 404 });
   return manifestResponse(
-    sellitoManifest({
+    appManifest({
       id: `/b/${business.slug}`,
       name: `${business.name} · Equipo`,
       shortName: business.name.slice(0, 12),

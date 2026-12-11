@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { initials, logoDataUri, SELLITO_CREMA, sellitoMarkDataUri } from "@/lib/brand-image";
+import { initials, logoDataUri, BRAND_CREMA, brandMarkDataUri } from "@/lib/brand-image";
 import { readableTextOn } from "@/lib/color";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { PublicBusiness } from "@/lib/types";
@@ -26,7 +26,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           {logo ? (
             <img alt="" src={logo} width={150} height={150} style={{ borderRadius: 150, background: "#fff", objectFit: "cover" }} />
           ) : (
-            <div style={{ width: 150, height: 150, borderRadius: 150, background: SELLITO_CREMA, color: business.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, fontWeight: 700 }}>
+            <div style={{ width: 150, height: 150, borderRadius: 150, background: BRAND_CREMA, color: business.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, fontWeight: 700 }}>
               {initials(business.name)}
             </div>
           )}
@@ -48,10 +48,10 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, position: "absolute", left: 70, bottom: 36, fontSize: 28, opacity: 0.9 }}>
-          <div style={{ width: 52, height: 52, borderRadius: 52, background: SELLITO_CREMA, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <img alt="" src={sellitoMarkDataUri()} width={42} height={42} />
+          <div style={{ width: 52, height: 52, borderRadius: 52, background: BRAND_CREMA, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <img alt="" src={brandMarkDataUri()} width={42} height={42} />
           </div>
-          Regístrate en 20 segundos · Sellito
+          Regístrate en 20 segundos · WinkCard
         </div>
       </div>
     ),

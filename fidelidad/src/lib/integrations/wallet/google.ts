@@ -13,6 +13,8 @@ import type { WalletProvider } from "./types";
  *
  * - Una LoyaltyClass por negocio  (id: <issuer>.sellito-<slug>)
  * - Un LoyaltyObject por tarjeta  (id: <issuer>.sellito-<código>)
+ *   El prefijo "sellito-" es del nombre anterior de la app: no lo cambies o los pases
+ *   ya guardados en Google Wallet dejarían de actualizarse.
  * El botón crea (o refresca) ambos con la API REST, firma un JWT "savetowallet"
  * que solo menciona el id del objeto (así el enlace queda corto) y redirige a pay.google.com.
  * Cada sello o canje actualiza el objeto con la API REST (ver updateGoogleWalletCard).

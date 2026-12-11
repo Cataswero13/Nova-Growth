@@ -1,4 +1,4 @@
-# Sellito · Tarjeta de lealtad digital para cafeterías (MVP)
+# WinkCard · Tarjeta de lealtad digital para cafeterías (MVP)
 
 App web, en español y pensada primero para celular, que reemplaza la tarjeta de sellos de papel.
 

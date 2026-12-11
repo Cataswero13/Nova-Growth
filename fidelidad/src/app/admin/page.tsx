@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
-import { SellitoMark } from "@/components/Logo";
+import { BrandMark } from "@/components/Logo";
 import { DownloadIcon } from "@/components/icons";
 import { businessStatus, getAdminOverview } from "@/lib/admin";
 import { getOwnerContext } from "@/lib/auth";
@@ -25,9 +25,9 @@ export default async function AdminPage() {
     <div className="min-h-dvh pb-12">
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
-          <SellitoMark className="h-10 w-10 shrink-0" />
+          <BrandMark className="h-10 w-10 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="font-bold leading-tight">Sellito · Administrador</p>
+            <p className="font-bold leading-tight">WinkCard · Administrador</p>
             <p className="text-xs text-muted">Actualizado {formatDateTime(data.generated_at)}</p>
           </div>
           <a href="/admin/exportar" className="btn btn-secondary btn-sm" download>
