@@ -5,7 +5,9 @@ import { BusinessLogo } from "@/components/BusinessLogo";
 import { NicheIcon } from "@/components/NicheIcon";
 import { ExternalIcon } from "@/components/icons";
 import { STATUS_LABEL, type AdminBusiness, type BusinessStatus } from "@/lib/admin-shared";
+import { STATUS_TEXT } from "@/lib/billing";
 import { formatDate, formatNumber, timeAgo } from "@/lib/format";
+import { setBillingExempt } from "./actions";
 import type { NicheIconKey } from "@/lib/niches";
 
 export type AdminRow = AdminBusiness & { status: BusinessStatus; niche_label: string; niche_icon: NicheIconKey };
@@ -138,6 +140,8 @@ export function AdminList({ rows }: { rows: AdminRow[] }) {
                 <Metric label="Equipo" value={b.staff} />
               </dl>
 
+              <Billing b={b} />
+
               <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted">
                 <span>
                   {b.last_stamp_at ? `Último sello ${timeAgo(b.last_stamp_at)}` : "Aún no da sellos"}
@@ -164,6 +168,44 @@ function Metric({ label, value, extra }: { label: string; value: number; extra?:
         {formatNumber(value)}
         {extra && <span className="ml-1 text-xs font-semibold text-ok">{extra}</span>}
       </dd>
+    </div>
+  );
+}
+
+function billingText(b: AdminBusiness) {
+  if (b.billing_exempt) return { text: "Cortesía (no paga)", style: "bg-sky-100 text-sky-800" };
+  const s = b.subscription_status;
+  if (!s) return { text: "Sin tarjeta", style: "bg-crema-2 text-muted" };
+  const when =
+    s === "trialing" && b.trial_ends_at
+      ? ` · cobra ${formatDate(b.trial_ends_at)}`
+      : s === "active" && b.current_period_end
+        ? ` · renueva ${formatDate(b.current_period_end)}`
+        : "";
+  const style =
+    s === "active" ? "bg-ok-bg text-ok" : s === "trialing" ? "bg-warn-bg text-warn" : "bg-bad-bg text-bad";
+  return { text: `${STATUS_TEXT[s]}${b.cancel_at_period_end ? " (cancelada)" : ""}${when}`, style };
+}
+
+function Billing({ b }: { b: AdminBusiness }) {
+  const { text, style } = billingText(b);
+  return (
+    <div className="mt-3 flex items-center justify-between gap-2">
+      <span className={`truncate rounded-full px-2 py-0.5 text-xs font-semibold ${style}`}>💳 {text}</span>
+      <form action={setBillingExempt.bind(null, b.id, !b.billing_exempt)}>
+        <button
+          type="submit"
+          className="text-xs text-muted underline underline-offset-2 hover:text-ink"
+          onClick={(e) => {
+            const msg = b.billing_exempt
+              ? `¿Quitar la cortesía a ${b.name}? Tendrá que pagar su suscripción para seguir dando sellos.`
+              : `¿Dar cortesía a ${b.name}? Podrá usar WinkCard sin pagar.`;
+            if (!confirm(msg)) e.preventDefault();
+          }}
+        >
+          {b.billing_exempt ? "Quitar cortesía" : "Dar cortesía"}
+        </button>
+      </form>
     </div>
   );
 }

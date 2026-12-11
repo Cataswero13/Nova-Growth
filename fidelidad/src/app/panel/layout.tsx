@@ -3,11 +3,17 @@ import { BusinessLogo } from "@/components/BusinessLogo";
 import { ExternalIcon } from "@/components/icons";
 import { isAppAdmin } from "@/lib/admin";
 import { requireBusiness } from "@/lib/auth";
+import { daysLeft, formatMxn, PLAN } from "@/lib/billing";
+import { formatDate } from "@/lib/format";
+import type { Business } from "@/lib/types";
+import { isBillingOn } from "@/lib/stripe";
+import { BillingBanner } from "./BillingBanner";
 import { PanelNav } from "./PanelNav";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  const { business } = await requireBusiness();
+  const { business } = await requireBusiness({ allowUnpaid: true });
   const admin = await isAppAdmin();
+  const banner = billingBanner(business);
 
   return (
     <div className="min-h-dvh pb-24 md:pb-10">
@@ -34,7 +40,30 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <div className="md:hidden">
         <PanelNav />
       </div>
-      <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
+      <main className="mx-auto max-w-3xl px-4 py-5">
+        {banner && <BillingBanner tone={banner.tone}>{banner.text}</BillingBanner>}
+        {children}
+      </main>
     </div>
   );
+}
+
+/** Aviso arriba del panel cuando la prueba está por terminar o hay un problema con el pago. */
+function billingBanner(b: Business) {
+  if (b.billing_exempt || !isBillingOn()) return null;
+  if (b.subscription_status === "past_due")
+    return { tone: "danger" as const, text: "No pudimos cobrar tu tarjeta. Actualízala para que tus tarjetas de sellos no se pausen." };
+  if (b.cancel_at_period_end && (b.subscription_status === "trialing" || b.subscription_status === "active")) {
+    const end = b.subscription_status === "trialing" ? b.trial_ends_at : b.current_period_end;
+    return { tone: "warn" as const, text: `Cancelaste tu suscripción: tus tarjetas se pausarán el ${formatDate(end)}. Toca aquí para seguir.` };
+  }
+  if (b.subscription_status === "trialing") {
+    const left = daysLeft(b.trial_ends_at);
+    if (left <= 7)
+      return {
+        tone: "info" as const,
+        text: `Te ${left === 1 ? "queda 1 día" : `quedan ${left} días`} de prueba gratis. Después, ${formatMxn(PLAN.priceMxn)} al mes.`,
+      };
+  }
+  return null;
 }

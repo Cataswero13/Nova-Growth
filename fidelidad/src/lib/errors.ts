@@ -14,6 +14,7 @@ const MESSAGES: Record<string, string> = {
   tarjeta_incompleta: "Aún no completa los sellos para canjear.",
   sin_permiso: "No tienes permiso para hacer esto.",
   pin_invalido: "El PIN debe tener de 4 a 6 números.",
+  sin_suscripcion: "Las tarjetas de este negocio están en pausa por ahora. Avísale al encargado.",
   pin_repetido: "Otro empleado ya usa ese PIN. Elige uno distinto.",
 };
 

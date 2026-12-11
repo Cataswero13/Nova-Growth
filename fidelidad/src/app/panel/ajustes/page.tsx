@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
 import { BusinessForm } from "@/components/BusinessForm";
 import { requireBusiness } from "@/lib/auth";
+import { STATUS_TEXT } from "@/lib/billing";
 import { getSiteUrl } from "@/lib/site";
 import { ReviewLinkForm } from "./ReviewLinkForm";
 
@@ -28,6 +30,22 @@ export default async function SettingsPage() {
           Importante: Google no permite dar sellos, descuentos ni regalos a cambio de reseñas, ni pedirlas solo a clientes
           contentos. WinkCard invita a todos por igual y sin premio.
         </p>
+      </section>
+
+      <section className="panel flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-bold">💳 Suscripción</h2>
+          <p className="text-sm text-muted">
+            {business.billing_exempt
+              ? "Cortesía, sin costo"
+              : business.subscription_status
+                ? STATUS_TEXT[business.subscription_status]
+                : "Tarjeta, facturas y plan"}
+          </p>
+        </div>
+        <Link href="/panel/suscripcion" className="btn btn-secondary btn-sm">
+          Ver
+        </Link>
       </section>
 
       <section className="panel flex items-center justify-between gap-3">

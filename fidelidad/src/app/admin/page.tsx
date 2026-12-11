@@ -4,6 +4,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { BrandMark } from "@/components/Logo";
 import { DownloadIcon } from "@/components/icons";
 import { businessStatus, getAdminOverview } from "@/lib/admin";
+import { formatMxn, PLAN } from "@/lib/billing";
 import { getOwnerContext } from "@/lib/auth";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { getNiche } from "@/lib/niches";
@@ -53,6 +54,19 @@ export default async function AdminPage() {
           <Stat label="Clientes" value={t.customers} hint="en todos los negocios" />
           <Stat label="Sellos" value={t.stamps_7d} hint="últimos 7 días" />
           <Stat label="Premios" value={t.redemptions} hint="canjeados en total" />
+        </section>
+
+        <section className="panel flex flex-wrap items-center gap-x-6 gap-y-2" aria-label="Cobro">
+          <p className="font-bold">💳 Suscripciones</p>
+          <p className="text-sm">
+            <strong>{formatNumber(t.paying)}</strong> pagando
+          </p>
+          <p className="text-sm">
+            <strong>{formatNumber(t.trialing)}</strong> en prueba gratis
+          </p>
+          <p className="text-sm">
+            Ingreso mensual estimado: <strong>{formatMxn(t.paying * PLAN.priceMxn)}</strong>
+          </p>
         </section>
 
         <AdminList rows={rows} />
