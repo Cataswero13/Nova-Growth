@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
-import { sellitoManifest } from "@/lib/manifest";
+import { appManifest } from "@/lib/manifest";
 
 /** Manifest general (panel del dueño). La tarjeta y el modo barista tienen el suyo. */
 export default function manifest(): MetadataRoute.Manifest {
-  return sellitoManifest({ id: "/panel", name: "Sellito", shortName: "Sellito", startUrl: "/panel" });
+  return appManifest({ id: "/panel", name: "WinkCard", shortName: "WinkCard", startUrl: "/panel" });
 }

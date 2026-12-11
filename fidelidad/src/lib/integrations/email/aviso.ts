@@ -25,13 +25,13 @@ export async function notifyNewBusiness(b: NewBusiness) {
     .filter(Boolean);
   if (!key || to.length === 0) return;
 
-  const from = process.env.NOTIFY_FROM || "Sellito <avisos@novagrowth.company>";
+  const from = process.env.NOTIFY_FROM || "WinkCard <avisos@novagrowth.company>";
   const page = `${b.siteUrl}/n/${b.slug}`;
   const admin = `${b.siteUrl}/admin`;
   const owner = b.ownerEmail ?? "—";
 
   const text = [
-    `¡Se registró un negocio nuevo en Sellito! 🎉`,
+    `¡Se registró un negocio nuevo en WinkCard! 🎉`,
     ``,
     `Negocio: ${b.name}`,
     `Giro: ${b.nicheLabel}`,
@@ -45,7 +45,7 @@ export async function notifyNewBusiness(b: NewBusiness) {
   const row = (label: string, value: string) =>
     `<tr><td style="padding:6px 12px 6px 0;color:#6b5a4c">${label}</td><td style="padding:6px 0;font-weight:600">${value}</td></tr>`;
   const html = `<div style="font-family:Inter,Arial,sans-serif;color:#23180f;max-width:520px;margin:auto;padding:24px">
-  <h1 style="font-size:22px;margin:0 0 4px">¡Nuevo negocio en Sellito! 🎉</h1>
+  <h1 style="font-size:22px;margin:0 0 4px">¡Nuevo negocio en WinkCard! 🎉</h1>
   <p style="color:#6b5a4c;margin:0 0 16px">Alguien acaba de crear su tarjeta de lealtad.</p>
   <table style="border-collapse:collapse;font-size:15px">
     ${row("Negocio", esc(b.name))}
@@ -66,7 +66,7 @@ export async function notifyNewBusiness(b: NewBusiness) {
       body: JSON.stringify({
         from,
         to,
-        subject: `🎉 Nuevo negocio en Sellito: ${b.name}`,
+        subject: `🎉 Nuevo negocio en WinkCard: ${b.name}`,
         text,
         html,
         ...(b.ownerEmail ? { reply_to: b.ownerEmail } : {}),

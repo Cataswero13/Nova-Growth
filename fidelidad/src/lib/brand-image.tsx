@@ -6,8 +6,8 @@ import { readableTextOn } from "@/lib/color";
 
 type Brand = { name: string; color: string; logo_url: string | null };
 
-export const SELLITO_CAFE = "#6f4e37";
-export const SELLITO_CREMA = "#faf6f1";
+export const BRAND_CAFE = "#6f4e37";
+export const BRAND_CREMA = "#faf6f1";
 
 export function initials(name: string) {
   return name
@@ -18,9 +18,9 @@ export function initials(name: string) {
     .join("");
 }
 
-/** El logo de Sellito (vaso feliz dentro de un sello) como data URI, para usarlo en imágenes generadas. */
-export function sellitoMarkDataUri() {
-  const svg = readFileSync(join(process.cwd(), "public/icons/sellito-mark.svg"));
+/** El logo de WinkCard (vaso feliz dentro de un sello) como data URI, para usarlo en imágenes generadas. */
+export function brandMarkDataUri() {
+  const svg = readFileSync(join(process.cwd(), "public/icons/brand-mark.svg"));
   return `data:image/svg+xml;base64,${svg.toString("base64")}`;
 }
 

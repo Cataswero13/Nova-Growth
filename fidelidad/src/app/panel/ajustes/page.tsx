@@ -26,7 +26,7 @@ export default async function SettingsPage() {
         <ReviewLinkForm initial={business.review_url} />
         <p className="text-xs text-muted">
           Importante: Google no permite dar sellos, descuentos ni regalos a cambio de reseñas, ni pedirlas solo a clientes
-          contentos. Sellito invita a todos por igual y sin premio.
+          contentos. WinkCard invita a todos por igual y sin premio.
         </p>
       </section>
 

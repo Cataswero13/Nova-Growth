@@ -29,7 +29,7 @@ export async function GET() {
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="sellito-negocios-${overview.generated_at.slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="winkcard-negocios-${overview.generated_at.slice(0, 10)}.csv"`,
       "Cache-Control": "no-store",
     },
   });

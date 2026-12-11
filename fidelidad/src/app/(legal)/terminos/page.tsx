@@ -4,7 +4,7 @@ import { OPERATOR, operatorIdentity } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Términos de uso",
-  description: "Condiciones para los negocios que usan Sellito.",
+  description: "Condiciones para los negocios que usan WinkCard.",
 };
 
 export default function TermsPage() {
@@ -15,13 +15,13 @@ export default function TermsPage() {
       <p className="text-sm text-muted">Última actualización: {OPERATOR.updated}</p>
 
       <p>
-        Estos términos aplican a los negocios («el Negocio») que crean una cuenta en Sellito, servicio de{" "}
-        {operatorIdentity()} («Sellito»). Al crear tu cuenta los aceptas.
+        Estos términos aplican a los negocios («el Negocio») que crean una cuenta en WinkCard, servicio de{" "}
+        {operatorIdentity()} («WinkCard»). Al crear tu cuenta los aceptas.
       </p>
 
       <h2>1. El servicio</h2>
       <p>
-        Sellito permite al Negocio ofrecer una tarjeta de sellos digital: sus clientes se registran con un código QR,
+        WinkCard permite al Negocio ofrecer una tarjeta de sellos digital: sus clientes se registran con un código QR,
         sus empleados registran sellos y recompensas, y el dueño consulta estadísticas y la lista de clientes.
       </p>
 
@@ -35,7 +35,7 @@ export default function TermsPage() {
       <h2>3. Datos de tus clientes</h2>
       <ul>
         <li>
-          Tú eres el responsable de los datos de tus clientes frente a ellos; Sellito los guarda por tu cuenta. Consulta
+          Tú eres el responsable de los datos de tus clientes frente a ellos; WinkCard los guarda por tu cuenta. Consulta
           el <Link href="/privacidad">Aviso de privacidad</Link>.
         </li>
         <li>Usa esos datos solo para tu programa de lealtad y para comunicarte con tus clientes de forma respetuosa.</li>
@@ -51,9 +51,9 @@ export default function TermsPage() {
 
       <h2>5. Disponibilidad</h2>
       <p>
-        Hacemos lo posible por que Sellito funcione sin interrupciones, pero el servicio se ofrece «tal cual» y puede
+        Hacemos lo posible por que WinkCard funcione sin interrupciones, pero el servicio se ofrece «tal cual» y puede
         tener fallas o mantenimientos. Te recomendamos exportar periódicamente tu lista de clientes (CSV) desde el panel.
-        Sellito no responde por pérdidas indirectas derivadas de una interrupción.
+        WinkCard no responde por pérdidas indirectas derivadas de una interrupción.
       </p>
 
       <h2>6. Precio</h2>
@@ -64,7 +64,7 @@ export default function TermsPage() {
 
       <h2>7. Baja de la cuenta</h2>
       <p>
-        Puedes dejar de usar Sellito cuando quieras y pedirnos que borremos tu cuenta escribiendo a {mail}. Al borrarla
+        Puedes dejar de usar WinkCard cuando quieras y pedirnos que borremos tu cuenta escribiendo a {mail}. Al borrarla
         se eliminan tu negocio, tus clientes y su historial; exporta antes tu lista si la quieres conservar. Podemos
         suspender una cuenta que use el servicio para enviar spam o para fines ilícitos.
       </p>

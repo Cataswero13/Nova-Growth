@@ -4,7 +4,7 @@ import { OPERATOR, operatorIdentity } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Aviso de privacidad",
-  description: "Cómo Sellito y los negocios que lo usan tratan tus datos personales.",
+  description: "Cómo WinkCard y los negocios que lo usan tratan tus datos personales.",
 };
 
 export default function PrivacyPage() {
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <p className="text-sm text-muted">Última actualización: {OPERATOR.updated}</p>
 
       <p>
-        Sellito es una tarjeta de sellos digital que ofrece {operatorIdentity()} («Sellito», «nosotros») a cafeterías,
+        WinkCard es una tarjeta de sellos digital que ofrece {operatorIdentity()} («WinkCard», «nosotros») a cafeterías,
         barberías, estéticas, gimnasios y otros negocios («el Negocio»). Este aviso explica qué datos personales se recaban, para qué y cómo puedes ejercer
         tus derechos, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares
         (LFPDPPP).
@@ -25,12 +25,12 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Si eres cliente de un negocio</strong> y creaste tu tarjeta escaneando su QR, el responsable de tus
-          datos es ese Negocio (su nombre aparece en tu tarjeta). Sellito los guarda y procesa por cuenta del Negocio,
+          datos es ese Negocio (su nombre aparece en tu tarjeta). WinkCard los guarda y procesa por cuenta del Negocio,
           como encargado, y solo para operar tu tarjeta.
         </li>
         <li>
-          <strong>Si eres dueño o empleado de un negocio</strong> que usa Sellito, el responsable de tus datos de cuenta
-          es Sellito.
+          <strong>Si eres dueño o empleado de un negocio</strong> que usa WinkCard, el responsable de tus datos de cuenta
+          es WinkCard.
         </li>
       </ul>
 
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
 
       <h2>4. Con quién se comparten</h2>
       <p>
-        Tus datos los ve únicamente el Negocio donde te registraste; otros negocios que usan Sellito no tienen acceso a
+        Tus datos los ve únicamente el Negocio donde te registraste; otros negocios que usan WinkCard no tienen acceso a
         ellos. No vendemos ni rentamos datos. Para funcionar usamos proveedores que los tratan por nuestra cuenta y bajo
         obligaciones de confidencialidad: Supabase (base de datos, con servidores en Estados Unidos), Vercel (hospedaje
         de la aplicación) y Resend (envío de correos de la cuenta). Los mensajes de WhatsApp los envía el Negocio desde
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
 
       <h2>6. Cuánto tiempo se guardan</h2>
       <p>
-        Mientras tu tarjeta o la cuenta del Negocio estén activas. Si el Negocio deja de usar Sellito o tú pides que
+        Mientras tu tarjeta o la cuenta del Negocio estén activas. Si el Negocio deja de usar WinkCard o tú pides que
         se borren, eliminamos los datos, salvo lo que la ley nos obligue a conservar.
       </p>
 

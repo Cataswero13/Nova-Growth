@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Equipo",
   robots: { index: false },
   manifest: "/barista/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Sellito Equipo" },
+  appleWebApp: { capable: true, title: "WinkCard Equipo" },
 };
 
 async function goToBusiness(formData: FormData) {

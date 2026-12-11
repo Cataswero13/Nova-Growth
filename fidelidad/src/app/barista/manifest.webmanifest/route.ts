@@ -1,7 +1,7 @@
-import { manifestResponse, sellitoManifest } from "@/lib/manifest";
+import { manifestResponse, appManifest } from "@/lib/manifest";
 
 export function GET() {
   return manifestResponse(
-    sellitoManifest({ id: "/barista", name: "Sellito · Equipo", shortName: "Sellito Equipo", startUrl: "/barista" }),
+    appManifest({ id: "/barista", name: "WinkCard · Equipo", shortName: "WinkCard Equipo", startUrl: "/barista" }),
   );
 }

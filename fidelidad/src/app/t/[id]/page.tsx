@@ -177,7 +177,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
           </Link>
         </p>
         <p className="mt-3 text-center text-xs text-muted">
-          <Link href="/privacidad" className="underline">Aviso de privacidad</Link> · Tarjeta creada con Sellito
+          <Link href="/privacidad" className="underline">Aviso de privacidad</Link> · Tarjeta creada con WinkCard
         </p>
       </section>
     </main>

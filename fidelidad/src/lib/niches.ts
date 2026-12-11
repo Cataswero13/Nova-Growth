@@ -1,5 +1,5 @@
 /**
- * Giros de negocio que soporta Sellito. Cada giro cambia el ícono de los sellos,
+ * Giros de negocio que soporta WinkCard. Cada giro cambia el ícono de los sellos,
  * cómo se llama al equipo del mostrador y las sugerencias al crear la tarjeta.
  * Para agregar uno nuevo basta con añadirlo aquí (y su ícono en NicheIcon);
  * la base de datos solo guarda la clave.
