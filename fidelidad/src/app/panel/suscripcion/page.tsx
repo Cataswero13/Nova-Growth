@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CheckIcon } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireBusiness } from "@/lib/auth";
-import { daysLeft, formatMxn, hasAccess, PLAN, STATUS_TEXT } from "@/lib/billing";
+import { daysLeft, formatMxn, hasAccess, isAppTrial, PLAN, STATUS_TEXT, trialActive } from "@/lib/billing";
 import { syncSubscription } from "@/lib/billing-sync";
 import { formatDate } from "@/lib/format";
 import { getStripe, isBillingOn } from "@/lib/stripe";
@@ -42,7 +42,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/pan
   const { listo, error } = await searchParams;
 
   if (typeof listo === "string" && (await confirmCheckout(listo, business.id))) {
-    redirect(business.trial_ends_at || business.stripe_subscription_id ? "/panel" : "/panel?bienvenida=1");
+    redirect("/panel");
   }
 
   const billingOn = isBillingOn();
@@ -61,6 +61,31 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/pan
             {business.billing_exempt
               ? "Tienes WinkCard sin costo como cortesía. No necesitas registrar tarjeta."
               : "Por ahora WinkCard no tiene cobro. Te avisaremos antes de que cambie."}
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  // Prueba gratis de la app: no se pide tarjeta hasta que termine.
+  if (trialActive(business)) {
+    const left = daysLeft(business.trial_ends_at);
+    return (
+      <div className="space-y-5">
+        <h1 className="text-xl font-bold">Suscripción</h1>
+        <section className="panel space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-bold">🎁 Estás en tu prueba gratis</p>
+            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+              {left === 1 ? "Queda 1 día" : `Quedan ${left} días`}
+            </span>
+          </div>
+          <p className="text-sm">
+            Usa WinkCard completo y sin costo hasta el <strong>{formatDate(business.trial_ends_at)}</strong>. No necesitas
+            poner tarjeta.
+          </p>
+          <p className="text-sm text-muted">
+            Cuando termine tu prueba te pediremos una tarjeta para seguir: {price} al mes, sin plazos forzosos.
           </p>
         </section>
       </div>
@@ -122,32 +147,26 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/pan
     );
   }
 
-  // Sin suscripción vigente: nunca la activó, o se pausó por falta de pago / cancelación.
-  const firstTime = !business.stripe_subscription_id && !business.trial_ends_at;
+  // Sin acceso: terminó la prueba gratis, o se pausó por falta de pago / cancelación.
+  const trialOver = isAppTrial(business) || !status;
   return (
     <div className="space-y-5">
-      {!firstTime && (
-        <section className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <p className="font-bold">Tus tarjetas de sellos están en pausa</p>
-          <p>
-            {status ? `Estado: ${STATUS_TEXT[status]}. ` : ""}
-            Tus clientes conservan sus sellos, pero no se pueden dar sellos nuevos ni registrar clientes hasta que
-            reactives tu suscripción.
-          </p>
-        </section>
-      )}
+      <section className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <p className="font-bold">Tus tarjetas de sellos están en pausa</p>
+        <p>
+          {trialOver ? "Terminó tu prueba gratis. " : status ? `Estado: ${STATUS_TEXT[status]}. ` : ""}
+          Tus clientes conservan sus sellos, pero no se pueden dar sellos nuevos ni registrar clientes hasta que
+          {trialOver ? " agregues tu tarjeta." : " reactives tu suscripción."}
+        </p>
+      </section>
 
       <section className="panel space-y-4">
         <div>
-          <p className="text-sm font-medium text-cafe">{firstTime ? "Último paso" : "Reactiva tu cuenta"}</p>
+          <p className="text-sm font-medium text-cafe">{trialOver ? "Tu prueba gratis terminó" : "Reactiva tu cuenta"}</p>
           <h1 className="text-2xl font-extrabold leading-tight">
-            {firstTime ? `Prueba WinkCard ${PLAN.trialDays} días gratis` : "Vuelve a activar WinkCard"}
+            {trialOver ? "Sigue usando WinkCard" : "Vuelve a activar WinkCard"}
           </h1>
-          <p className="mt-1 text-muted">
-            {firstTime
-              ? `Después, ${price} al mes. Cancela cuando quieras, sin plazos forzosos.`
-              : `${price} al mes. Cancela cuando quieras.`}
-          </p>
+          <p className="mt-1 text-muted">{price} al mes. Cancela cuando quieras, sin plazos forzosos.</p>
         </div>
 
         <ul className="space-y-2">
@@ -168,7 +187,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/pan
         {billingOn ? (
           <form action={startCheckout}>
             <SubmitButton pendingText="Abriendo pago seguro…">
-              {firstTime ? "Empezar prueba gratis" : `Reactivar por ${price} al mes`}
+              {trialOver ? `Agregar tarjeta y continuar` : `Reactivar por ${price} al mes`}
             </SubmitButton>
           </form>
         ) : (
@@ -178,9 +197,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/pan
         )}
 
         <p className="text-center text-xs text-muted">
-          {firstTime
-            ? `Pedimos tu tarjeta para activar la prueba; no se cobra nada durante ${PLAN.trialDays} días y puedes cancelar antes sin costo. Pago seguro con Stripe.`
-            : "Pago seguro con Stripe. WinkCard nunca ve tu tarjeta."}
+          Se cobra {price} hoy y luego cada mes. Pago seguro con Stripe; WinkCard nunca ve tu tarjeta.
         </p>
       </section>
 

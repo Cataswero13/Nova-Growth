@@ -3,7 +3,6 @@ import { BusinessLogo } from "@/components/BusinessLogo";
 import { ExternalIcon } from "@/components/icons";
 import { isAppAdmin } from "@/lib/admin";
 import { requireBusiness } from "@/lib/auth";
-import { daysLeft, formatMxn, PLAN } from "@/lib/billing";
 import { formatDate } from "@/lib/format";
 import type { Business } from "@/lib/types";
 import { isBillingOn } from "@/lib/stripe";
@@ -48,7 +47,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   );
 }
 
-/** Aviso arriba del panel cuando la prueba está por terminar o hay un problema con el pago. */
+/** Aviso arriba del panel cuando hay un problema con el pago o canceló (nunca durante la prueba gratis). */
 function billingBanner(b: Business) {
   if (b.billing_exempt || !isBillingOn()) return null;
   if (b.subscription_status === "past_due")
@@ -56,14 +55,6 @@ function billingBanner(b: Business) {
   if (b.cancel_at_period_end && (b.subscription_status === "trialing" || b.subscription_status === "active")) {
     const end = b.subscription_status === "trialing" ? b.trial_ends_at : b.current_period_end;
     return { tone: "warn" as const, text: `Cancelaste tu suscripción: tus tarjetas se pausarán el ${formatDate(end)}. Toca aquí para seguir.` };
-  }
-  if (b.subscription_status === "trialing") {
-    const left = daysLeft(b.trial_ends_at);
-    if (left <= 7)
-      return {
-        tone: "info" as const,
-        text: `Te ${left === 1 ? "queda 1 día" : `quedan ${left} días`} de prueba gratis. Después, ${formatMxn(PLAN.priceMxn)} al mes.`,
-      };
   }
   return null;
 }

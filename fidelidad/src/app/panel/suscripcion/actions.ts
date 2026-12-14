@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireBusiness } from "@/lib/auth";
-import { PLAN } from "@/lib/billing";
+import { isAppTrial } from "@/lib/billing";
 import { getSiteUrl } from "@/lib/site";
 import { getStripe, STRIPE_PORTAL_CONFIG, STRIPE_PRICE_ID } from "@/lib/stripe";
 
@@ -13,8 +13,10 @@ export async function startCheckout() {
   if (!stripe || !STRIPE_PRICE_ID) redirect("/panel/suscripcion?error=config");
   const site = await getSiteUrl();
 
-  // La prueba gratis es una sola vez por negocio.
-  const firstTime = !business.stripe_subscription_id && !business.trial_ends_at;
+  // Si aún le quedan días de prueba, el primer cobro espera a que termine
+  // (Stripe pide al menos 2 días de margen).
+  const trialEnd = business.trial_ends_at ? Math.floor(new Date(business.trial_ends_at).getTime() / 1000) : 0;
+  const keepTrial = isAppTrial(business) && trialEnd > Date.now() / 1000 + 2 * 86_400;
 
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
@@ -25,7 +27,7 @@ export async function startCheckout() {
     locale: "es",
     allow_promotion_codes: true,
     subscription_data: {
-      ...(firstTime ? { trial_period_days: PLAN.trialDays } : {}),
+      ...(keepTrial ? { trial_end: trialEnd } : {}),
       metadata: { business_id: business.id, slug: business.slug },
       description: `WinkCard · ${business.name}`,
     },

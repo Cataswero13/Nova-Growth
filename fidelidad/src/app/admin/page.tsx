@@ -4,7 +4,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { BrandMark } from "@/components/Logo";
 import { DownloadIcon } from "@/components/icons";
 import { businessStatus, getAdminOverview } from "@/lib/admin";
-import { formatMxn, PLAN } from "@/lib/billing";
+import { formatMxn, PLAN, trialActive } from "@/lib/billing";
 import { getOwnerContext } from "@/lib/auth";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { getNiche } from "@/lib/niches";
@@ -16,6 +16,8 @@ export default async function AdminPage() {
   const [data, { business }] = await Promise.all([getAdminOverview(), getOwnerContext()]);
   const now = new Date(data.generated_at).getTime();
   const t = data.totals;
+  // Pruebas gratis que siguen vigentes (las vencidas sin tarjeta no cuentan).
+  const trialing = data.businesses.filter((b) => !b.billing_exempt && trialActive({ ...b, stripe_subscription_id: null })).length;
 
   const rows: AdminRow[] = data.businesses.map((b) => {
     const niche = getNiche(b.category, b.category_label);
@@ -62,7 +64,7 @@ export default async function AdminPage() {
             <strong>{formatNumber(t.paying)}</strong> pagando
           </p>
           <p className="text-sm">
-            <strong>{formatNumber(t.trialing)}</strong> en prueba gratis
+            <strong>{formatNumber(trialing)}</strong> en prueba gratis
           </p>
           <p className="text-sm">
             Ingreso mensual estimado: <strong>{formatMxn(t.paying * PLAN.priceMxn)}</strong>

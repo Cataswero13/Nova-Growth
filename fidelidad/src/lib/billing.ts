@@ -25,9 +25,25 @@ export type BillingFields = {
   stripe_subscription_id: string | null;
 };
 
+type AccessFields = Pick<BillingFields, "billing_exempt" | "subscription_status" | "trial_ends_at" | "stripe_subscription_id">;
+
+/**
+ * Prueba gratis de la app: empieza sola al crear el negocio (sin tarjeta) y dura
+ * PLAN.trialDays. Se distingue de una suscripción de Stripe porque no tiene id.
+ */
+export function isAppTrial(b: AccessFields) {
+  return b.subscription_status === "trialing" && !b.stripe_subscription_id;
+}
+
+export function trialActive(b: AccessFields, now = Date.now()) {
+  return isAppTrial(b) && !!b.trial_ends_at && new Date(b.trial_ends_at).getTime() > now;
+}
+
 /** ¿Puede usar WinkCard? Igual que private.business_has_access en la base de datos. */
-export function hasAccess(b: Pick<BillingFields, "billing_exempt" | "subscription_status">) {
-  return b.billing_exempt || b.subscription_status === "trialing" || b.subscription_status === "active" || b.subscription_status === "past_due";
+export function hasAccess(b: AccessFields, now = Date.now()) {
+  if (b.billing_exempt) return true;
+  if (isAppTrial(b)) return trialActive(b, now);
+  return b.subscription_status === "trialing" || b.subscription_status === "active" || b.subscription_status === "past_due";
 }
 
 export const STATUS_TEXT: Record<SubscriptionStatus, string> = {

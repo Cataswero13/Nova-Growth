@@ -3,7 +3,8 @@ import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
 import { BusinessForm } from "@/components/BusinessForm";
 import { requireBusiness } from "@/lib/auth";
-import { STATUS_TEXT } from "@/lib/billing";
+import { STATUS_TEXT, trialActive } from "@/lib/billing";
+import { formatDate } from "@/lib/format";
 import { getSiteUrl } from "@/lib/site";
 import { ReviewLinkForm } from "./ReviewLinkForm";
 
@@ -38,9 +39,11 @@ export default async function SettingsPage() {
           <p className="text-sm text-muted">
             {business.billing_exempt
               ? "Cortesía, sin costo"
-              : business.subscription_status
-                ? STATUS_TEXT[business.subscription_status]
-                : "Tarjeta, facturas y plan"}
+              : trialActive(business)
+                ? `Prueba gratis hasta el ${formatDate(business.trial_ends_at)}`
+                : business.subscription_status
+                  ? STATUS_TEXT[business.subscription_status]
+                  : "Tarjeta, facturas y plan"}
           </p>
         </div>
         <Link href="/panel/suscripcion" className="btn btn-secondary btn-sm">

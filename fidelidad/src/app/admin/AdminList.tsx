@@ -5,7 +5,7 @@ import { BusinessLogo } from "@/components/BusinessLogo";
 import { NicheIcon } from "@/components/NicheIcon";
 import { ExternalIcon } from "@/components/icons";
 import { STATUS_LABEL, type AdminBusiness, type BusinessStatus } from "@/lib/admin-shared";
-import { STATUS_TEXT } from "@/lib/billing";
+import { isAppTrial, STATUS_TEXT, trialActive } from "@/lib/billing";
 import { formatDate, formatNumber, timeAgo } from "@/lib/format";
 import { setBillingExempt } from "./actions";
 import type { NicheIconKey } from "@/lib/niches";
@@ -176,6 +176,12 @@ function billingText(b: AdminBusiness) {
   if (b.billing_exempt) return { text: "Cortesía (no paga)", style: "bg-sky-100 text-sky-800" };
   const s = b.subscription_status;
   if (!s) return { text: "Sin tarjeta", style: "bg-crema-2 text-muted" };
+  // El resumen del administrador solo trae pruebas de la app (sin tarjeta).
+  const trial = { ...b, stripe_subscription_id: null };
+  if (isAppTrial(trial))
+    return trialActive(trial)
+      ? { text: `Prueba gratis · termina ${formatDate(b.trial_ends_at)}`, style: "bg-warn-bg text-warn" }
+      : { text: "Prueba terminada · sin tarjeta", style: "bg-bad-bg text-bad" };
   const when =
     s === "trialing" && b.trial_ends_at
       ? ` · cobra ${formatDate(b.trial_ends_at)}`
