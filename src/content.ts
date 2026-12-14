@@ -346,6 +346,25 @@ export const portfolio = {
       image: "/portafolio/cariocas.jpg",
     },
   ],
+  // Proyecto destacado: aparece en grande debajo de las tarjetas.
+  featured: {
+    eyebrow: "Producto desarrollado por Nova Growth",
+    name: "WinkCard",
+    tagline: "La tarjeta de sellos de tu negocio, ahora en el celular",
+    description:
+      "Una tarjeta de lealtad digital para cafeterías, barberías, estéticas, gyms y cualquier negocio con clientes que regresan. Sin apps ni tarjetas de papel.",
+    features: [
+      "Tus clientes reciben su tarjeta escaneando un QR",
+      "Tu equipo da sellos con la cámara del celular",
+      "Panel con visitas, clientes frecuentes y clientes en riesgo",
+      "Recordatorios por WhatsApp para que vuelvan",
+    ],
+    link: "https://tarjeta.novagrowth.company",
+    linkLabel: "Probar WinkCard",
+    image: "/portafolio/winkcard.jpg",
+    waMessage: "Hola Nova Growth, vi WinkCard y me interesa una tarjeta de lealtad digital para mi negocio.",
+    waLabel: "Quiero WinkCard",
+  },
   // Mientras placeholder sea true, el testimonio NO se muestra en la página.
   testimonial: {
     placeholder: true,
