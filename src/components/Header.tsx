@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Logo from "./ui/Logo";
-import { nav, ctaLabel } from "@/content";
-import { Close, Menu } from "./ui/Icons";
+import { nav, ctaLabel, ctaMessage, contact } from "@/content";
+import { Close, Menu, WhatsApp } from "./ui/Icons";
+
+const waHref = `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(ctaMessage)}`;
 import WhatsAppButton from "./ui/WhatsAppButton";
 
 export default function Header() {
@@ -50,9 +52,14 @@ export default function Header() {
 
         <div className="flex items-center gap-2">
           <a
-            href="#agendar"
-            className="hidden rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-night transition hover:bg-gold-light sm:inline-flex"
+            href={waHref}
+            data-wa-message={ctaMessage}
+            data-wa-source="header"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-night transition hover:bg-gold-light sm:inline-flex"
           >
+            <WhatsApp className="h-4 w-4" />
             {ctaLabel}
           </a>
           <button
@@ -89,12 +96,12 @@ export default function Header() {
           ))}
         </ul>
         <div className="mt-8 flex flex-col gap-3">
-          <a href="#agendar" onClick={() => setOpen(false)} className="rounded-full bg-gold px-6 py-4 text-center font-semibold text-night">
+          <WhatsAppButton source="menu-movil" message={ctaMessage} className="py-4">
             {ctaLabel}
-          </a>
-          <WhatsAppButton source="menu-movil" variant="outline">
-            Escribir por WhatsApp
           </WhatsAppButton>
+          <a href="#agendar" onClick={() => setOpen(false)} className="rounded-full border border-white/25 px-6 py-4 text-center font-semibold text-white">
+            Agendar diagnóstico gratis
+          </a>
         </div>
       </div>
     </header>

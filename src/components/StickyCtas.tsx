@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ctaLabel } from "@/content";
+import { ctaLabel, ctaMessage, contact } from "@/content";
 import { openWhatsApp, DEFAULT_MESSAGE } from "@/lib/whatsapp";
 import { WhatsApp } from "./ui/Icons";
 
@@ -36,7 +36,15 @@ export default function StickyCtas() {
           show ? "translate-y-0" : "translate-y-full"
         }`}
       >
-        <a href="#agendar" className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-semibold text-night active:scale-[0.98]">
+        <a
+          href={`https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(ctaMessage)}`}
+          data-wa-message={ctaMessage}
+          data-wa-source="barra-movil"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-semibold text-night active:scale-[0.98]"
+        >
+          <WhatsApp className="h-5 w-5" />
           {ctaLabel}
         </a>
       </div>

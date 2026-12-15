@@ -69,6 +69,8 @@ export const nav = [
 ];
 
 export const ctaLabel = "Empecemos";
+// Mensaje que se escribe solo en WhatsApp al tocar "Empecemos"
+export const ctaMessage = "Hola Nova Growth, quiero empezar a hacer crecer mi negocio. ¿Me dan más información?";
 
 // ------------------------------------------------------------
 // 3. HERO
