@@ -68,7 +68,7 @@ export const nav = [
   { label: "FAQ", href: "#faq" },
 ];
 
-export const ctaLabel = "Agendar diagnóstico gratis";
+export const ctaLabel = "Hablemos";
 
 // ------------------------------------------------------------
 // 3. HERO
