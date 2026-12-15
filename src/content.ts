@@ -68,7 +68,7 @@ export const nav = [
   { label: "FAQ", href: "#faq" },
 ];
 
-export const ctaLabel = "Hablemos";
+export const ctaLabel = "Empecemos";
 
 // ------------------------------------------------------------
 // 3. HERO
