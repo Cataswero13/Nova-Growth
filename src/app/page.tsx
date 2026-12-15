@@ -25,9 +25,8 @@ export default function Home() {
       </a>
       <Header />
       <main id="contenido-principal">
-        <Hero /> {/* ¿Qué hacen? + agenda */}
+        <Hero /> {/* Presentación de Nova Growth */}
         <Marquee /> {/* Con quién trabajamos */}
-        <Session /> {/* Qué verás en la sesión + lo que te llevas */}
         <Audience /> {/* ¿Para mí sirve? */}
         <Services /> {/* ¿Qué hacen exactamente? */}
         <Gallery /> {/* ¿Cómo se vería lo mío? */}
@@ -37,6 +36,7 @@ export default function Home() {
         <Reel /> {/* Contenido */}
         <Portfolio /> {/* Prueba real */}
         <Process /> {/* ¿Cómo funciona? */}
+        <Session /> {/* Qué verás en la sesión + formulario para agendar */}
         <Pricing /> {/* ¿Cuánto cuesta? + garantías */}
         <Faq /> {/* Dudas */}
         <FinalCta /> {/* ¿Qué hago ahora? */}

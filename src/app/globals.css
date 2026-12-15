@@ -95,6 +95,41 @@ body {
   to { opacity: 1; transform: none; filter: blur(0); }
 }
 
+
+/* ---------- Portada (hero) ---------- */
+.hero-in {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(6px);
+  animation: word-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.rotator { display: grid; }
+.rotator-word {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: rotate-word 10.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite both;
+}
+@keyframes rotate-word {
+  0% { opacity: 0; transform: translateY(0.5em); filter: blur(8px); }
+  4% { opacity: 1; transform: none; filter: blur(0); }
+  21% { opacity: 1; transform: none; filter: blur(0); }
+  25%, 100% { opacity: 0; transform: translateY(-0.5em); filter: blur(8px); }
+}
+.orbit { animation: orbit-spin 48s linear infinite; }
+.orbit-counter { animation: orbit-spin 48s linear infinite reverse; }
+@keyframes orbit-spin { to { rotate: 360deg; } }
+.orbit-pulse { animation: orbit-pulse 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+@keyframes orbit-pulse {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.scroll-dot { animation: scroll-dot 1.8s ease-in-out infinite; }
+@keyframes scroll-dot {
+  0% { opacity: 0; translate: 0 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; translate: 0 14px; }
+}
+
 /* ---------- cambio de paso del formulario ---------- */
 .step-in { animation: step-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @keyframes step-in {
@@ -214,6 +249,10 @@ input[type="range"].range-gold::-moz-range-thumb {
   }
   .word { opacity: 1; transform: none; filter: none; }
   .nova-flash { display: none; }
+  .hero-in { opacity: 1; transform: none; filter: none; animation: none; }
+  .orbit, .orbit-counter, .orbit-pulse, .scroll-dot { animation: none; }
+  .rotator-word { animation: none; opacity: 0; }
+  .rotator-word:nth-child(2) { opacity: 1; }
   .auto-scroll { animation: none !important; }
   .animate-marquee { animation: none !important; }
 }

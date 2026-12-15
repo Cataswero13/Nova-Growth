@@ -63,6 +63,7 @@ export const nav = [
   { label: "Servicios", href: "#servicios" },
   { label: "Para quién", href: "#para-quien" },
   { label: "Ejemplos", href: "#ejemplos" },
+  { label: "Proyectos", href: "#portafolio" },
   { label: "Cómo funciona", href: "#como-funciona" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -73,21 +74,21 @@ export const ctaLabel = "Agendar diagnóstico gratis";
 // 3. HERO
 // ------------------------------------------------------------
 export const hero = {
-  badge: ["Solo 30 min", "Sin compromiso", "100% personalizado"],
-  title: "Tu negocio merece vender más en digital",
-  // palabras del título que se pintan en oro
-  highlight: ["vender", "más"],
+  eyebrow: "Consultoría de crecimiento digital · CDMX",
+  // El título se arma así: [lead] + [una palabra que va cambiando] + [tail]
+  lead: "Hacemos que tu negocio",
+  rotating: ["brille", "venda más", "crezca", "destaque"],
+  tail: "en digital.",
+  // Texto para lectores de pantalla y buscadores
+  srTitle: "Hacemos que tu negocio brille, venda más y crezca en digital.",
   subtitle:
-    "Diseñamos tu página, automatizamos tu WhatsApp y creamos el contenido que convierte visitas en clientes. Empieza con un diagnóstico gratis de 30 minutos.",
-  valueProp: {
-    title: "Menos improvisación, más resultados",
-    points: [
-      "Un plan claro, no ocurrencias",
-      "Todo conectado: anuncios, página y WhatsApp",
-      "Métricas que entiendes, cada mes",
-    ],
-  },
-  secondaryCta: "Ver ejemplos",
+    "Somos Nova Growth. Unimos estrategia, páginas web, automatización con IA y contenido para que más gente te encuentre, te escriba y te compre.",
+  primaryCta: "Conoce lo que hacemos",
+  whatsappCta: "Hablemos por WhatsApp",
+  // Órbita: los 4 pilares girando alrededor del logo
+  orbit: ["Páginas web", "Automatización con IA", "Videos y contenido", "Estrategia y anuncios"],
+  proofLabel: "Proyectos reales:",
+  scrollHint: "Descubre más",
 };
 
 // Franja en movimiento (marquee). Cuando tengas marcas reales, cámbialas aquí.
@@ -98,10 +99,10 @@ export const marquee = {
 
 // Contadores (solo datos verdaderos sobre el servicio, nada inventado)
 export const facts = [
-  { value: 30, suffix: " min", label: "de diagnóstico sin costo" },
-  { value: 4, suffix: "", label: "pilares de crecimiento" },
+  { value: 4, prefix: "", suffix: "", label: "pilares de crecimiento" },
+  { value: 4, suffix: "", label: "proyectos reales en línea" },
   { value: 24, suffix: "/7", label: "atención automática posible" },
-  { value: 0, prefix: "$", suffix: "", label: "por la primera sesión" },
+  { value: 100, suffix: "%", label: "diseño a tu medida" },
 ];
 
 // ------------------------------------------------------------

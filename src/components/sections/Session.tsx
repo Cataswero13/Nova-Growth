@@ -2,6 +2,7 @@ import { session } from "@/content";
 import { Container, SectionHeading, delay } from "../ui/Section";
 import { Check } from "../ui/Icons";
 import Tilt from "../ui/Tilt";
+import BookingForm from "../BookingForm";
 
 export default function Session() {
   return (
@@ -22,22 +23,25 @@ export default function Session() {
           ))}
         </div>
 
-        {/* Lo que te llevas */}
-        <div data-reveal className="mt-16 grid items-center gap-10 rounded-[2rem] bg-navy p-8 text-white sm:p-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
+        {/* Lo que te llevas + formulario para agendar */}
+        <div data-reveal className="mt-16 grid items-start gap-10 rounded-[2rem] bg-navy p-6 text-white sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:p-14">
+          <div className="lg:sticky lg:top-28">
             <h3 className="font-display text-3xl font-semibold sm:text-4xl">{session.takeaways.title}</h3>
             <p className="mt-3 text-haze">Aunque decidas no trabajar con nosotros, sales con claridad.</p>
+            <ul className="mt-8 grid gap-3">
+              {session.takeaways.items.map((t) => (
+                <li key={t} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold text-night">
+                    <Check className="h-4 w-4" strokeWidth={2.6} />
+                  </span>
+                  <span className="text-[15px] leading-snug text-white/90">{t}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {session.takeaways.items.map((t) => (
-              <li key={t} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold text-night">
-                  <Check className="h-4 w-4" strokeWidth={2.6} />
-                </span>
-                <span className="text-[15px] leading-snug text-white/90">{t}</span>
-              </li>
-            ))}
-          </ul>
+          <div id="agendar" className="scroll-mt-28">
+            <BookingForm />
+          </div>
         </div>
       </Container>
     </section>
