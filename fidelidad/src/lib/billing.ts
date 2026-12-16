@@ -1,7 +1,7 @@
 /** Plan de WinkCard y reglas de acceso (se usa en servidor y navegador). */
 export const PLAN = {
   name: "WinkCard",
-  priceMxn: 500,
+  priceMxn: 300,
   trialDays: 30,
 } as const;
 
