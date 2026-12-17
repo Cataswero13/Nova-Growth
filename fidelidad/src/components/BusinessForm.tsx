@@ -9,10 +9,10 @@ import { FormMessage } from "@/components/FormMessage";
 import { StampGrid } from "@/components/StampGrid";
 import { readableTextOn } from "@/lib/color";
 import { COUNTRY_CODES, TIMEZONES } from "@/lib/constants";
-import { resizeImage } from "@/lib/image";
+import { suggestLogoFit } from "@/lib/image";
+import { uploadLogo } from "@/lib/logo-upload";
 import { getNiche, NICHES, OTHER_NICHE } from "@/lib/niches";
 import { slugify } from "@/lib/slug";
-import { createClient } from "@/lib/supabase/client";
 import type { ActionState, Business } from "@/lib/types";
 
 const COLORS = ["#6f4e37", "#7c4a2d", "#a0522d", "#1f3a2e", "#2f4858", "#8a2846", "#b45309", "#1e3a8a", "#111827"];
@@ -100,14 +100,7 @@ export function BusinessForm({
 
       if (logoFile) {
         try {
-          const { blob, ext } = await resizeImage(logoFile);
-          const supabase = createClient();
-          const path = `${res.id}/logo-${Date.now()}.${ext}`;
-          const up = await supabase.storage
-            .from("logos")
-            .upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false });
-          if (up.error) throw up.error;
-          const url = supabase.storage.from("logos").getPublicUrl(path).data.publicUrl;
+          const url = await uploadLogo(res.id, logoFile, await suggestLogoFit(logoFile));
           const saved = await setBusinessLogo(url);
           if (!saved.ok) throw new Error(saved.message);
           setLogoFile(null);
@@ -130,15 +123,10 @@ export function BusinessForm({
     });
   };
 
-  const removeLogo = () =>
-    startTransition(async () => {
-      setLogoFile(null);
-      setLogoPreview(null);
-      if (mode === "edit") {
-        await setBusinessLogo(null);
-        router.refresh();
-      }
-    });
+  const removeLogo = () => {
+    setLogoFile(null);
+    setLogoPreview(null);
+  };
 
   const onColor = readableTextOn(color);
 
@@ -147,7 +135,12 @@ export function BusinessForm({
       {/* Vista previa */}
       <div className="overflow-hidden rounded-3xl shadow-md" style={{ background: color, color: onColor }}>
         <div className="flex items-center gap-3 px-5 pt-5">
-          <BusinessLogo name={name || "Tu negocio"} logoUrl={logoPreview} color={color} size={48} />
+          <BusinessLogo
+            name={name || "Tu negocio"}
+            logoUrl={mode === "edit" ? initial.logo_url : logoPreview}
+            color={color}
+            size={48}
+          />
           <div className="min-w-0">
             <p className="truncate text-lg font-bold">{name || "Tu negocio"}</p>
             <p className="text-sm opacity-85">Vista previa de la tarjeta</p>
@@ -245,32 +238,34 @@ export function BusinessForm({
           </p>
         </div>
 
-        <div>
-          <span className="label">Logo</span>
-          <div className="flex items-center gap-3">
-            <BusinessLogo name={name || "Tu negocio"} logoUrl={logoPreview} color={color} size={56} />
-            <label className="btn btn-secondary btn-sm cursor-pointer">
-              {logoPreview ? "Cambiar" : "Subir logo"}
-              <input
-                type="file"
-                name="logo"
-                accept="image/png,image/jpeg,image/webp"
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null;
-                  setLogoFile(file);
-                  if (file) setLogoPreview(URL.createObjectURL(file));
-                }}
-              />
-            </label>
-            {logoPreview && (
-              <button type="button" onClick={removeLogo} className="btn btn-ghost btn-sm">
-                Quitar
-              </button>
-            )}
+        {mode === "create" && (
+          <div>
+            <span className="label">Logo (opcional)</span>
+            <div className="flex items-center gap-3">
+              <BusinessLogo name={name || "Tu negocio"} logoUrl={logoPreview} color={color} size={56} />
+              <label className="btn btn-secondary btn-sm cursor-pointer">
+                {logoPreview ? "Cambiar" : "Subir logo"}
+                <input
+                  type="file"
+                  name="logo"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    setLogoFile(file);
+                    if (file) setLogoPreview(URL.createObjectURL(file));
+                  }}
+                />
+              </label>
+              {logoPreview && (
+                <button type="button" onClick={removeLogo} className="btn btn-ghost btn-sm">
+                  Quitar
+                </button>
+              )}
+            </div>
+            <p className="hint">Tómale foto o elige una imagen. Lo puedes cambiar después en Ajustes.</p>
           </div>
-          <p className="hint">PNG, JPG o WebP. Se ajusta solo a 512 px.</p>
-        </div>
+        )}
 
         <div>
           <span className="label">Color de la tarjeta</span>

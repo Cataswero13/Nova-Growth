@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
 import { BusinessForm } from "@/components/BusinessForm";
+import { LogoUploader } from "@/components/LogoUploader";
 import { requireBusiness } from "@/lib/auth";
 import { STATUS_TEXT, trialActive } from "@/lib/billing";
 import { formatDate } from "@/lib/format";
@@ -15,6 +16,14 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold">Ajustes del negocio</h1>
+      <section id="logo" className="panel scroll-mt-20">
+        <LogoUploader
+          businessId={business.id}
+          name={business.name}
+          color={business.color}
+          initialUrl={business.logo_url}
+        />
+      </section>
       <section className="panel">
         <BusinessForm mode="edit" initial={business} siteUrl={await getSiteUrl()} />
       </section>
