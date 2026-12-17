@@ -29,7 +29,7 @@ export default function Privacidad() {
       <h2>2. Finalidades del tratamiento</h2>
       <p>Finalidades primarias (necesarias):</p>
       <ul>
-        <li>Agendar y realizar la sesión de diagnóstico.</li>
+        <li>Agendar y realizar el diagnóstico, la consultoría o el boceto sin costo que solicites.</li>
         <li>Contactarte para dar seguimiento a tu solicitud y enviarte propuestas.</li>
         <li>Prestar los servicios contratados y facturar.</li>
       </ul>

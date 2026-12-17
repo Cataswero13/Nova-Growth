@@ -99,8 +99,8 @@ export default function Header() {
           <WhatsAppButton source="menu-movil" message={ctaMessage} className="py-4">
             {ctaLabel}
           </WhatsAppButton>
-          <a href="#agendar" onClick={() => setOpen(false)} className="rounded-full border border-white/25 px-6 py-4 text-center font-semibold text-white">
-            Agendar diagnóstico gratis
+          <a href="#empecemos" onClick={() => setOpen(false)} className="rounded-full border border-white/25 px-6 py-4 text-center font-semibold text-white">
+            Empezar gratis
           </a>
         </div>
       </div>

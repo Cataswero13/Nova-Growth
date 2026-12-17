@@ -21,7 +21,7 @@ export const site = {
   url: "https://www.novagrowth.company",
   title: "Nova Growth · Vende más por la vía digital",
   description:
-    "Páginas web, automatización con IA, videos y estrategia para que tu negocio venda más. Agenda tu diagnóstico gratis de 30 minutos por WhatsApp.",
+    "Páginas web, software a la medida, automatización con IA, videos y estrategia para que tu negocio venda más. Empieza gratis con un diagnóstico, una consultoría o un boceto.",
   locale: "es_MX",
 };
 
@@ -63,7 +63,6 @@ export const nav = [
   { label: "Servicios", href: "#servicios" },
   { label: "Para quién", href: "#para-quien" },
   { label: "Ejemplos", href: "#ejemplos" },
-  { label: "Proyectos", href: "#portafolio" },
   { label: "Cómo funciona", href: "#como-funciona" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -84,12 +83,11 @@ export const hero = {
   // Texto para lectores de pantalla y buscadores
   srTitle: "Hacemos que tu negocio brille, venda más y crezca en digital.",
   subtitle:
-    "Somos Nova Growth. Unimos estrategia, páginas web, automatización con IA y contenido para que más gente te encuentre, te escriba y te compre.",
+    "Somos Nova Growth. Unimos estrategia, páginas web, software a la medida, automatización con IA y contenido para que más gente te encuentre, te escriba y te compre.",
   primaryCta: "Conoce lo que hacemos",
   whatsappCta: "Hablemos por WhatsApp",
-  // Órbita: los 4 pilares girando alrededor del logo
-  orbit: ["Páginas web", "Automatización con IA", "Videos y contenido", "Estrategia y anuncios"],
-  proofLabel: "Proyectos reales:",
+  // Órbita: los pilares girando alrededor del logo
+  orbit: ["Páginas web", "Software a la medida", "Automatización con IA", "Videos y contenido", "Estrategia y anuncios"],
   scrollHint: "Descubre más",
 };
 
@@ -101,40 +99,58 @@ export const marquee = {
 
 // Contadores (solo datos verdaderos sobre el servicio, nada inventado)
 export const facts = [
-  { value: 4, prefix: "", suffix: "", label: "pilares de crecimiento" },
-  { value: 4, suffix: "", label: "proyectos reales en línea" },
+  { value: 5, prefix: "", suffix: "", label: "pilares de crecimiento" },
+  { value: 3, suffix: "", label: "formas de empezar sin costo" },
   { value: 24, suffix: "/7", label: "atención automática posible" },
   { value: 100, suffix: "%", label: "diseño a tu medida" },
 ];
 
 // ------------------------------------------------------------
-// 4. LA SESIÓN
+// 4. EMPECEMOS (formas de empezar gratis)
 // ------------------------------------------------------------
-export const session = {
-  eyebrow: "El diagnóstico",
-  title: "Qué verás en tus 30 minutos",
-  subtitle: "Una sesión práctica por videollamada o WhatsApp, enfocada en tu negocio. Nada de presentaciones genéricas.",
-  cards: [
+export const start = {
+  eyebrow: "Empecemos",
+  title: "Podemos trabajar contigo. El primer paso va por nuestra cuenta.",
+  subtitle:
+    "Elige cómo quieres conocernos: te escuchamos, te orientamos o te mostramos cómo se vería tu proyecto. Sin costo y sin compromiso.",
+  options: [
     {
-      title: "Radiografía de tu presencia",
-      text: "Revisamos tu página, redes y perfil de Google como los ve un cliente nuevo, y dónde se están yendo las ventas.",
+      key: "diagnostico",
+      icon: "chart",
+      title: "Diagnóstico gratis",
+      text: "Revisamos tu página, redes y WhatsApp como los ve un cliente nuevo, y te decimos dónde se están yendo las ventas.",
+      points: ["Radiografía de tu presencia digital", "Oportunidades rápidas para esta semana"],
+      cta: "Quiero mi diagnóstico",
+      message: "Hola Nova Growth, quiero empezar con un diagnóstico gratis de mi negocio.",
     },
     {
-      title: "Tu embudo, paso a paso",
-      text: "Cómo llega la gente, qué le respondes, cuánto tardas y en qué punto se enfría. Lo dibujamos contigo.",
+      key: "boceto",
+      icon: "sparkle",
+      featured: true,
+      badge: "El más pedido",
+      title: "Boceto gratis",
+      text: "Diseñamos una primera idea de tu página o de tu sistema para que lo veas antes de decidir nada.",
+      points: ["Una vista previa con tu marca", "Ajustes sobre tu idea, no plantillas"],
+      cta: "Quiero mi boceto",
+      message: "Hola Nova Growth, quiero un boceto gratis de mi página o sistema.",
     },
     {
-      title: "Oportunidades rápidas",
-      text: "Dos o tres acciones concretas que puedes aplicar desde esta semana, aunque no trabajes con nosotros.",
+      key: "consultoria",
+      icon: "handshake",
+      title: "Consultoría gratis",
+      text: "Una sesión para escuchar tu idea, resolver dudas y armar juntos el plan para tu negocio o empresa.",
+      points: ["Estrategia clara, paso a paso", "Qué hacer primero y qué no"],
+      cta: "Quiero mi consultoría",
+      message: "Hola Nova Growth, quiero agendar una consultoría gratis para mi negocio.",
     },
   ],
-  takeaways: {
-    title: "Lo que te llevas",
+  formIntro: {
+    title: "¿Prefieres contarnos aquí?",
+    text: "Llena el formulario, elige cómo quieres empezar y te escribimos por WhatsApp con todo listo.",
     items: [
-      "Un diagnóstico honesto de tu situación digital",
-      "Prioridades claras: qué hacer primero y qué no",
-      "Una propuesta a tu medida, sin letras chiquitas",
-      "Ideas de contenido y automatización para tu giro",
+      "Te respondemos con una propuesta clara",
+      "Sin letras chiquitas ni presión",
+      "Tú decides si avanzamos",
     ],
   },
 };
@@ -150,7 +166,7 @@ export const audience = {
       key: "empresas",
       title: "Empresas",
       problem: "Tu equipo responde tarde, los prospectos se pierden y nadie sabe qué campaña sí vende.",
-      solution: "Consultoría + CRM y automatización",
+      solution: "Software a la medida + automatización",
     },
     {
       key: "locales",
@@ -174,12 +190,12 @@ export const audience = {
 };
 
 // ------------------------------------------------------------
-// 6. SERVICIOS (4 pilares)
+// 6. SERVICIOS (5 pilares)
 // ------------------------------------------------------------
 export const services = {
   eyebrow: "Servicios",
-  title: "Cuatro pilares, un solo objetivo: vender más",
-  subtitle: "Puedes contratar uno o combinarlos. En el diagnóstico te decimos cuál te conviene primero.",
+  title: "Cinco pilares, un solo objetivo: que tu negocio crezca",
+  subtitle: "Puedes contratar uno o combinarlos. Te orientamos gratis para saber cuál te conviene primero.",
   items: [
     {
       key: "web",
@@ -223,7 +239,6 @@ export const services = {
       key: "contenido",
       title: "Creación de contenido",
       text: "Videos que hacen que te elijan a ti.",
-      isNew: true,
       deliverables: [
         "Videos promocionales para tu marca",
         "Recorridos narrados de locales, gyms, restaurantes y propiedades en renta",
@@ -231,6 +246,20 @@ export const services = {
         "Guiones pensados para vender",
         "Edición profesional",
         "Calendario de contenido mensual",
+      ],
+    },
+    {
+      key: "software",
+      title: "Software a la medida",
+      text: "Herramientas hechas exactamente para cómo trabaja tu negocio o empresa.",
+      isNew: true,
+      deliverables: [
+        "Sistemas internos: inventarios, citas, pedidos o cotizaciones",
+        "Paneles con tus ventas y clientes en tiempo real",
+        "Apps web que tus clientes usan desde el celular",
+        "Portales para clientes, socios o empleados",
+        "Conexión con WhatsApp, pagos y tus herramientas actuales",
+        "Soporte y mejoras continuas",
       ],
     },
   ],
@@ -292,7 +321,7 @@ export const calculator = {
   disclaimer:
     "Estimación ilustrativa. No es una promesa de resultados: depende de tu mercado, oferta y ejecución.",
   defaults: { leads: 300, conversion: 5, ticket: 800, improvement: 30 },
-  cta: "Quiero mi diagnóstico",
+  cta: "Quiero mejorar mis números",
 };
 
 // ------------------------------------------------------------
@@ -308,73 +337,6 @@ export const reel = {
   poster: "/video/reel-poster.jpg",
 };
 
-// ------------------------------------------------------------
-// 12. PORTAFOLIO REAL (solo proyectos reales)
-// ------------------------------------------------------------
-/**
- * Agrega tus proyectos reales. Mientras "placeholder" sea true,
- * la tarjeta se muestra como marcador para que sepas qué falta.
- * image: ruta dentro de /public, ej. "/portafolio/mi-proyecto.jpg"
- */
-export const portfolio = {
-  eyebrow: "Portafolio",
-  title: "Proyectos que ya hemos hecho",
-  subtitle: "Trabajo real con marcas reales. Los conceptos de arriba son ejemplos; esto es lo que ya entregamos.",
-  items: [
-    {
-      placeholder: false,
-      name: "Quinta Rubi",
-      industry: "Villa vacacional · Oaxtepec, Morelos",
-      work: "Página web con recorrido en video, galería y reservas en línea.",
-      result: "", // solo si es real, ej. "más mensajes por WhatsApp"
-      link: "https://quinta-rubi.vercel.app",
-      image: "/portafolio/quinta-rubi.jpg",
-    },
-    {
-      placeholder: false,
-      name: "Casa el Mangrullo",
-      industry: "Hospedaje y jardín para eventos · Tlalpan, CDMX",
-      work: "Página web con habitaciones, eventos y reservas directas por WhatsApp.",
-      result: "",
-      link: "https://casa-el-mangrullo.vercel.app/#inicio",
-      image: "/portafolio/casa-el-mangrullo.jpg",
-    },
-    {
-      placeholder: false,
-      name: "Cariocas F.C.",
-      industry: "Fútbol y entrenamiento funcional · Querétaro",
-      work: "Página web con video, clases, horarios y agenda por WhatsApp.",
-      result: "",
-      link: "https://cariocasfc.github.io/cariocasfuntionaleffect/",
-      image: "/portafolio/cariocas.jpg",
-    },
-  ],
-  // Proyecto destacado: aparece en grande debajo de las tarjetas.
-  featured: {
-    eyebrow: "Producto desarrollado por Nova Growth",
-    name: "WinkCard",
-    tagline: "La tarjeta de sellos de tu negocio, ahora en el celular",
-    description:
-      "Una tarjeta de lealtad digital para cafeterías, barberías, estéticas, gyms y cualquier negocio con clientes que regresan. Sin apps ni tarjetas de papel.",
-    features: [
-      "Tus clientes reciben su tarjeta escaneando un QR",
-      "Tu equipo da sellos con la cámara del celular",
-      "Panel con visitas, clientes frecuentes y clientes en riesgo",
-      "Recordatorios por WhatsApp para que vuelvan",
-    ],
-    link: "https://tarjeta.novagrowth.company",
-    linkLabel: "Probar WinkCard",
-    image: "/portafolio/winkcard.jpg",
-    waMessage: "Hola Nova Growth, vi WinkCard y me interesa una tarjeta de lealtad digital para mi negocio.",
-    waLabel: "Quiero WinkCard",
-  },
-  // Mientras placeholder sea true, el testimonio NO se muestra en la página.
-  testimonial: {
-    placeholder: true,
-    quote: "[TESTIMONIO DE CLIENTE]",
-    author: "[NOMBRE, CARGO Y NEGOCIO]",
-  },
-};
 
 // ------------------------------------------------------------
 // 13. CÓMO FUNCIONA
@@ -383,7 +345,7 @@ export const howItWorks = {
   eyebrow: "Cómo funciona",
   title: "Cuatro pasos, cero enredos",
   steps: [
-    { title: "Diagnóstico gratis", text: "30 minutos para entender tu negocio, tus números y tus metas." },
+    { title: "Empezamos gratis", text: "Diagnóstico, consultoría o boceto: tú eliges cómo conocernos." },
     { title: "Propuesta y plan", text: "Te enviamos un plan con alcance, tiempos e inversión claros." },
     { title: "Construimos", text: "Página, automatizaciones y contenido. Te mostramos avances cada semana." },
     { title: "Lanzamos y medimos", text: "Publicamos, medimos y ajustamos con reportes que sí entiendes." },
@@ -410,19 +372,20 @@ export const howItWorks = {
 export const pricing = {
   eyebrow: "Inversión",
   title: "Cuánto cuesta",
-  subtitle: "Cada negocio es distinto. En la sesión te damos una cotización a tu medida, sin compromiso.",
-  fallback: "Cotización a tu medida en la sesión",
+  subtitle: "Cada negocio es distinto. En tu primer paso gratis te damos una cotización a tu medida, sin compromiso.",
+  fallback: "Cotización a tu medida",
   items: [
     { service: "Páginas web", priceFrom: "" },
     { service: "Consultoría de crecimiento", priceFrom: "" },
     { service: "Automatización e IA", priceFrom: "" },
     { service: "Creación de contenido", priceFrom: "" },
+    { service: "Software a la medida", priceFrom: "" },
   ],
 };
 
 // Garantías y confianza
 export const guarantees = [
-  { title: "Sesión sin costo", text: "Los 30 minutos son gratis, de verdad." },
+  { title: "Primer paso sin costo", text: "El diagnóstico, la consultoría o el boceto son gratis, de verdad." },
   { title: "Sin compromiso", text: "Si no te convence, no pasa nada." },
   { title: "Respuesta rápida", text: `Te contestamos por WhatsApp en menos de ${contact.responseTime}.` },
   { title: "Datos protegidos", text: "Tu información solo se usa para contactarte." },
@@ -437,7 +400,7 @@ export const faq = {
   items: [
     {
       q: "¿Cuánto cuesta trabajar con Nova Growth?",
-      a: "Depende de lo que necesites: no es lo mismo una página sencilla que una automatización completa con CRM. En el diagnóstico gratuito revisamos tu caso y te damos una cotización a tu medida, por escrito y sin compromiso.",
+      a: "Depende de lo que necesites: no es lo mismo una página sencilla que una automatización completa con CRM. En tu diagnóstico, consultoría o boceto gratis revisamos tu caso y te damos una cotización a tu medida, por escrito y sin compromiso.",
     },
     {
       q: "¿Cuánto tiempo tarda?",
@@ -452,8 +415,16 @@ export const faq = {
       a: "Sí. Escribimos los textos de tu página y, si lo necesitas, grabamos y editamos videos promocionales, recorridos narrados y reels para tus redes.",
     },
     {
-      q: "¿Qué pasa después de la sesión?",
-      a: "Te enviamos por WhatsApp un resumen con lo que encontramos y una propuesta. Tú decides si avanzas, cuándo y con qué. No hay presión ni llamadas insistentes.",
+      q: "¿Qué pasa después del primer paso gratis?",
+      a: "Te enviamos por WhatsApp un resumen con lo que vimos y una propuesta. Tú decides si avanzas, cuándo y con qué. No hay presión ni llamadas insistentes.",
+    },
+    {
+      q: "¿Qué incluye el boceto gratis?",
+      a: "Una primera propuesta visual de tu página o de tu sistema, con tu marca y tu idea. Sirve para que veas cómo se vería antes de decidir. Si te gusta, lo convertimos en el proyecto completo.",
+    },
+    {
+      q: "¿También hacen software a la medida?",
+      a: "Sí. Creamos sistemas y apps web hechos para tu negocio o empresa: inventarios, citas, cotizaciones, paneles de ventas, portales para clientes y más, conectados con WhatsApp y tus herramientas.",
     },
     {
       q: "¿Trabajan fuera de mi ciudad?",
@@ -479,18 +450,19 @@ export const faq = {
 // ------------------------------------------------------------
 export const finalCta = {
   title: "Tu siguiente cliente ya te está buscando",
-  subtitle: "Agenda 30 minutos gratis y sal con un plan claro para vender más en digital.",
-  primary: "Agendar por WhatsApp",
-  secondary: "Llenar el formulario",
+  subtitle: "Empieza con un diagnóstico, una consultoría o un boceto gratis. Tú eliges.",
+  primary: "Escríbenos por WhatsApp",
+  secondary: "Elegir cómo empezar",
 };
 
 // ------------------------------------------------------------
 // 17. FORMULARIO
 // ------------------------------------------------------------
 export const form = {
-  title: "Agenda tu diagnóstico gratis",
+  title: "Cuéntanos de tu proyecto",
   subtitle: "Dos pasos y te escribimos por WhatsApp.",
-  steps: ["Tus datos", "Tu horario"],
+  steps: ["Tus datos", "Cómo empezamos"],
+  starts: ["Diagnóstico gratis", "Consultoría gratis", "Boceto gratis"],
   industries: [
     "Gym / estudio fitness",
     "Restaurante / cafetería",
@@ -502,11 +474,11 @@ export const form = {
     "Empresa / corporativo",
     "Otro",
   ],
-  interests: ["Página web", "Consultoría", "Automatización e IA", "Contenido / videos"],
+  interests: ["Página web", "Software a la medida", "Automatización e IA", "Contenido / videos", "Estrategia y anuncios"],
   days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
   times: ["Mañana (9 a 12)", "Mediodía (12 a 15)", "Tarde (15 a 18)", "Noche (18 a 20)"],
   privacyNote: "Al enviar aceptas nuestro aviso de privacidad. No compartimos tus datos.",
-  submit: "Agendar por WhatsApp",
+  submit: "Enviar por WhatsApp",
 };
 
 export const footer = {

@@ -14,7 +14,7 @@ export default function Footer() {
           {/* Redes sociales ocultas por ahora: solo WhatsApp. Para volver a mostrarlas, restaura la lista con contact.social. */}
           <a
             href={`https://wa.me/${contact.whatsappNumber}`}
-            data-wa-message="Hola Nova Growth, quiero agendar mi diagnóstico gratis."
+            data-wa-message="Hola Nova Growth, me interesa trabajar con ustedes. ¿Me dan más información?"
             data-wa-source="footer"
             target="_blank"
             rel="noopener noreferrer"

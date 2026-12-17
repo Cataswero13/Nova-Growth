@@ -15,9 +15,9 @@ export default function Terminos() {
         Al usar este sitio aceptas estos términos. El sitio es operado por {site.name} ([NOMBRE O RAZÓN SOCIAL]), con domicilio en {contact.city}, {contact.country}.
       </p>
 
-      <h2>1. Sesión de diagnóstico</h2>
+      <h2>1. Primer paso sin costo</h2>
       <p>
-        La sesión de diagnóstico de 30 minutos es gratuita y no genera ninguna obligación de contratación. Su contenido es orientativo y no constituye una garantía de resultados.
+        El diagnóstico, la consultoría y el boceto iniciales son gratuitos y no generan ninguna obligación de contratación. Su contenido es orientativo y no constituye una garantía de resultados. El boceto es una propuesta preliminar; su uso comercial requiere contratar el proyecto.
       </p>
 
       <h2>2. Servicios</h2>

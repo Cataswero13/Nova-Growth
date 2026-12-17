@@ -77,7 +77,7 @@ export default function CalculatorWidget() {
 
   const send = () => {
     const msg = [
-      "Hola Nova Growth, usé su calculadora y quiero mi diagnóstico gratis.",
+      "Hola Nova Growth, usé su calculadora y quiero mejorar mis números. ¿Me ayudan?",
       `Mensajes o visitas al mes: ${num(leads)}`,
       `Conversión actual: ${num(conv)}% · Ticket promedio: ${mxn(ticket)}`,
       `Si mejoro mi conversión ${imp}%: ${mxn(diff)} más al mes (${mxn(diff * 12)} al año, estimado).`,

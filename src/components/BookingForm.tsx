@@ -14,12 +14,13 @@ type Data = {
   business: string;
   industry: string;
   web: string;
+  start: string;
   interests: string[];
   day: string;
   time: string;
 };
 
-const empty: Data = { name: "", phone: "", email: "", business: "", industry: "", web: "", interests: [], day: "", time: "" };
+const empty: Data = { name: "", phone: "", email: "", business: "", industry: "", web: "", start: "", interests: [], day: "", time: "" };
 
 type Errors = Partial<Record<keyof Data, string>>;
 
@@ -35,6 +36,7 @@ function validateStep1(d: Data): Errors {
 
 function validateStep2(d: Data): Errors {
   const e: Errors = {};
+  if (!d.start) e.start = "Elige cómo quieres empezar";
   if (!d.interests.length) e.interests = "Elige al menos una opción";
   if (!d.day) e.day = "Elige un día";
   if (!d.time) e.time = "Elige un horario";
@@ -43,7 +45,7 @@ function validateStep2(d: Data): Errors {
 
 export function buildMessage(d: Data): string {
   return [
-    "Hola Nova Growth, quiero agendar mi diagnóstico gratis.",
+    `Hola Nova Growth, quiero empezar con: ${d.start}.`,
     `Nombre: ${d.name.trim()}`,
     `WhatsApp: ${d.phone.trim()}`,
     `Correo: ${d.email.trim()}`,
@@ -145,7 +147,7 @@ export default function BookingForm() {
     const e = validateStep2(data);
     setErrors(e);
     if (Object.keys(e).length) return;
-    track("form_submit", { industry: data.industry, interests: data.interests.join(",") });
+    track("form_submit", { industry: data.industry, start: data.start, interests: data.interests.join(",") });
     openWhatsApp(buildMessage(data), "formulario");
     setStep(3);
   };
@@ -244,6 +246,15 @@ export default function BookingForm() {
                   className="step-in grid gap-5"
                 >
                   <fieldset>
+                    <legend className="mb-2 text-[13px] font-medium text-white/80">¿Cómo quieres empezar? (sin costo)</legend>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      {copy.starts.map((o) => (
+                        <Chip key={o} type="radio" name="start" label={o} checked={data.start === o} onChange={() => set("start", o)} />
+                      ))}
+                    </div>
+                    {errors.start && <p role="alert" className="mt-1.5 text-xs text-red-300">{errors.start}</p>}
+                  </fieldset>
+                  <fieldset>
                     <legend className="mb-2 text-[13px] font-medium text-white/80">¿Qué te interesa?</legend>
                     <div className="grid grid-cols-2 gap-2">
                       {copy.interests.map((i) => (
@@ -262,7 +273,7 @@ export default function BookingForm() {
                     {errors.interests && <p role="alert" className="mt-1.5 text-xs text-red-300">{errors.interests}</p>}
                   </fieldset>
                   <fieldset>
-                    <legend className="mb-2 text-[13px] font-medium text-white/80">Día preferido</legend>
+                    <legend className="mb-2 text-[13px] font-medium text-white/80">Día preferido para hablar</legend>
                     <div className="grid grid-cols-3 gap-2">
                       {copy.days.map((d) => (
                         <Chip key={d} type="radio" name="day" label={d} checked={data.day === d} onChange={() => set("day", d)} />
@@ -297,7 +308,7 @@ export default function BookingForm() {
                   </span>
                   <p className="mt-4 font-display text-xl font-semibold text-white">¡Listo, {data.name.split(" ")[0]}!</p>
                   <p className="mt-2 text-sm text-haze">
-                    Se abrió WhatsApp con tus datos. Solo presiona <strong className="text-white">Enviar</strong> y te confirmamos tu horario.
+                    Se abrió WhatsApp con tus datos. Solo presiona <strong className="text-white">Enviar</strong> y te confirmamos por ahí.
                   </p>
                   <button
                     type="button"

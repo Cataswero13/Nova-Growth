@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import Hero from "@/components/sections/Hero";
 import Marquee from "@/components/sections/Marquee";
-import Session from "@/components/sections/Session";
+import Start from "@/components/sections/Start";
 import Audience from "@/components/sections/Audience";
 import Services from "@/components/sections/Services";
 import Gallery from "@/components/sections/Gallery";
@@ -9,7 +9,6 @@ import Automation from "@/components/sections/Automation";
 import BeforeAfter from "@/components/sections/BeforeAfter";
 import Calculator from "@/components/sections/Calculator";
 import Reel from "@/components/sections/Reel";
-import Portfolio from "@/components/sections/Portfolio";
 import Process from "@/components/sections/Process";
 import Pricing from "@/components/sections/Pricing";
 import Faq from "@/components/sections/Faq";
@@ -34,9 +33,8 @@ export default function Home() {
         <BeforeAfter /> {/* ¿Qué cambia? */}
         <Calculator /> {/* ¿Vale la pena? */}
         <Reel /> {/* Contenido */}
-        <Portfolio /> {/* Prueba real */}
         <Process /> {/* ¿Cómo funciona? */}
-        <Session /> {/* Qué verás en la sesión + formulario para agendar */}
+        <Start /> {/* Formas de empezar gratis + formulario */}
         <Pricing /> {/* ¿Cuánto cuesta? + garantías */}
         <Faq /> {/* Dudas */}
         <FinalCta /> {/* ¿Qué hago ahora? */}

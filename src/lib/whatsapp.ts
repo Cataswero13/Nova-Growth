@@ -42,7 +42,7 @@ export function utmLine(): string {
   return `Vengo de: ${parts.join(" / ")}`;
 }
 
-export const DEFAULT_MESSAGE = "Hola Nova Growth, quiero agendar mi diagnóstico gratis.";
+export const DEFAULT_MESSAGE = "Hola Nova Growth, me interesa trabajar con ustedes. ¿Me dan más información?";
 
 export function waUrl(message: string = DEFAULT_MESSAGE): string {
   const extra = utmLine();

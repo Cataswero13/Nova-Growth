@@ -59,6 +59,12 @@ export const Video = (p: P) => (
     <path d="m16 10 5-3v10l-5-3" />
   </svg>
 );
+export const Code = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+    <path d="M3 8.5h18M9.5 12.5 7.5 14.5l2 2M14.5 12.5l2 2-2 2" />
+  </svg>
+);
 export const Building = (p: P) => (
   <svg {...base(p)}>
     <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4" />

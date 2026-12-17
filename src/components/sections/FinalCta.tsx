@@ -17,7 +17,7 @@ export default function FinalCta() {
             <WhatsAppButton source="cta-final" className="px-8 py-4">
               {finalCta.primary}
             </WhatsAppButton>
-            <a href="#agendar" className={`${btnBase} ${btnStyles.outline} px-8 py-4`}>
+            <a href="#empecemos" className={`${btnBase} ${btnStyles.outline} px-8 py-4`}>
               {finalCta.secondary}
             </a>
           </div>

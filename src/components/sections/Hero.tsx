@@ -1,13 +1,12 @@
-import { hero, portfolio } from "@/content";
+import { hero } from "@/content";
 import WhatsAppButton, { btnBase, btnStyles } from "../ui/WhatsAppButton";
 import Starfield from "../Starfield";
 import { LogoMark } from "../ui/Logo";
-import { Arrow, Bot, Chart, Globe, Video } from "../ui/Icons";
+import { Arrow, Bot, Chart, Code, Globe, Video } from "../ui/Icons";
 
-const orbitIcons = [Globe, Bot, Video, Chart];
+const orbitIcons = [Globe, Code, Bot, Video, Chart];
 
 export default function Hero() {
-  const projects = [...portfolio.items.map((p) => p.name), portfolio.featured.name];
   return (
     <section id="inicio" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-night pt-24 sm:pt-28">
       {/* Fondo: degradado nocturno + constelación + destello nova */}
@@ -58,12 +57,6 @@ export default function Hero() {
             </WhatsAppButton>
           </div>
 
-          <p className="hero-in mt-9 text-sm text-white/55" style={{ animationDelay: "740ms" }}>
-            <span className="text-white/40">{hero.proofLabel}</span>{" "}
-            <a href="#portafolio" className="text-white/75 underline decoration-gold/40 underline-offset-4 transition hover:text-gold-light">
-              {projects.join(" · ")}
-            </a>
-          </p>
         </div>
 
         {/* Órbita: los pilares girando alrededor del logo */}
@@ -81,7 +74,7 @@ export default function Hero() {
           <div className="orbit absolute inset-0">
             {hero.orbit.map((label, i) => {
               const Icon = orbitIcons[i % orbitIcons.length];
-              const angle = (i / hero.orbit.length) * 360 - 90 + 45;
+              const angle = (i / hero.orbit.length) * 360 - 90 + 20;
               const rad = (angle * Math.PI) / 180;
               const x = 50 + 50 * Math.cos(rad);
               const y = 50 + 50 * Math.sin(rad);

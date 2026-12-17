@@ -74,7 +74,7 @@ export default async function OgImage() {
             <span style={{ color: "#E2C25A" }}>vender más</span>
             <span>en digital</span>
           </div>
-          <div style={{ display: "flex", marginTop: 22, fontSize: 24, color: "#B8C4D6" }}>Páginas web · Automatización con IA · Videos</div>
+          <div style={{ display: "flex", marginTop: 22, fontSize: 24, color: "#B8C4D6" }}>Páginas web · Software · Automatización con IA · Videos</div>
           <div style={{ display: "flex", marginTop: 28 }}>
             <div
               style={{
@@ -89,7 +89,7 @@ export default async function OgImage() {
                 fontSize: 24,
               }}
             >
-              Diagnóstico gratis de 30 min
+              Empieza gratis: diagnóstico, consultoría o boceto
             </div>
           </div>
         </div>
