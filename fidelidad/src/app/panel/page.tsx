@@ -40,6 +40,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/panel"
     }));
 
   const steps = [
+    { done: Boolean(business.logo_url), label: "Sube el logo de tu negocio", href: "/panel/ajustes#logo" },
     { done: (staffCount ?? 0) > 0, label: "Crea el PIN de tu equipo", href: "/panel/equipo" },
     { done: false, label: "Descarga e imprime tu QR", href: "/panel/qr" },
     { done: d.total_customers > 0, label: "Registra a tu primer cliente", href: `/n/${business.slug}?nuevo=1` },
