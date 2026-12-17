@@ -1,3 +1,5 @@
+import type { BillingFields } from "@/lib/billing";
+
 export type Business = {
   id: string;
   owner_id: string;
@@ -16,10 +18,10 @@ export type Business = {
   /** Enlace para dejar reseña en Google (null = no se pide). */
   review_url: string | null;
   created_at: string;
-};
+} & BillingFields;
 
 export const BUSINESS_COLUMNS =
-  "id, owner_id, name, slug, logo_url, color, stamps_required, reward_text, timezone, country_code, winback_message, category, category_label, review_url, created_at";
+  "id, owner_id, name, slug, logo_url, color, stamps_required, reward_text, timezone, country_code, winback_message, category, category_label, review_url, created_at, billing_exempt, subscription_status, trial_ends_at, current_period_end, cancel_at_period_end, stripe_customer_id, stripe_subscription_id";
 
 /** Lo que cualquiera puede ver de un negocio (página /n/[slug]). */
 export type PublicBusiness = Pick<

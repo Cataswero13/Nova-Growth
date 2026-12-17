@@ -1,3 +1,5 @@
+import type { SubscriptionStatus } from "@/lib/billing";
+
 /** Tipos y reglas del panel de administrador que también usa el navegador. */
 export type AdminBusiness = {
   id: string;
@@ -21,6 +23,11 @@ export type AdminBusiness = {
   redemptions: number;
   staff: number;
   last_stamp_at: string | null;
+  billing_exempt: boolean;
+  subscription_status: SubscriptionStatus | null;
+  trial_ends_at: string | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
 };
 
 export type AdminOverview = {
@@ -33,6 +40,8 @@ export type AdminOverview = {
     customers: number;
     stamps_7d: number;
     redemptions: number;
+    paying: number;
+    trialing: number;
   };
   businesses: AdminBusiness[];
   pending_signups: { email: string; created_at: string; confirmed: boolean }[];
