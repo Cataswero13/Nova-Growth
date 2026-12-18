@@ -99,7 +99,13 @@ export type Dashboard = {
 };
 
 /** Resultado de un formulario. `fields` devuelve lo escrito para no borrarlo si hay error. */
-export type ActionState = { ok: boolean; message?: string; fields?: Record<string, string> } | null;
+export type ActionState = {
+  ok: boolean;
+  message?: string;
+  fields?: Record<string, string>;
+  /** A dónde ir con una carga completa de la página (no navegación interna). */
+  redirectTo?: string;
+} | null;
 
 /** Error de formulario conservando lo que la persona escribió (nunca contraseñas ni PIN). */
 export function formError(message: string, formData?: FormData): ActionState {

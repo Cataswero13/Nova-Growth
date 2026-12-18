@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { readableTextOn } from "@/lib/color";
@@ -20,6 +20,10 @@ export function SignupForm({
   businessName: string;
 }) {
   const [state, formAction] = useActionState(action, null);
+
+  useEffect(() => {
+    if (state?.redirectTo) window.location.replace(state.redirectTo);
+  }, [state?.redirectTo]);
   const today = new Date().toISOString().slice(0, 10);
 
   return (
