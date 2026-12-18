@@ -20,7 +20,14 @@ const getBusiness = cache(async (slug: string) => {
 export async function generateMetadata({ params }: PageProps<"/n/[slug]">): Promise<Metadata> {
   const business = await getBusiness((await params).slug);
   return business
-    ? { title: `Tarjeta de ${business.name}`, description: `Junta sellos en ${business.name}: ${business.reward_text}.` }
+    ? {
+        title: `Tarjeta de ${business.name}`,
+        description: `Junta sellos en ${business.name}: ${business.reward_text}.`,
+        // Manifest propio: si lo agregan a inicio desde aquí, abre este negocio (y su tarjeta), no el panel.
+        manifest: `/n/${business.slug}/manifest.webmanifest`,
+        icons: { apple: `/n/${business.slug}/icono` },
+        appleWebApp: { capable: true, title: business.name },
+      }
     : { title: "Negocio no encontrado" };
 }
 

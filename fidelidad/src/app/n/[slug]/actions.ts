@@ -1,8 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { CARD_COOKIE_MAX_AGE, cardCookieName } from "@/lib/constants";
 import { errorMessage } from "@/lib/errors";
 import { createAnonClient } from "@/lib/supabase/server";
 import { formError, type ActionState } from "@/lib/types";
@@ -27,12 +24,13 @@ export async function registerCustomer(slug: string, _prev: ActionState, formDat
 
   if (error || !data?.ok) return formError(errorMessage(data?.error), formData);
 
-  (await cookies()).set(cardCookieName(slug), data.public_id, {
-    maxAge: CARD_COOKIE_MAX_AGE,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-  });
-
-  redirect(`/t/${data.public_id}${data.existing ? "?recuperada=1" : "?nueva=1"}`);
+  // Abrimos la tarjeta con una carga completa (no redirect interno): Safari en iPhone solo lee el manifest al
+  // cargar la página, y al venir del registro guardaba en "Agregar a inicio" el de la página anterior, que abría
+  // el panel de dueños. Tampoco guardamos aquí la cookie de la tarjeta (eso refrescaba esta página y su redirect
+  // volvía a ser interno); la guarda la propia tarjeta al abrirse (CardLive).
+  return {
+    ok: true,
+    message: "¡Listo! Abriendo tu tarjeta…",
+    redirectTo: `/t/${data.public_id}${data.existing ? "?recuperada=1" : "?nueva=1"}`,
+  };
 }
