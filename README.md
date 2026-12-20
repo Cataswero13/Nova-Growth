@@ -62,3 +62,8 @@ Comandos: `npm run dev` (desarrollo) · `npm run build` (compilar) · `npm run l
 ## App de fidelización para cafeterías
 
 La carpeta **`fidelidad/`** contiene un proyecto independiente (tarjeta de sellos digital con Supabase). Instrucciones en [`fidelidad/README.md`](fidelidad/README.md). En Vercel se despliega como un proyecto aparte con *Root Directory* = `fidelidad`.
+
+## Club La Chiquita (lealtad y pedidos para La Chiquita Coffee)
+
+La carpeta **`club-la-chiquita/`** es otro proyecto independiente: tarjeta de sellos digital, pedidos sin fila, vista de barra y panel de la dueña, con la identidad de La Chiquita Coffee. Instrucciones paso a paso en [`club-la-chiquita/README.md`](club-la-chiquita/README.md). En Vercel se despliega como proyecto aparte con *Root Directory* = `club-la-chiquita`.
+

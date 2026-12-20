@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // App de fidelización: proyecto independiente con su propio ESLint.
     "fidelidad/**",
+    // Club La Chiquita: proyecto independiente con su propio ESLint.
+    "club-la-chiquita/**",
   ]),
 ]);
 
