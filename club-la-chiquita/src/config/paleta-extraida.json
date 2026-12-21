@@ -1,0 +1,16 @@
+{
+  "fuente": "referencias/tarjeta-actual.jpg",
+  "balanceDeBlancos": [
+    0.968,
+    0.989,
+    1.045
+  ],
+  "muestras": {
+    "fondo": 69087,
+    "cobre": 3628,
+    "crema": 10806
+  },
+  "fondo": "#1A1512",
+  "cobre": "#C9A488",
+  "crema": "#F0E7D7"
+}

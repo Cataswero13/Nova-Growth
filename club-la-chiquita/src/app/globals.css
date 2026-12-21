@@ -1,0 +1,386 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Sistema de diseño · Club La Chiquita
+   Paleta extraída de la tarjeta (npm run paleta). Cobre como joya:
+   filetes, sellos y estados activos. Nunca como relleno grande.
+   ───────────────────────────────────────────────────────────── */
+
+@custom-variant claro (&:where([data-tema="claro"], [data-tema="claro"] *));
+
+:root {
+  /* Oscuro (por defecto, como la marca) */
+  --c-fondo: #0e0d0c;
+  --c-sup: #1a1512;
+  --c-sup-2: #231d19;
+  --c-sup-3: #2d2520;
+  --c-linea: rgb(201 164 136 / 0.2);
+  --c-linea-fuerte: rgb(201 164 136 / 0.42);
+  --c-acento: #c9a488;
+  --c-acento-fuerte: #e2c3a6;
+  --c-acento-tenue: rgb(201 164 136 / 0.12);
+  --c-sobre-acento: #0e0d0c;
+  --c-tinta: #f0e7d7;
+  --c-tinta-2: #b5a898;
+  --c-tinta-3: #8f8476;
+  --c-exito: #a9be96;
+  --c-alerta: #e6b37a;
+  --c-error: #e79a8a;
+  --c-sello-vacio: rgb(240 231 215 / 0.03);
+  /* Gráficas: cobre con más croma, validado (contraste ≥3:1 y croma) contra la superficie */
+  --c-dato: #c58a4e;
+  --c-rejilla: rgb(240 231 215 / 0.08);
+  --sombra-tarjeta: 0 30px 60px -20px rgb(0 0 0 / 0.75), 0 10px 20px -10px rgb(0 0 0 / 0.6);
+  --papel-opacidad: 0.07;
+  color-scheme: dark;
+}
+
+[data-tema="claro"] {
+  --c-fondo: #f6f0e8;
+  --c-sup: #fffdf9;
+  --c-sup-2: #efe6da;
+  --c-sup-3: #e6dacb;
+  --c-linea: rgb(138 90 59 / 0.18);
+  --c-linea-fuerte: rgb(138 90 59 / 0.4);
+  --c-acento: #8a5a3b;
+  --c-acento-fuerte: #6f4528;
+  --c-acento-tenue: rgb(138 90 59 / 0.1);
+  --c-sobre-acento: #fff8f0;
+  --c-tinta: #1a1512;
+  --c-tinta-2: #5e5248;
+  --c-tinta-3: #6c6055;
+  --c-exito: #4f6b3e;
+  --c-alerta: #8f5a17;
+  --c-error: #a4442f;
+  --c-sello-vacio: rgb(138 90 59 / 0.04);
+  --c-dato: #a0602c;
+  --c-rejilla: rgb(26 21 18 / 0.08);
+  --sombra-tarjeta: 0 30px 60px -24px rgb(90 60 40 / 0.35), 0 8px 18px -10px rgb(90 60 40 / 0.25);
+  --papel-opacidad: 0.05;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-fondo: var(--c-fondo);
+  --color-dato: var(--c-dato);
+  --color-rejilla: var(--c-rejilla);
+  --color-sup: var(--c-sup);
+  --color-sup-2: var(--c-sup-2);
+  --color-sup-3: var(--c-sup-3);
+  --color-linea: var(--c-linea);
+  --color-linea-fuerte: var(--c-linea-fuerte);
+  --color-acento: var(--c-acento);
+  --color-acento-fuerte: var(--c-acento-fuerte);
+  --color-acento-tenue: var(--c-acento-tenue);
+  --color-sobre-acento: var(--c-sobre-acento);
+  --color-tinta: var(--c-tinta);
+  --color-tinta-2: var(--c-tinta-2);
+  --color-tinta-3: var(--c-tinta-3);
+  --color-exito: var(--c-exito);
+  --color-alerta: var(--c-alerta);
+  --color-error: var(--c-error);
+  /* La tarjeta física siempre es negra y cobre, también en modo claro */
+  --color-carbon: #0e0d0c;
+  --color-carbon-2: #1a1512;
+  --color-cobre: #c9a488;
+  --color-crema: #f0e7d7;
+
+  --font-serif: var(--fuente-serif), "Times New Roman", serif;
+  --font-sans: var(--fuente-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-tarjeta: 22px;
+}
+
+@layer base {
+  html {
+    background: var(--c-fondo);
+    color: var(--c-tinta);
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+  ::selection {
+    background: var(--c-acento);
+    color: var(--c-sobre-acento);
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-acento);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px; /* evita el zoom de iOS */
+  }
+}
+
+/* Titulares: serif condensada como el logotipo */
+.titulo {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+.versalitas {
+  font-size: 11.5px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.cifras {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filete cobre de 1px con un brillo muy leve arriba */
+.filete {
+  border: 1px solid var(--c-linea);
+}
+.panel-sup {
+  background: var(--c-sup);
+  border: 1px solid var(--c-linea);
+  border-radius: 20px;
+}
+
+/* Textura de papel mate (ruido fractal en SVG, sin imágenes) */
+.papel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--papel-opacidad);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.tarjeta-papel::before {
+  opacity: 0.09;
+}
+
+/* Reflejo cobre que recorre el marco de la tarjeta */
+@property --angulo {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.reflejo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--angulo),
+    transparent 0deg,
+    transparent 250deg,
+    rgb(226 195 166 / 0.0) 270deg,
+    rgb(255 232 210 / 0.95) 300deg,
+    rgb(226 195 166 / 0.0) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: girar 7s linear infinite;
+}
+@keyframes girar {
+  to {
+    --angulo: 360deg;
+  }
+}
+
+/* Esqueletos de carga: nunca pantallas en blanco */
+.esqueleto {
+  background: linear-gradient(100deg, var(--c-sup) 30%, var(--c-sup-2) 50%, var(--c-sup) 70%);
+  background-size: 300% 100%;
+  animation: brillo 1.4s ease-in-out infinite;
+  border-radius: 14px;
+}
+@keyframes brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Vapor que sube de la taza */
+@keyframes vapor {
+  0% {
+    stroke-dashoffset: 60;
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.vapor path {
+  stroke-dasharray: 60;
+  animation: vapor 2.8s var(--ease-suave) infinite;
+}
+.vapor path:nth-child(2) {
+  animation-delay: 0.7s;
+}
+
+/* ───── Pantalla de bienvenida (solo la primera visita, máx. 1.5 s) ───── */
+#bienvenida {
+  display: none;
+}
+html[data-bienvenida] #bienvenida {
+  display: grid;
+}
+#bienvenida {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+  background: #0e0d0c;
+  animation: salir 0.35s ease 1.15s forwards;
+}
+#bienvenida .marco {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: trazo 0.9s var(--ease-suave) forwards;
+}
+#bienvenida .logo {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: aparecer 0.5s var(--ease-suave) 0.35s forwards;
+}
+@keyframes trazo {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes aparecer {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes salir {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Línea del escáner de la barra */
+.escaneo {
+  animation: escaneo 2.2s ease-in-out infinite alternate;
+}
+@keyframes escaneo {
+  from {
+    top: 8%;
+  }
+  to {
+    top: 92%;
+  }
+}
+
+.sin-scroll::-webkit-scrollbar {
+  display: none;
+}
+.sin-scroll {
+  scrollbar-width: none;
+}
+
+.pb-seguro {
+  padding-bottom: max(env(safe-area-inset-bottom), 12px);
+}
+.pt-seguro {
+  padding-top: max(env(safe-area-inset-top), 12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reflejo {
+    animation: none;
+    opacity: 0.4;
+  }
+  html[data-bienvenida] #bienvenida {
+    display: none;
+  }
+}
+
+@layer components {
+/* Campos de formulario grandes y legibles */
+.campo {
+  height: 3.5rem;
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--c-linea-fuerte);
+  background: var(--c-sup);
+  padding: 0 1rem;
+  color: var(--c-tinta);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.campo:focus {
+  border-color: var(--c-acento);
+}
+.campo::placeholder {
+  color: var(--c-tinta-3);
+}
+textarea.campo {
+  height: auto;
+  padding: 0.85rem 1rem;
+  line-height: 1.45;
+}
+select.campo {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23c9a488' stroke-width='1.6'><path d='M1 1.5 6 6.5 11 1.5'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+}
+
+/* Cartel del mostrador: imprime los fondos oscuros tal cual */
+.cartel {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media print {
+  @page {
+    size: letter;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #0e0d0c !important;
+  }
+  .cartel {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+  }
+}
