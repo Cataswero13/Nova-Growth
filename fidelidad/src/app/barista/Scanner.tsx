@@ -8,6 +8,7 @@ import { readableTextOn } from "@/lib/color";
 import type { NicheIconKey } from "@/lib/niches";
 import { plural } from "@/lib/format";
 import type { StaffCardState } from "@/lib/types";
+import { ownerAddStamps, ownerLookupCard, ownerRedeem } from "@/app/panel/escanear/actions";
 import { addStamp, lookupCard, redeemReward, type CardActionResult } from "./actions";
 
 type Notice = { tone: "ok" | "bad"; text: string };
@@ -33,8 +34,11 @@ export function Scanner({
   color,
   icon,
   baristaLoginUrl,
+  ownerBusinessId,
 }: {
   slug: string;
+  /** Modo dueño (panel): varios sellos a la vez, sin espera ni tope de tarjeta. */
+  ownerBusinessId?: string;
   color: string;
   icon: NicheIconKey;
   baristaLoginUrl: string;
@@ -53,6 +57,20 @@ export function Scanner({
   const [confirmRedeem, setConfirmRedeem] = useState<"final" | number | null>(null);
   const [pending, startTransition] = useTransition();
   const onColor = readableTextOn(color);
+  const isOwner = Boolean(ownerBusinessId);
+  /** Sellos a dar de una vez (solo dueño). */
+  const [count, setCount] = useState(1);
+
+  // El equipo usa su sesión de PIN; el dueño, su sesión del panel.
+  const api = ownerBusinessId
+    ? {
+        stamp: (cardId: string, n: number) => ownerAddStamps(ownerBusinessId, cardId, n),
+        redeem: (cardId: string, at?: number) => ownerRedeem(ownerBusinessId, cardId, at),
+      }
+    : {
+        stamp: (cardId: string) => addStamp(slug, cardId),
+        redeem: (cardId: string, at?: number) => redeemReward(slug, cardId, at),
+      };
 
   const showResult = useCallback((res: CardActionResult, okNotice?: (card: StaffCardState) => string) => {
     if (res.error === "sesion_invalida") {
@@ -86,9 +104,10 @@ export function Scanner({
       }
       navigator.vibrate?.(60);
       setPhase({ kind: "loading" });
-      startTransition(async () => showResult(await lookupCard(slug, ref)));
+      setCount(1);
+      startTransition(async () => showResult(await (ownerBusinessId ? ownerLookupCard(ownerBusinessId, ref) : lookupCard(slug, ref))));
     },
-    [showResult, slug],
+    [showResult, slug, ownerBusinessId],
   );
 
   // Cámara + lectura del QR (BarcodeDetector nativo si existe; si no, jsQR).
@@ -184,8 +203,14 @@ export function Scanner({
 
   const onStamp = (card: StaffCardState) =>
     startTransition(async () =>
-      showResult(await addStamp(slug, card.card_id), (c) =>
-        c.can_redeem
+      showResult(await api.stamp(card.card_id, count), (c) =>
+        isOwner
+          ? `${count === 1 ? "Sello agregado" : `${count} sellos agregados`}: ${Math.min(c.stamps_count, c.stamps_required)} de ${c.stamps_required}${
+              c.stamps_count > c.stamps_required ? ` (+${c.stamps_count - c.stamps_required} para la siguiente)` : ""
+            }.${
+              (c.pending_mid ?? []).length ? ` Tiene ${(c.pending_mid ?? []).map((m) => m.text).join(", ")} por entregar.` : ""
+            }${c.can_redeem ? ` Ya puede canjear ${c.reward_text}.` : ""}`
+          : c.can_redeem
           ? `Sello agregado. ¡Tarjeta completa! Ya puede canjear ${c.reward_text}.`
           : (c.pending_mid ?? []).some((m) => m.at === c.stamps_count)
             ? `Sello agregado: ${c.stamps_count} de ${c.stamps_required}. ¡Ganó ${(c.pending_mid ?? []).find((m) => m.at === c.stamps_count)?.text}!`
@@ -197,7 +222,7 @@ export function Scanner({
     if (confirmRedeem !== "final") return setConfirmRedeem("final");
     setConfirmRedeem(null);
     startTransition(async () =>
-      showResult(await redeemReward(slug, card.card_id), (c) => `Recompensa canjeada. Entrega: ${c.reward_text}.`),
+      showResult(await api.redeem(card.card_id), (c) => `Recompensa canjeada. Entrega: ${c.reward_text}.`),
     );
   };
 
@@ -205,7 +230,7 @@ export function Scanner({
     if (confirmRedeem !== at) return setConfirmRedeem(at);
     setConfirmRedeem(null);
     startTransition(async () =>
-      showResult(await redeemReward(slug, card.card_id, at), () => `Regalo entregado: ${text}.`),
+      showResult(await api.redeem(card.card_id, at), () => `Regalo entregado: ${text}.`),
     );
   };
 
@@ -273,7 +298,7 @@ export function Scanner({
           <p className="rounded-xl bg-bad-bg px-4 py-3 text-bad">{phase.message}</p>
           {phase.sessionExpired ? (
             <a href={baristaLoginUrl} className="btn btn-primary w-full">
-              Ingresar PIN
+              {isOwner ? "Entrar de nuevo" : "Ingresar PIN"}
             </a>
           ) : (
             <button type="button" onClick={scanAgain} className="btn btn-primary w-full">
@@ -320,6 +345,11 @@ export function Scanner({
             />
             <p className="mt-2 text-center text-lg font-semibold">
               {Math.min(phase.card.stamps_count, phase.card.stamps_required)} de {phase.card.stamps_required} sellos
+              {phase.card.stamps_count > phase.card.stamps_required && (
+                <span className="block text-sm font-medium text-muted">
+                  +{phase.card.stamps_count - phase.card.stamps_required} para la siguiente tarjeta
+                </span>
+              )}
             </p>
           </div>
 
@@ -341,7 +371,51 @@ export function Scanner({
             </button>
           ))}
 
-          {phase.card.can_redeem ? (
+          {isOwner && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-center gap-3" role="group" aria-label="Sellos a dar">
+                <button
+                  type="button"
+                  onClick={() => setCount((n) => Math.max(1, n - 1))}
+                  disabled={pending || count <= 1}
+                  className="btn btn-secondary h-12 w-12 text-2xl"
+                  aria-label="Un sello menos"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={50}
+                  value={count}
+                  onChange={(e) => setCount(Math.min(50, Math.max(1, Math.trunc(Number(e.target.value)) || 1)))}
+                  aria-label="Cantidad de sellos"
+                  className="input h-12 w-20 text-center text-xl font-bold"
+                />
+                <button
+                  type="button"
+                  onClick={() => setCount((n) => Math.min(50, n + 1))}
+                  disabled={pending || count >= 50}
+                  className="btn btn-secondary h-12 w-12 text-2xl"
+                  aria-label="Un sello más"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => onStamp(phase.card)}
+                className="btn h-16 w-full text-xl"
+                style={{ background: color, color: onColor }}
+              >
+                {pending ? "Guardando…" : count === 1 ? "Dar 1 sello" : `Dar ${count} sellos`}
+              </button>
+            </div>
+          )}
+
+          {isOwner && !phase.card.can_redeem ? null : phase.card.can_redeem ? (
             <div className="space-y-2">
               <button
                 type="button"
@@ -356,7 +430,9 @@ export function Scanner({
                 <GiftIcon className="h-6 w-6" />
                 {pending ? "Canjeando…" : confirmRedeem === "final" ? "Toca otra vez para confirmar" : `Canjear: ${phase.card.reward_text}`}
               </button>
-              <p className="text-center text-xs text-muted">Para dar más sellos, primero canjea la recompensa.</p>
+              {!isOwner && (
+                <p className="text-center text-xs text-muted">Para dar más sellos, primero canjea la recompensa.</p>
+              )}
             </div>
           ) : (
             <div className="space-y-2">

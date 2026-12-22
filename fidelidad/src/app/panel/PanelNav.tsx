@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertIcon, HomeIcon, QrIcon, SettingsIcon, TeamIcon, UsersIcon } from "@/components/icons";
+import { AlertIcon, CameraIcon, HomeIcon, QrIcon, SettingsIcon, TeamIcon, UsersIcon } from "@/components/icons";
 
 const ITEMS = [
   { href: "/panel", label: "Resumen", Icon: HomeIcon },
+  { href: "/panel/escanear", label: "Escanear", Icon: CameraIcon },
   { href: "/panel/riesgo", label: "En riesgo", Icon: AlertIcon },
   { href: "/panel/clientes", label: "Clientes", Icon: UsersIcon },
   { href: "/panel/equipo", label: "Equipo", Icon: TeamIcon },
@@ -22,7 +23,7 @@ export function PanelNav() {
       aria-label="Panel"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:static md:border-0 md:bg-transparent md:pb-0"
     >
-      <ul className="mx-auto grid max-w-3xl grid-cols-6 md:flex md:gap-1">
+      <ul className="mx-auto grid max-w-3xl grid-cols-7 md:flex md:gap-1">
         {ITEMS.map(({ href, label, Icon }) => {
           const active = isActive(href);
           return (
