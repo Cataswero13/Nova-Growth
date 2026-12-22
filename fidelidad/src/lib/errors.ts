@@ -15,6 +15,7 @@ const MESSAGES: Record<string, string> = {
   premio_no_existe: "Ese regalo ya no existe en la tarjeta. Busca la tarjeta otra vez.",
   premio_ya_canjeado: "Ese regalo ya se entregó.",
   sin_permiso: "No tienes permiso para hacer esto.",
+  cantidad_invalida: "Elige de 1 a 50 sellos.",
   pin_invalido: "El PIN debe tener de 4 a 6 números.",
   sin_suscripcion: "Las tarjetas de este negocio están en pausa por ahora. Avísale al encargado.",
   pin_repetido: "Otro empleado ya usa ese PIN. Elige uno distinto.",
