@@ -2,6 +2,11 @@
 export const cardCookieName = (slug: string) => `tarjeta_${slug}`;
 export const CARD_COOKIE_MAX_AGE = 60 * 60 * 24 * 400; // ~13 meses (máximo que aceptan los navegadores)
 
+/** Negocio que el dueño tiene abierto en el panel (cuando tiene varios). */
+export const ACTIVE_BUSINESS_COOKIE = "negocio_activo";
+/** Máximo de negocios por cuenta. */
+export const MAX_BUSINESSES_PER_OWNER = 10;
+
 /** Cookie httpOnly con el token de sesión del barista. */
 export const BARISTA_COOKIE = "barista_sesion";
 export const BARISTA_COOKIE_MAX_AGE = 60 * 60 * 14; // un turno largo (igual que en la base de datos)

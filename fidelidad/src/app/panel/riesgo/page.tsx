@@ -24,6 +24,7 @@ export default async function RiskPage() {
         groups={{ "15": d.at_risk_15, "30": d.at_risk_30 }}
         template={business.winback_message}
         business={{
+          id: business.id,
           name: business.name,
           stamps_required: business.stamps_required,
           reward_text: business.reward_text,

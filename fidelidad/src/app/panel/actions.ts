@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { getOwnerContext, requireBusiness } from "@/lib/auth";
+import { getOwnerContext, isSameBusiness, requireBusiness, SWITCHED_BUSINESS_MESSAGE } from "@/lib/auth";
 import { isHexColor } from "@/lib/color";
-import { COUNTRY_CODES, TIMEZONES } from "@/lib/constants";
+import { ACTIVE_BUSINESS_COOKIE, COUNTRY_CODES, MAX_BUSINESSES_PER_OWNER, TIMEZONES } from "@/lib/constants";
 import { SUPABASE_URL } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
 import { updateGoogleWalletBusiness } from "@/lib/integrations/wallet/google";
@@ -58,10 +60,32 @@ function dbError(code: string | undefined, message: string | undefined) {
   return message ?? "No se pudo guardar.";
 }
 
+/** Deja abierto en el panel este negocio (el dueño puede tener varios). */
+async function setActiveBusiness(id: string) {
+  (await cookies()).set(ACTIVE_BUSINESS_COOKIE, id, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 400,
+  });
+}
+
+/** Cambia el negocio abierto en el panel. Solo acepta negocios del propio dueño. */
+export async function switchBusiness(businessId: string) {
+  const { user, businesses } = await getOwnerContext();
+  if (!user) redirect("/entrar");
+  if (businesses.some((b) => b.id === businessId)) await setActiveBusiness(businessId);
+  revalidatePath("/panel", "layout");
+  redirect("/panel");
+}
+
+/** Crea un negocio: el primero (en /bienvenida) o uno más de la misma cuenta. Queda abierto en el panel. */
 export async function createBusiness(formData: FormData): Promise<BusinessResult> {
-  const { supabase, user, business } = await getOwnerContext();
+  const { supabase, user, businesses } = await getOwnerContext();
   if (!user) return { ok: false, message: "Tu sesión expiró. Vuelve a entrar." };
-  if (business) return { ok: true, id: business.id };
+  if (businesses.length >= MAX_BUSINESSES_PER_OWNER)
+    return { ok: false, message: `Puedes tener hasta ${MAX_BUSINESSES_PER_OWNER} negocios por cuenta.` };
 
   const parsed = parseBusiness(formData);
   if ("error" in parsed) return { ok: false, message: parsed.error };
@@ -76,6 +100,7 @@ export async function createBusiness(formData: FormData): Promise<BusinessResult
     .select("id")
     .single();
   if (error) return { ok: false, message: dbError(error.code, error.message) };
+  await setActiveBusiness(data.id);
 
   const siteUrl = await getSiteUrl();
   after(() =>
@@ -94,6 +119,7 @@ export async function createBusiness(formData: FormData): Promise<BusinessResult
 
 export async function updateBusiness(formData: FormData): Promise<BusinessResult> {
   const { supabase, business } = await requireBusiness();
+  if (!isSameBusiness(business, formData.get("business_id"))) return { ok: false, message: SWITCHED_BUSINESS_MESSAGE };
   const parsed = parseBusiness(formData);
   if ("error" in parsed) return { ok: false, message: parsed.error };
 
@@ -117,8 +143,9 @@ export async function updateBusiness(formData: FormData): Promise<BusinessResult
 }
 
 /** Guarda la URL del logo ya subido a Storage (desde el navegador). */
-export async function setBusinessLogo(url: string | null): Promise<BusinessResult> {
+export async function setBusinessLogo(businessId: string, url: string | null): Promise<BusinessResult> {
   const { supabase, business } = await requireBusiness();
+  if (!isSameBusiness(business, businessId)) return { ok: false, message: SWITCHED_BUSINESS_MESSAGE };
   const prefix = `${SUPABASE_URL}/storage/v1/object/public/logos/${business.id}/`;
   if (url !== null && !url.startsWith(prefix)) return { ok: false, message: "Logo no válido." };
 
@@ -130,8 +157,9 @@ export async function setBusinessLogo(url: string | null): Promise<BusinessResul
   return { ok: true };
 }
 
-export async function saveWinbackMessage(text: string): Promise<ActionState> {
+export async function saveWinbackMessage(businessId: string, text: string): Promise<ActionState> {
   const { supabase, business } = await requireBusiness();
+  if (!isSameBusiness(business, businessId)) return { ok: false, message: SWITCHED_BUSINESS_MESSAGE };
   const message = text.trim().slice(0, 600);
   if (!message) return { ok: false, message: "El mensaje no puede estar vacío." };
   const { error } = await supabase.from("businesses").update({ winback_message: message }).eq("id", business.id);
@@ -143,6 +171,7 @@ export async function saveWinbackMessage(text: string): Promise<ActionState> {
 /** Enlace de reseñas de Google. Solo se aceptan enlaces de Google (g.page, maps, search). */
 export async function saveReviewUrl(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase, business } = await requireBusiness();
+  if (!isSameBusiness(business, formData.get("business_id"))) return formError(SWITCHED_BUSINESS_MESSAGE, formData);
   const raw = String(formData.get("review_url") ?? "").trim();
   let url: string | null = null;
   if (raw) {
@@ -172,6 +201,7 @@ export async function saveReviewUrl(_prev: ActionState, formData: FormData): Pro
 
 export async function createStaff(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase, business } = await requireBusiness();
+  if (!isSameBusiness(business, formData.get("business_id"))) return formError(SWITCHED_BUSINESS_MESSAGE, formData);
   const name = String(formData.get("name") ?? "").trim();
   const pin = String(formData.get("pin") ?? "").trim();
   const { data, error } = await supabase.rpc("create_staff", { p_business_id: business.id, p_name: name, p_pin: pin });

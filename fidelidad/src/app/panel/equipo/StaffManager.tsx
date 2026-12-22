@@ -18,10 +18,11 @@ const pinInputProps = {
   className: "input font-mono tracking-[0.3em]",
 };
 
-export function NewStaffForm() {
+export function NewStaffForm({ businessId }: { businessId: string }) {
   const [state, action] = useActionState(createStaff, null);
   return (
     <form action={action} className="space-y-3">
+      <input type="hidden" name="business_id" value={businessId} />
       <div className="grid grid-cols-[1fr_8rem] gap-2">
         <div>
           <label htmlFor="staff-name" className="label">Nombre</label>
