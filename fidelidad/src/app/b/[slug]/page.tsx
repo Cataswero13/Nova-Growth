@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { BusinessLogo } from "@/components/BusinessLogo";
-import { getBaristaSession } from "@/lib/barista";
+import { getBaristaSessions } from "@/lib/barista";
 import { getNiche, staffSingular } from "@/lib/niches";
 import { createAnonClient } from "@/lib/supabase/server";
 import type { PublicBusiness } from "@/lib/types";
@@ -24,8 +24,10 @@ export default async function BaristaLoginPage({ params }: PageProps<"/b/[slug]"
   const business = ((data as PublicBusiness[] | null) ?? [])[0];
   if (!business) notFound();
 
-  const session = await getBaristaSession();
-  if (session?.business.slug === business.slug) redirect("/barista");
+  // Si este dispositivo ya tiene la sesión de este negocio, la pone en pantalla sin pedir el PIN.
+  const sessions = await getBaristaSessions();
+  if (sessions[0]?.business.slug === business.slug) redirect("/barista");
+  if (sessions.some((s) => s.business.slug === business.slug)) redirect(`/barista/abrir/${business.slug}`);
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">

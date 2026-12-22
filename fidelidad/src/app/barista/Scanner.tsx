@@ -29,10 +29,12 @@ function parseRef(text: string): string | null {
 }
 
 export function Scanner({
+  slug,
   color,
   icon,
   baristaLoginUrl,
 }: {
+  slug: string;
   color: string;
   icon: NicheIconKey;
   baristaLoginUrl: string;
@@ -83,9 +85,9 @@ export function Scanner({
       }
       navigator.vibrate?.(60);
       setPhase({ kind: "loading" });
-      startTransition(async () => showResult(await lookupCard(ref)));
+      startTransition(async () => showResult(await lookupCard(slug, ref)));
     },
-    [showResult],
+    [showResult, slug],
   );
 
   // Cámara + lectura del QR (BarcodeDetector nativo si existe; si no, jsQR).
@@ -181,7 +183,7 @@ export function Scanner({
 
   const onStamp = (card: StaffCardState) =>
     startTransition(async () =>
-      showResult(await addStamp(card.card_id), (c) =>
+      showResult(await addStamp(slug, card.card_id), (c) =>
         c.can_redeem
           ? `Sello agregado. ¡Tarjeta completa! Ya puede canjear ${c.reward_text}.`
           : `Sello agregado: ${c.stamps_count} de ${c.stamps_required}.`,
@@ -192,7 +194,7 @@ export function Scanner({
     if (!confirmRedeem) return setConfirmRedeem(true);
     setConfirmRedeem(false);
     startTransition(async () =>
-      showResult(await redeemReward(card.card_id), (c) => `Recompensa canjeada. Entrega: ${c.reward_text}.`),
+      showResult(await redeemReward(slug, card.card_id), (c) => `Recompensa canjeada. Entrega: ${c.reward_text}.`),
     );
   };
 

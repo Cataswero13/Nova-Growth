@@ -10,6 +10,10 @@ export const MAX_BUSINESSES_PER_OWNER = 10;
 /** Cookie httpOnly con el token de sesión del barista. */
 export const BARISTA_COOKIE = "barista_sesion";
 export const BARISTA_COOKIE_MAX_AGE = 60 * 60 * 14; // un turno largo (igual que en la base de datos)
+/** Sesiones del equipo en otros negocios del mismo dispositivo (lista JSON de tokens). */
+export const BARISTA_SESSIONS_COOKIE = "barista_sesiones";
+/** Máximo de negocios con sesión de equipo abierta en un mismo dispositivo. */
+export const MAX_BARISTA_SESSIONS = 5;
 
 export const COUNTRY_CODES = [
   { code: "52", label: "🇲🇽 +52" },
