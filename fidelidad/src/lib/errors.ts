@@ -12,6 +12,8 @@ const MESSAGES: Record<string, string> = {
   tarjeta_llena: "La tarjeta está completa: primero canjea la recompensa.",
   espera: "Ya recibió un sello hace menos de 60 minutos.",
   tarjeta_incompleta: "Aún no completa los sellos para canjear.",
+  premio_no_existe: "Ese regalo ya no existe en la tarjeta. Busca la tarjeta otra vez.",
+  premio_ya_canjeado: "Ese regalo ya se entregó.",
   sin_permiso: "No tienes permiso para hacer esto.",
   pin_invalido: "El PIN debe tener de 4 a 6 números.",
   sin_suscripcion: "Las tarjetas de este negocio están en pausa por ahora. Avísale al encargado.",

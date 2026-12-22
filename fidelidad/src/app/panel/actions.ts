@@ -14,7 +14,7 @@ import { defaultWinback, getNiche, isNicheKey } from "@/lib/niches";
 import { notifyNewBusiness } from "@/lib/integrations/email/aviso";
 import { getSiteUrl } from "@/lib/site";
 import { isValidSlug, slugify } from "@/lib/slug";
-import { formError, type ActionState } from "@/lib/types";
+import { formError, MAX_MID_REWARDS, type ActionState, type MidReward } from "@/lib/types";
 
 type BusinessResult = { ok: boolean; message?: string; id?: string };
 
@@ -28,6 +28,12 @@ function parseBusiness(formData: FormData) {
   const country = String(formData.get("country_code") ?? "52");
   const category = String(formData.get("category") ?? "cafeteria");
   const customLabel = String(formData.get("category_label") ?? "").trim().replace(/\s+/g, " ");
+  let midRaw: unknown = [];
+  try {
+    midRaw = JSON.parse(String(formData.get("mid_rewards") ?? "[]"));
+  } catch {
+    return { error: "No se pudieron leer los regalos a mitad de la tarjeta." };
+  }
 
   if (name.length < 2 || name.length > 80) return { error: "El nombre debe tener entre 2 y 80 caracteres." };
   if (!isValidSlug(slug)) return { error: "La dirección debe tener de 3 a 40 letras, números o guiones." };
@@ -39,6 +45,8 @@ function parseBusiness(formData: FormData) {
   if (!isNicheKey(category)) return { error: "Elige el giro de tu negocio." };
   if (category === "otro" && (customLabel.length < 2 || customLabel.length > 40))
     return { error: "Escribe a qué se dedica tu negocio (2 a 40 caracteres)." };
+  const mids = parseMidRewards(midRaw, stamps);
+  if ("error" in mids) return { error: mids.error };
 
   return {
     values: {
@@ -47,12 +55,29 @@ function parseBusiness(formData: FormData) {
       color,
       stamps_required: stamps,
       reward_text: reward,
+      mid_rewards: mids.value,
       timezone,
       country_code: country,
       category,
       category_label: category === "otro" ? customLabel : null,
     },
   };
+}
+
+/** Regalos a mitad de la tarjeta: sello entre 1 y el penúltimo, sin repetir, máximo 3. */
+function parseMidRewards(raw: unknown, stamps: number): { value: MidReward[] } | { error: string } {
+  if (!Array.isArray(raw)) return { error: "Regalos a mitad de la tarjeta no válidos." };
+  const list = raw
+    .map((r) => ({ at: Number(r?.at), text: String(r?.text ?? "").trim().replace(/\s+/g, " ") }))
+    .filter((r) => r.text);
+  if (list.length > MAX_MID_REWARDS) return { error: `Puedes poner hasta ${MAX_MID_REWARDS} regalos a mitad de la tarjeta.` };
+  for (const r of list) {
+    if (!Number.isInteger(r.at) || r.at < 1 || r.at >= stamps)
+      return { error: `Cada regalo a mitad debe ir entre el sello 1 y el ${stamps - 1}.` };
+    if (r.text.length < 2 || r.text.length > 80) return { error: "Describe cada regalo a mitad (2 a 80 caracteres)." };
+  }
+  if (new Set(list.map((r) => r.at)).size !== list.length) return { error: "Hay dos regalos en el mismo sello." };
+  return { value: list.sort((a, b) => a.at - b.at) };
 }
 
 function dbError(code: string | undefined, message: string | undefined) {

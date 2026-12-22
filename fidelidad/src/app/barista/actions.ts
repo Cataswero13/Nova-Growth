@@ -79,6 +79,9 @@ export async function addStamp(slug: string, cardId: string) {
   return syncWallet(await callCardFunction(slug, "staff_add_stamp", { p_card_id: cardId }));
 }
 
-export async function redeemReward(slug: string, cardId: string) {
-  return syncWallet(await callCardFunction(slug, "staff_redeem", { p_card_id: cardId }));
+/** Sin `at` canjea el regalo final; con `at`, el regalo intermedio de ese sello. */
+export async function redeemReward(slug: string, cardId: string, at?: number) {
+  return syncWallet(
+    await callCardFunction(slug, "staff_redeem", { p_card_id: cardId, ...(at ? { p_at: at } : {}) }),
+  );
 }

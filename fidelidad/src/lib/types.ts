@@ -1,5 +1,11 @@
 import type { BillingFields } from "@/lib/billing";
 
+/** Regalo a mitad de la tarjeta: al llegar al sello `at` (antes del regalo final). */
+export type MidReward = { at: number; text: string };
+
+/** Máximo de regalos intermedios por tarjeta (igual que en la base de datos). */
+export const MAX_MID_REWARDS = 3;
+
 export type Business = {
   id: string;
   owner_id: string;
@@ -9,6 +15,7 @@ export type Business = {
   color: string;
   stamps_required: number;
   reward_text: string;
+  mid_rewards: MidReward[];
   timezone: string;
   country_code: string;
   winback_message: string;
@@ -21,7 +28,7 @@ export type Business = {
 } & BillingFields;
 
 export const BUSINESS_COLUMNS =
-  "id, owner_id, name, slug, logo_url, color, stamps_required, reward_text, timezone, country_code, winback_message, category, category_label, review_url, created_at, billing_exempt, subscription_status, trial_ends_at, current_period_end, cancel_at_period_end, stripe_customer_id, stripe_subscription_id";
+  "id, owner_id, name, slug, logo_url, color, stamps_required, reward_text, mid_rewards, timezone, country_code, winback_message, category, category_label, review_url, created_at, billing_exempt, subscription_status, trial_ends_at, current_period_end, cancel_at_period_end, stripe_customer_id, stripe_subscription_id";
 
 /** Lo que cualquiera puede ver de un negocio (página /n/[slug]). */
 export type PublicBusiness = Pick<
@@ -42,7 +49,9 @@ export type PublicCard = {
   stamps_count: number;
   total_redemptions: number;
   last_stamp_at: string | null;
-  business: CardBranding & { review_url?: string | null };
+  /** Sellos cuyo regalo intermedio ya se canjeó en esta vuelta. */
+  mid_redeemed: number[];
+  business: CardBranding & { review_url?: string | null; mid_rewards: MidReward[] };
 };
 
 /** Tarjeta tal como la ve el barista tras escanearla. */
@@ -57,6 +66,10 @@ export type StaffCardState = {
   total_redemptions: number;
   last_stamp_at: string | null;
   can_redeem: boolean;
+  mid_rewards: MidReward[];
+  mid_redeemed: number[];
+  /** Regalos intermedios alcanzados y sin canjear. */
+  pending_mid: MidReward[];
   minutes_to_next_stamp: number;
   is_birthday_month: boolean;
 };

@@ -49,7 +49,8 @@ export function Scanner({
   const [camera, setCamera] = useState<"starting" | "on" | "error">("starting");
   const [cameraAttempt, setCameraAttempt] = useState(0);
   const [manual, setManual] = useState("");
-  const [confirmRedeem, setConfirmRedeem] = useState(false);
+  /** Canje que espera el segundo toque: "final" o el sello del regalo intermedio. */
+  const [confirmRedeem, setConfirmRedeem] = useState<"final" | number | null>(null);
   const [pending, startTransition] = useTransition();
   const onColor = readableTextOn(color);
 
@@ -78,7 +79,7 @@ export function Scanner({
       if (ref && last && ref.toUpperCase() === last.ref.toUpperCase() && Date.now() - last.at < 4000) return;
       lastRef.current = ref ? { ref, at: Date.now() } : null;
       scanningRef.current = false;
-      setConfirmRedeem(false);
+      setConfirmRedeem(null);
       if (!ref) {
         setPhase({ kind: "error", message: "Ese QR no es una tarjeta de este negocio." });
         return;
@@ -175,7 +176,7 @@ export function Scanner({
   const scanAgain = () => {
     if (lastRef.current) lastRef.current.at = Date.now();
     setPhase({ kind: "scan" });
-    setConfirmRedeem(false);
+    setConfirmRedeem(null);
     setManual("");
     scanningRef.current = true;
     videoRef.current?.play().catch(() => {});
@@ -186,15 +187,25 @@ export function Scanner({
       showResult(await addStamp(slug, card.card_id), (c) =>
         c.can_redeem
           ? `Sello agregado. ¡Tarjeta completa! Ya puede canjear ${c.reward_text}.`
-          : `Sello agregado: ${c.stamps_count} de ${c.stamps_required}.`,
+          : (c.pending_mid ?? []).some((m) => m.at === c.stamps_count)
+            ? `Sello agregado: ${c.stamps_count} de ${c.stamps_required}. ¡Ganó ${(c.pending_mid ?? []).find((m) => m.at === c.stamps_count)?.text}!`
+            : `Sello agregado: ${c.stamps_count} de ${c.stamps_required}.`,
       ),
     );
 
   const onRedeem = (card: StaffCardState) => {
-    if (!confirmRedeem) return setConfirmRedeem(true);
-    setConfirmRedeem(false);
+    if (confirmRedeem !== "final") return setConfirmRedeem("final");
+    setConfirmRedeem(null);
     startTransition(async () =>
       showResult(await redeemReward(slug, card.card_id), (c) => `Recompensa canjeada. Entrega: ${c.reward_text}.`),
+    );
+  };
+
+  const onRedeemMid = (card: StaffCardState, at: number, text: string) => {
+    if (confirmRedeem !== at) return setConfirmRedeem(at);
+    setConfirmRedeem(null);
+    startTransition(async () =>
+      showResult(await redeemReward(slug, card.card_id, at), () => `Regalo entregado: ${text}.`),
     );
   };
 
@@ -305,11 +316,30 @@ export function Scanner({
               color={color}
               size="sm"
               icon={icon}
+              giftsAt={(phase.card.mid_rewards ?? []).map((m) => m.at)}
             />
             <p className="mt-2 text-center text-lg font-semibold">
               {Math.min(phase.card.stamps_count, phase.card.stamps_required)} de {phase.card.stamps_required} sellos
             </p>
           </div>
+
+          {(phase.card.pending_mid ?? []).map((m) => (
+            <button
+              key={m.at}
+              type="button"
+              disabled={pending}
+              onClick={() => onRedeemMid(phase.card, m.at, m.text)}
+              className="btn h-14 w-full border-2 text-base"
+              style={
+                confirmRedeem === m.at
+                  ? { background: "var(--color-ok)", borderColor: "var(--color-ok)", color: "#fff" }
+                  : { borderColor: color, color }
+              }
+            >
+              <GiftIcon className="h-5 w-5" />
+              {pending ? "Entregando…" : confirmRedeem === m.at ? "Toca otra vez para confirmar" : `Entregar regalo: ${m.text}`}
+            </button>
+          ))}
 
           {phase.card.can_redeem ? (
             <div className="space-y-2">
@@ -318,10 +348,13 @@ export function Scanner({
                 disabled={pending}
                 onClick={() => onRedeem(phase.card)}
                 className="btn h-16 w-full text-lg"
-                style={{ background: confirmRedeem ? "var(--color-ok)" : color, color: confirmRedeem ? "#fff" : onColor }}
+                style={{
+                  background: confirmRedeem === "final" ? "var(--color-ok)" : color,
+                  color: confirmRedeem === "final" ? "#fff" : onColor,
+                }}
               >
                 <GiftIcon className="h-6 w-6" />
-                {pending ? "Canjeando…" : confirmRedeem ? "Toca otra vez para confirmar" : `Canjear: ${phase.card.reward_text}`}
+                {pending ? "Canjeando…" : confirmRedeem === "final" ? "Toca otra vez para confirmar" : `Canjear: ${phase.card.reward_text}`}
               </button>
               <p className="text-center text-xs text-muted">Para dar más sellos, primero canjea la recompensa.</p>
             </div>
