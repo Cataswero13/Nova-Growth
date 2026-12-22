@@ -7,13 +7,14 @@ import { BusinessLogo } from "@/components/BusinessLogo";
 import { NicheIcon } from "@/components/NicheIcon";
 import { FormMessage } from "@/components/FormMessage";
 import { StampGrid } from "@/components/StampGrid";
+import { cleanMidRewards } from "@/lib/rewards";
 import { readableTextOn } from "@/lib/color";
 import { COUNTRY_CODES, TIMEZONES } from "@/lib/constants";
 import { suggestLogoFit } from "@/lib/image";
 import { uploadLogo } from "@/lib/logo-upload";
 import { getNiche, NICHES, OTHER_NICHE } from "@/lib/niches";
 import { slugify } from "@/lib/slug";
-import type { ActionState, Business } from "@/lib/types";
+import { MAX_MID_REWARDS, type ActionState, type Business, type MidReward } from "@/lib/types";
 
 const COLORS = ["#6f4e37", "#7c4a2d", "#a0522d", "#1f3a2e", "#2f4858", "#8a2846", "#b45309", "#1e3a8a", "#111827"];
 
@@ -29,7 +30,7 @@ type Initial = Pick<
   | "logo_url"
   | "category"
   | "category_label"
-> & { id?: string };
+> & { id?: string; mid_rewards?: MidReward[] };
 
 const EMPTY: Initial = {
   name: "",
@@ -62,6 +63,7 @@ export function BusinessForm({
   const [color, setColor] = useState(initial.color);
   const [stamps, setStamps] = useState(initial.stamps_required);
   const [reward, setReward] = useState(initial.reward_text);
+  const [mids, setMids] = useState<MidReward[]>(initial.mid_rewards ?? []);
   const [logoPreview, setLogoPreview] = useState<string | null>(initial.logo_url);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [category, setCategory] = useState(initial.category);
@@ -147,7 +149,14 @@ export function BusinessForm({
           </div>
         </div>
         <div className="mx-4 my-4 rounded-2xl bg-white p-4 text-ink">
-          <StampGrid filled={Math.min(3, stamps)} total={stamps} color={color} size="sm" icon={niche.icon} />
+          <StampGrid
+            filled={Math.min(3, stamps)}
+            total={stamps}
+            color={color}
+            size="sm"
+            icon={niche.icon}
+            giftsAt={cleanMidRewards(mids, stamps).map((m) => m.at)}
+          />
           <p className="mt-3 text-center text-sm text-muted">
             3 de {stamps} sellos · <strong className="text-ink">{reward || "tu recompensa"}</strong>
           </p>
@@ -318,7 +327,10 @@ export function BusinessForm({
               name="stamps_required"
               value={stamps}
               onChange={(e) => {
-                setStamps(Number(e.target.value));
+                const n = Number(e.target.value);
+                setStamps(n);
+                // Un regalo intermedio no puede quedar en el último sello o después.
+                setMids((list) => list.map((m) => (m.at >= n ? { ...m, at: n - 1 } : m)));
                 setTouched((t) => ({ ...t, stamps: true }));
               }}
               className="input"
@@ -344,6 +356,63 @@ export function BusinessForm({
               placeholder={niche.reward}
             />
           </div>
+        </div>
+
+        <div className="rounded-2xl border border-line p-3">
+          <p className="font-medium">🎁 Regalos a mitad de la tarjeta <span className="font-normal text-muted">(opcional)</span></p>
+          <p className="hint mt-0.5">
+            Ej. con 10 sellos: un regalo en el sello 5 y la recompensa de arriba en el 10. Los sellos siguen sumando aunque
+            el cliente no lo pida en ese momento.
+          </p>
+          <input type="hidden" name="mid_rewards" value={JSON.stringify(cleanMidRewards(mids, stamps))} />
+          <ul className="mt-3 space-y-2">
+            {mids.map((m, i) => (
+              <li key={i} className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-2">
+                <select
+                  aria-label="Sello del regalo"
+                  value={m.at}
+                  onChange={(e) => setMids((list) => list.map((x, j) => (j === i ? { ...x, at: Number(e.target.value) } : x)))}
+                  className="input px-2"
+                >
+                  {Array.from({ length: Math.max(0, stamps - 1) }, (_, k) => k + 1).map((n) => (
+                    <option key={n} value={n}>Sello {n}</option>
+                  ))}
+                </select>
+                <input
+                  aria-label="Regalo"
+                  value={m.text}
+                  maxLength={80}
+                  onChange={(e) => setMids((list) => list.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))}
+                  className="input"
+                  placeholder="Ej. Un pan dulce"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMids((list) => list.filter((_, j) => j !== i))}
+                  className="btn btn-ghost btn-sm text-bad"
+                  aria-label="Quitar regalo"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+          {mids.length < MAX_MID_REWARDS && stamps > 2 && (
+            <button
+              type="button"
+              onClick={() =>
+                setMids((list) => {
+                  const used = new Set(list.map((m) => m.at));
+                  const half = Math.floor(stamps / 2);
+                  const at = [half, ...Array.from({ length: stamps - 1 }, (_, k) => k + 1)].find((n) => n >= 1 && !used.has(n)) ?? 1;
+                  return [...list, { at, text: "" }];
+                })
+              }
+              className="btn btn-secondary btn-sm mt-3"
+            >
+              + Agregar regalo a mitad
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3">

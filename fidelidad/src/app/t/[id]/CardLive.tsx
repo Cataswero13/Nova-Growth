@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { confetti } from "@/lib/confetti";
 import { CARD_COOKIE_MAX_AGE, cardCookieName } from "@/lib/constants";
+import { nextReward } from "@/lib/rewards";
+import type { MidReward } from "@/lib/types";
 
 /**
  * - Recuerda la tarjeta en este navegador (por si la abrieron desde un enlace).
@@ -20,6 +22,7 @@ export function CardLive({
   color,
   textColor,
   emoji,
+  mids = [],
 }: {
   slug: string;
   publicId: string;
@@ -29,6 +32,8 @@ export function CardLive({
   color: string;
   textColor: string;
   emoji: string;
+  /** Regalos intermedios (ya limpios y ordenados). */
+  mids?: MidReward[];
 }) {
   const router = useRouter();
   const [initial] = useState({ stamps, redemptions });
@@ -57,18 +62,22 @@ export function CardLive({
   const redeemed = redemptions > initial.redemptions;
   const stamped = !redeemed && stamps > initial.stamps;
   const full = stamped && stamps >= required;
+  const midReached = stamped && !full ? mids.find((m) => m.at === stamps) : undefined;
 
   // Festejo: un poco de confeti con cada sello y más al completar o canjear.
   useEffect(() => {
-    if (redeemed || stamped) confetti([color, "#f5c451", "#ffffff", "#e76f51"], redeemed || full);
-  }, [stamps, redemptions, redeemed, stamped, full, color]);
+    if (redeemed || stamped) confetti([color, "#f5c451", "#ffffff", "#e76f51"], redeemed || full || Boolean(midReached));
+  }, [stamps, redemptions, redeemed, stamped, full, midReached, color]);
 
   let message: string | null = null;
   if (redeemed) message = "🎉 ¡Recompensa canjeada! Disfrútala";
   else if (full) message = "🎉 ¡Completaste tu tarjeta! Pide tu recompensa";
+  else if (midReached) message = `🎁 ¡Ganaste ${midReached.text}! Pídelo cuando quieras`;
   else if (stamped) {
-    const left = required - stamps;
-    message = `${emoji} ¡Nuevo sello! ${left === 1 ? "Solo te falta 1" : `Te faltan ${left}`}`;
+    const next = nextReward(stamps, required, mids, "");
+    const left = next.missing;
+    const forWhat = next.isFinal ? "" : " para tu siguiente regalo";
+    message = `${emoji} ¡Nuevo sello! ${left === 1 ? "Solo te falta 1" : `Te faltan ${left}`}${forWhat}`;
   }
 
   if (!message) return null;

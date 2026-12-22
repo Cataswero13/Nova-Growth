@@ -6,6 +6,7 @@ import { cache } from "react";
 import { BusinessLogo } from "@/components/BusinessLogo";
 import { QrCode } from "@/components/QrCode";
 import { StampGrid } from "@/components/StampGrid";
+import { cleanMidRewards, nextReward, pendingMidRewards } from "@/lib/rewards";
 import { GiftIcon, WalletIcon } from "@/components/icons";
 import { readableTextOn } from "@/lib/color";
 import { formatDate } from "@/lib/format";
@@ -47,7 +48,9 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
   const onColor = readableTextOn(business.color);
   const required = business.stamps_required;
   const isFull = card.stamps_count >= required;
-  const missing = Math.max(0, required - card.stamps_count);
+  const mids = cleanMidRewards(business.mid_rewards, required);
+  const next = nextReward(card.stamps_count, required, mids, business.reward_text);
+  const readyMids = pendingMidRewards(card.stamps_count, mids, card.mid_redeemed);
   const niche = getNiche(business.category, business.category_label);
   const cardUrl = `${await getSiteUrl()}/t/${card.public_id}`;
   // Google Wallet no existe en iPhone y Apple Wallet no existe en Android: solo mostramos el que sirve.
@@ -66,6 +69,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
         color={business.color}
         textColor={onColor}
         emoji={niche.emoji}
+        mids={mids}
       />
 
       <section className="px-4 pt-5">
@@ -99,6 +103,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
               color={business.color}
               highlightLast
               icon={niche.icon}
+              giftsAt={mids.map((m) => m.at)}
             />
             <p className="mt-4 text-center text-2xl font-bold">
               {Math.min(card.stamps_count, required)} <span className="text-base font-medium text-muted">de {required} sellos</span>
@@ -108,13 +113,43 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
                 <span className="font-semibold text-ok">¡Completaste tu tarjeta!</span>
               ) : (
                 <>
-                  Te {missing === 1 ? "falta" : "faltan"} <strong className="text-ink">{missing}</strong> para{" "}
-                  <strong className="text-ink">{business.reward_text}</strong>
+                  Te {next.missing === 1 ? "falta" : "faltan"} <strong className="text-ink">{next.missing}</strong> para{" "}
+                  <strong className="text-ink">{next.text}</strong>
                 </>
               )}
             </p>
           </div>
         </div>
+
+        {mids.length > 0 && (
+          <ul className="mt-3 space-y-1 text-sm text-muted">
+            {mids.map((m) => (
+              <li key={m.at} className="flex items-center gap-2">
+                <span style={{ color: business.color }}><GiftIcon className="h-4 w-4 shrink-0" /></span>
+                <span>
+                  Sello {m.at}: <strong className="text-ink">{m.text}</strong>
+                  {(card.mid_redeemed ?? []).includes(m.at) && " · ya canjeado"}
+                </span>
+              </li>
+            ))}
+            <li className="flex items-center gap-2">
+              <span style={{ color: business.color }}><GiftIcon className="h-4 w-4 shrink-0" /></span>
+              <span>
+                Sello {required}: <strong className="text-ink">{business.reward_text}</strong>
+              </span>
+            </li>
+          </ul>
+        )}
+
+        {readyMids.map((m) => (
+          <div key={m.at} className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed p-4" style={{ borderColor: business.color }}>
+            <GiftIcon className="h-8 w-8 shrink-0" />
+            <p className="text-sm">
+              <strong className="block text-base">Tu regalo del sello {m.at} está listo: {m.text}</strong>
+              Muestra este código a quien te atiende para canjearlo. Tus sellos siguen sumando.
+            </p>
+          </div>
+        ))}
 
         {isFull && (
           <div className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed p-4" style={{ borderColor: business.color }}>

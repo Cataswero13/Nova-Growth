@@ -4,8 +4,8 @@ import type { NicheIconKey } from "@/lib/niches";
 import { readableTextOn } from "@/lib/color";
 
 /**
- * Cuadrícula de sellos. El último círculo es la recompensa.
- * `highlightLast` anima el sello más reciente.
+ * Cuadrícula de sellos. El último círculo es la recompensa y `giftsAt` marca los
+ * regalos intermedios (número de sello). `highlightLast` anima el sello más reciente.
  */
 export function StampGrid({
   filled,
@@ -14,6 +14,7 @@ export function StampGrid({
   highlightLast = false,
   size = "md",
   icon = "cup",
+  giftsAt = [],
 }: {
   filled: number;
   total: number;
@@ -22,6 +23,8 @@ export function StampGrid({
   size?: "sm" | "md";
   /** Ícono del giro para los sellos llenos. */
   icon?: NicheIconKey;
+  /** Sellos que traen un regalo intermedio (1 = primer sello). */
+  giftsAt?: number[];
 }) {
   const shown = Math.min(filled, total);
   const cols = total <= 6 ? total : total <= 10 ? 5 : 6;
@@ -35,7 +38,7 @@ export function StampGrid({
     >
       {Array.from({ length: total }, (_, i) => {
         const isFilled = i < shown;
-        const isReward = i === total - 1;
+        const isReward = i === total - 1 || giftsAt.includes(i + 1);
         const isNew = highlightLast && i === shown - 1;
         return (
           <div
