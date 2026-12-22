@@ -40,7 +40,7 @@ export default async function TeamPage() {
 
       <section className="panel">
         <h2 className="mb-3 font-bold">Agregar a alguien</h2>
-        <NewStaffForm />
+        <NewStaffForm businessId={business.id} />
       </section>
     </div>
   );

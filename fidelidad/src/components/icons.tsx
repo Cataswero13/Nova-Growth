@@ -75,3 +75,13 @@ export const WalletIcon = ({ className }: P) => (
     <circle cx="16" cy="14" r="1.2" />
   </svg>
 );
+export const ChevronDownIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...base}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+export const PlusIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...base}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);

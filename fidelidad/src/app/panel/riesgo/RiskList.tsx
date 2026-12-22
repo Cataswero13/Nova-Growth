@@ -17,7 +17,7 @@ export function RiskList({
 }: {
   groups: Record<Group, RiskCustomer[]>;
   template: string;
-  business: { name: string; stamps_required: number; reward_text: string; timezone: string };
+  business: { id: string; name: string; stamps_required: number; reward_text: string; timezone: string };
 }) {
   const [tab, setTab] = useState<Group>("15");
   const [template, setTemplate] = useState(initialTemplate);
@@ -64,7 +64,7 @@ export function RiskList({
             type="button"
             className="btn btn-secondary btn-sm"
             disabled={saving}
-            onClick={() => startSaving(async () => setSaveState(await saveWinbackMessage(template)))}
+            onClick={() => startSaving(async () => setSaveState(await saveWinbackMessage(business.id, template)))}
           >
             {saving ? "Guardando…" : "Guardar como predeterminado"}
           </button>

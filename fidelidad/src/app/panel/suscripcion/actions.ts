@@ -1,14 +1,16 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireBusiness } from "@/lib/auth";
+import { isSameBusiness, requireBusiness } from "@/lib/auth";
 import { isAppTrial } from "@/lib/billing";
 import { getSiteUrl } from "@/lib/site";
 import { getStripe, STRIPE_PORTAL_CONFIG, STRIPE_PRICE_ID } from "@/lib/stripe";
 
 /** Manda al dueño a Stripe para poner su tarjeta y empezar (o retomar) la suscripción. */
-export async function startCheckout() {
+export async function startCheckout(formData: FormData) {
   const { business, user } = await requireBusiness({ allowUnpaid: true });
+  // Una pestaña vieja de otro negocio no debe pagar el negocio abierto ahora.
+  if (!isSameBusiness(business, formData.get("business_id"))) redirect("/panel/suscripcion");
   const stripe = getStripe();
   if (!stripe || !STRIPE_PRICE_ID) redirect("/panel/suscripcion?error=config");
   const site = await getSiteUrl();
@@ -40,8 +42,9 @@ export async function startCheckout() {
 }
 
 /** Portal de Stripe: cambiar tarjeta, ver facturas o cancelar. */
-export async function openPortal() {
+export async function openPortal(formData: FormData) {
   const { business } = await requireBusiness({ allowUnpaid: true });
+  if (!isSameBusiness(business, formData.get("business_id"))) redirect("/panel/suscripcion");
   const stripe = getStripe();
   if (!stripe || !business.stripe_customer_id) redirect("/panel/suscripcion");
   const site = await getSiteUrl();

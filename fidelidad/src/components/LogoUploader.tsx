@@ -35,7 +35,7 @@ export function LogoUploader({
       const previous = url;
       try {
         const newUrl = await uploadLogo(businessId, f, nextFit);
-        const saved = await setBusinessLogo(newUrl);
+        const saved = await setBusinessLogo(businessId, newUrl);
         if (!saved.ok) {
           await deleteLogoFile(newUrl);
           throw new Error(saved.message);
@@ -82,7 +82,7 @@ export function LogoUploader({
     startTransition(async () => {
       setStatus(null);
       const previous = url;
-      const res = await setBusinessLogo(null);
+      const res = await setBusinessLogo(businessId, null);
       if (!res.ok) {
         setStatus({
           ok: false,

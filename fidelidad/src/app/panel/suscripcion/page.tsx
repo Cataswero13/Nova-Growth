@@ -137,6 +137,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/pan
           )}
 
           <form action={openPortal}>
+            <input type="hidden" name="business_id" value={business.id} />
             <SubmitButton className="btn btn-secondary w-full" pendingText="Abriendo…">
               {status === "past_due" ? "Actualizar mi tarjeta" : "Cambiar tarjeta, ver facturas o cancelar"}
             </SubmitButton>
@@ -186,6 +187,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/pan
 
         {billingOn ? (
           <form action={startCheckout}>
+            <input type="hidden" name="business_id" value={business.id} />
             <SubmitButton pendingText="Abriendo pago seguro…">
               {trialOver ? `Agregar tarjeta y continuar` : `Reactivar por ${price} al mes`}
             </SubmitButton>
@@ -203,6 +205,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/pan
 
       {business.stripe_customer_id && (
         <form action={openPortal} className="text-center">
+          <input type="hidden" name="business_id" value={business.id} />
           <button type="submit" className="text-sm text-muted underline">
             Ver mis facturas anteriores
           </button>

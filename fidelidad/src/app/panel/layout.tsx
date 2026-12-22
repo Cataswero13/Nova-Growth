@@ -1,16 +1,24 @@
 import Link from "next/link";
-import { BusinessLogo } from "@/components/BusinessLogo";
 import { ExternalIcon } from "@/components/icons";
 import { isAppAdmin } from "@/lib/admin";
 import { requireBusiness } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
+import { getNiche } from "@/lib/niches";
 import type { Business } from "@/lib/types";
 import { isBillingOn } from "@/lib/stripe";
 import { BillingBanner } from "./BillingBanner";
+import { BusinessSwitcher } from "./BusinessSwitcher";
 import { PanelNav } from "./PanelNav";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  const { business } = await requireBusiness({ allowUnpaid: true });
+  const { business, businesses } = await requireBusiness({ allowUnpaid: true });
+  const item = (b: Business) => ({
+    id: b.id,
+    name: b.name,
+    logo_url: b.logo_url,
+    color: b.color,
+    niche: getNiche(b.category, b.category_label).label,
+  });
   const admin = await isAppAdmin();
   const banner = billingBanner(business);
 
@@ -18,11 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="min-h-dvh pb-24 md:pb-10">
       <header className="border-b border-line bg-white print:hidden">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-          <BusinessLogo name={business.name} logoUrl={business.logo_url} color={business.color} size={40} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-bold leading-tight">{business.name}</p>
-            <p className="text-xs text-muted">Panel del dueño</p>
-          </div>
+          <BusinessSwitcher current={item(business)} businesses={businesses.map(item)} />
           {admin && (
             <Link href="/admin" className="btn btn-secondary btn-sm">
               Admin

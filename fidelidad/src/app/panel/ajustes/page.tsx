@@ -35,7 +35,7 @@ export default async function SettingsPage() {
             arriba en Google Maps.
           </p>
         </div>
-        <ReviewLinkForm initial={business.review_url} />
+        <ReviewLinkForm businessId={business.id} initial={business.review_url} />
         <p className="text-xs text-muted">
           Importante: Google no permite dar sellos, descuentos ni regalos a cambio de reseñas, ni pedirlas solo a clientes
           contentos. WinkCard invita a todos por igual y sin premio.

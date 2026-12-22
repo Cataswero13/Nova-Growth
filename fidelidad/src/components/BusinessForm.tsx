@@ -101,7 +101,7 @@ export function BusinessForm({
       if (logoFile) {
         try {
           const url = await uploadLogo(res.id, logoFile, await suggestLogoFit(logoFile));
-          const saved = await setBusinessLogo(url);
+          const saved = await setBusinessLogo(res.id, url);
           if (!saved.ok) throw new Error(saved.message);
           setLogoFile(null);
         } catch (err) {
@@ -157,6 +157,7 @@ export function BusinessForm({
       <fieldset>
         <legend className="label">¿A qué se dedica tu negocio?</legend>
         <input type="hidden" name="category" value={category} />
+        {initial.id && <input type="hidden" name="business_id" value={initial.id} />}
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {[...NICHES, OTHER_NICHE].map((n) => {
             const active = category === n.key;

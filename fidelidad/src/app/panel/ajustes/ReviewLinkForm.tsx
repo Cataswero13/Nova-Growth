@@ -5,10 +5,11 @@ import { saveReviewUrl } from "@/app/panel/actions";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 
-export function ReviewLinkForm({ initial }: { initial: string | null }) {
+export function ReviewLinkForm({ businessId, initial }: { businessId: string; initial: string | null }) {
   const [state, action] = useActionState(saveReviewUrl, null);
   return (
     <form action={action} className="space-y-3">
+      <input type="hidden" name="business_id" value={businessId} />
       <div>
         <label htmlFor="review_url" className="label">Enlace para dejar reseña</label>
         <input
