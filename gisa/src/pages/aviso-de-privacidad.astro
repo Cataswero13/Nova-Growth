@@ -1,0 +1,85 @@
+---
+import { direccionCompleta, enlaceCorreo, listo, negocio } from '../datos.ts';
+import Base from '../layouts/Base.astro';
+
+// Los textos entre corchetes son datos por confirmar; aquí sí se ven, porque es un borrador.
+const secciones = [
+  {
+    titulo: '¿Quién es responsable de tus datos?',
+    parrafos: [
+      `${negocio.responsable}, que opera como ${negocio.nombre}, con domicilio en ${direccionCompleta}, es responsable del uso y la protección de tus datos personales.`,
+    ],
+  },
+  {
+    titulo: '¿Qué datos recibimos?',
+    parrafos: [
+      'Los que tú decides enviarnos por WhatsApp, teléfono o correo: tu nombre, tu teléfono y datos generales de lo que quieres asegurar, como edades, el modelo de tu auto o el giro de tu empresa.',
+      'El cotizador de este sitio no guarda tus respuestas ni nos las envía. Solo escribe un mensaje que tú revisas y envías desde WhatsApp, servicio que tiene su propia política de privacidad.',
+      'En este sitio no te pedimos datos personales sensibles, como información de salud. Si para contratar un seguro hacen falta, te los pediremos por separado y con tu consentimiento expreso. [PENDIENTE: confirmar cómo se piden y se guardan estos datos]',
+    ],
+  },
+  {
+    titulo: '¿Para qué los usamos?',
+    parrafos: [
+      'Para responderte, preparar tu cotización, orientarte en la contratación y dar seguimiento a tu seguro.',
+      '[PENDIENTE: confirmar si los datos también se usarán para enviar promociones; en ese caso hay que decirlo aquí y pedir consentimiento]',
+    ],
+  },
+  {
+    titulo: '¿Con quién los compartimos?',
+    parrafos: [
+      'Con las aseguradoras a las que haya que pedir tu cotización o tramitar tu póliza. [PENDIENTE: confirmar con qué aseguradoras y si hay otros destinatarios]',
+    ],
+  },
+  {
+    titulo: '¿Qué derechos tienes?',
+    parrafos: [
+      'Puedes pedirnos acceso a tus datos, que los corrijamos, que los eliminemos o que dejemos de usarlos para ciertos fines. Son los derechos de acceso, rectificación, cancelación y oposición, conocidos como derechos ARCO. También puedes retirar tu consentimiento o limitar el uso de tus datos.',
+      'Para hacerlo, escríbenos al correo que aparece al final de esta página con tu nombre, un medio para responderte y lo que solicitas. [PENDIENTE: confirmar requisitos, plazos de respuesta y persona encargada]',
+      'Si consideras que no atendimos bien tu solicitud, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno, la autoridad en protección de datos personales.',
+    ],
+  },
+  {
+    titulo: 'Cookies y servicios de otras empresas',
+    parrafos: [
+      'Este sitio no usa cookies propias ni herramientas para medir tu visita. El mapa de Google se carga solo si presionas “Ver el mapa aquí”; a partir de ese momento aplica la política de privacidad de Google.',
+    ],
+  },
+  {
+    titulo: 'Cambios a este aviso',
+    parrafos: [
+      'Si este aviso cambia, publicaremos la nueva versión en esta misma página. [PENDIENTE: fecha de la versión final]',
+    ],
+  },
+];
+const trozos = (texto: string) => texto.split(/(\[PENDIENTE[^\]]*\])/);
+---
+
+<Base
+  titulo="Aviso de privacidad | GISA Agente de Seguros"
+  descripcion="Cómo usa y protege tus datos personales GISA Agente de Seguros."
+  indexar={false}
+>
+  <article class="contenido max-w-[52rem] pt-[4.25rem] pb-20">
+    <h1 class="mt-12 text-[clamp(1.75rem,1.3rem+2vw,2.6rem)] md:mt-16">Aviso de privacidad</h1>
+    <p class="border-cobre bg-dorado/50 mt-6 rounded-[6px] border-2 px-5 py-4">
+      <strong>Borrador para revisión legal.</strong> Este texto todavía no es la versión definitiva. Lo marcado como pendiente
+      está por confirmar.
+    </p>
+    {
+      secciones.map((s) => (
+        <section class="mt-10">
+          <h2 class="text-[1.375rem]">{s.titulo}</h2>
+          {s.parrafos.map((p) => (
+            <p class="mt-3">
+              {trozos(p).map((t) => (listo(t) || t === '' ? t : <mark class="bg-dorado px-1">{t}</mark>))}
+            </p>
+          ))}
+        </section>
+      ))
+    }
+    <p class="border-linea mt-10 border-t pt-6">
+      Correo para asuntos de privacidad: <a href={enlaceCorreo} class="enlace [overflow-wrap:anywhere]">{negocio.correo}</a>
+    </p>
+  </article>
+</Base>

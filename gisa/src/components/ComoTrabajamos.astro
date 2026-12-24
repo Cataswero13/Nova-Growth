@@ -1,0 +1,41 @@
+---
+const pasos = [
+  { titulo: 'Te escuchamos', texto: 'Nos cuentas qué quieres proteger, a quién y con qué presupuesto.' },
+  {
+    titulo: 'Comparamos opciones',
+    texto: 'Buscamos entre las aseguradoras con las que tenemos convenio y te explicamos las diferencias sin tecnicismos.',
+  },
+  { titulo: 'Contratas', texto: 'Eliges el plan que te conviene y te guiamos en el trámite.' },
+];
+---
+
+<section id="como-trabajamos" class="seccion" aria-labelledby="t-como">
+  <div class="contenido">
+    <h2 id="t-como">Cómo trabajamos</h2>
+    <ol class="mt-8 grid gap-y-9 md:mt-12 md:grid-cols-3 md:gap-x-8 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
+      {
+        pasos.map((p, i) => (
+          <li class="border-cobre flex gap-5 border-t-2 pt-5 md:block">
+            <span class="font-titulo text-madera block w-8 shrink-0 text-[2rem] leading-none font-extrabold md:w-auto md:text-[2.5rem]" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div class="md:mt-6">
+              <h3>{p.titulo}</h3>
+              <p class="mt-2">{p.texto}</p>
+            </div>
+          </li>
+        ))
+      }
+      <li class="bg-madera text-claro flex gap-5 rounded-[10px] p-6 md:col-span-3 lg:col-span-1 lg:block lg:p-7">
+        <span class="font-titulo text-dorado block w-8 shrink-0 text-[2rem] leading-none font-extrabold md:text-[2.5rem]" aria-hidden="true">4</span>
+        <div class="lg:mt-6">
+          <h3 class="text-dorado">Te acompañamos si tienes un siniestro</h3>
+          <p class="mt-2">
+            Un siniestro es justo aquello para lo que te aseguraste: un choque, un robo, una enfermedad. Ahí te
+            orientamos para usar tu seguro.
+          </p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,215 @@
+---
+import { baseWhatsapp, enlaceWhatsapp, mensajes, seguros } from '../datos.ts';
+import Icono from './Icono.astro';
+import IconoWhatsapp from './IconoWhatsapp.astro';
+
+const campo =
+  'mt-2 block w-full rounded-[6px] border border-[#8d7b6d] bg-white px-4 py-3 text-[1.0625rem] aria-invalid:border-error aria-invalid:border-2';
+const claseOpcion =
+  'flex min-h-12 cursor-pointer items-center gap-3 rounded-[6px] border border-linea bg-white px-4 py-2.5 transition-colors hover:border-cobre has-checked:border-madera has-checked:bg-dorado/45 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-madera';
+---
+
+<section id="cotizador" class="seccion bg-marmol" aria-labelledby="t-cotizador" data-sin-flotante>
+  <div class="contenido grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+    <div>
+      <h2 id="t-cotizador">Arma tu solicitud en 3 pasos</h2>
+      <p class="mt-4 max-w-[42ch] text-[1.125rem]">
+        Contesta lo básico y tu mensaje de WhatsApp queda escrito. Tú decides si lo envías.
+      </p>
+      <p class="text-madera mt-4 max-w-[42ch]">
+        Este sitio no guarda tus respuestas ni te pide datos médicos.
+      </p>
+    </div>
+
+    <noscript>
+      <style>
+        [data-cotizador] {
+          display: none;
+        }
+      </style>
+      <p>
+        <a class="boton boton-cobre" href={enlaceWhatsapp(mensajes.portada)}>Pide tu cotización por WhatsApp</a>
+      </p>
+    </noscript>
+
+    <form
+      class="rounded-[10px] bg-white p-5 shadow-[0_1px_0_var(--color-linea),0_18px_40px_rgb(92_75_64/0.12)] sm:p-9"
+      novalidate
+      autocomplete="on"
+      data-cotizador
+      data-base={baseWhatsapp}
+      aria-labelledby="t-cotizador"
+    >
+      <div class="mb-7 flex items-center gap-4" data-avance>
+        <svg viewBox="0 0 120 84" class="w-[5.5rem] shrink-0 sm:w-28" fill="none" aria-hidden="true">
+          {
+            [0, 1, 2].map((i) => (
+              <>
+                <path class="tramo" pathLength="300" stroke-dashoffset={-i * 102} d="M10 66A52 46 0 1 1 110 66" />
+                <path class="tramo activo" data-tramo={i + 1} pathLength="300" stroke-dashoffset={-i * 102} d="M10 66A52 46 0 1 1 110 66" />
+              </>
+            ))
+          }
+          <text x="60" y="66" text-anchor="middle" class="font-titulo fill-oscuro" font-size="34" font-weight="800" data-numero>1</text>
+        </svg>
+        <p class="text-madera" role="status" data-estado>Paso 1 de 3</p>
+      </div>
+
+      {/* Paso 1 */}
+      <div data-paso="1">
+        <h3 tabindex="-1" class="outline-none sm:text-[1.5rem]">¿Qué quieres asegurar?</h3>
+        <div class="mt-5 grid gap-3 sm:grid-cols-2">
+          {
+            seguros.map((s) => (
+              <button
+                type="button"
+                class="border-linea hover:border-cobre aria-pressed:border-madera aria-pressed:bg-dorado/45 flex min-h-20 items-center gap-4 rounded-[6px] border bg-white px-4 py-3 text-left text-[1.125rem] leading-tight font-bold transition-colors"
+                data-elegir={s.id}
+                data-frase={s.enFrase}
+                data-mensaje={s.mensaje}
+                aria-pressed="false"
+              >
+                <Icono nombre={s.id} class="text-madera size-13 shrink-0" />
+                {s.nombre}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      {/* Paso 2 */}
+      <div data-paso="2" hidden>
+        <h3 tabindex="-1" class="outline-none sm:text-[1.5rem]">Cuéntanos un poco más</h3>
+        {
+          seguros.map((s) => (
+            <div data-grupo={s.id} hidden class="mt-5 space-y-7">
+              {s.preguntas.map((p) => {
+                const id = `${s.id}-${p.id}`;
+                const comunes = {
+                  'data-pregunta': p.id,
+                  'data-resumen': p.resumen,
+                  'data-tipo': p.tipo,
+                  'data-si': p.soloSi?.id,
+                  'data-si-valor': p.soloSi?.valor,
+                  hidden: Boolean(p.soloSi),
+                };
+                return p.tipo === 'opcion' || p.tipo === 'varias' ? (
+                  <fieldset {...comunes} aria-describedby={`${id}-error`}>
+                    <legend class="text-[1.125rem] font-bold">{p.etiqueta}</legend>
+                    {p.tipo === 'varias' && <p class="text-madera mt-0.5">Puedes elegir más de una.</p>}
+                    <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+                      {p.opciones!.map((o) => (
+                        <label class={claseOpcion}>
+                          <input type={p.tipo === 'opcion' ? 'radio' : 'checkbox'} name={id} value={o} class="accent-madera size-5 shrink-0 outline-none" />
+                          <span>{o}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <p class="text-error mt-2 font-bold" id={`${id}-error`} data-error hidden />
+                  </fieldset>
+                ) : (
+                  <div {...comunes}>
+                    <label for={id} class="text-[1.125rem] font-bold">{p.etiqueta}</label>
+                    {p.ayuda && <p class="text-madera mt-0.5" id={`${id}-ayuda`}>{p.ayuda}</p>}
+                    <input
+                      id={id}
+                      name={id}
+                      type="text"
+                      inputmode={p.tipo === 'numero' ? 'numeric' : undefined}
+                      maxlength={p.tipo === 'numero' ? 6 : 120}
+                      autocomplete="off"
+                      class:list={[campo, p.tipo === 'numero' && 'max-w-40']}
+                      aria-describedby={`${id}-ayuda ${id}-error`}
+                    />
+                    <p class="text-error mt-2 font-bold" id={`${id}-error`} data-error hidden />
+                  </div>
+                );
+              })}
+            </div>
+          ))
+        }
+        <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+          <button type="button" class="boton boton-suave" data-regresar>Regresar</button>
+          <button type="submit" class="boton boton-cobre sm:min-w-44">Continuar</button>
+        </div>
+      </div>
+
+      {/* Paso 3 */}
+      <div data-paso="3" hidden>
+        <h3 tabindex="-1" class="outline-none sm:text-[1.5rem]">¿Con quién hablamos?</h3>
+        <div class="mt-5 grid gap-5 sm:grid-cols-2">
+          <div data-campo="nombre">
+            <label for="c-nombre" class="text-[1.125rem] font-bold">Tu nombre</label>
+            <input id="c-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" class={campo} aria-describedby="c-nombre-error" />
+            <p class="text-error mt-2 font-bold" id="c-nombre-error" data-error hidden></p>
+          </div>
+          <div data-campo="telefono">
+            <label for="c-telefono" class="text-[1.125rem] font-bold">Tu teléfono (10 dígitos)</label>
+            <input id="c-telefono" name="telefono" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="20" class={campo} aria-describedby="c-telefono-error" />
+            <p class="text-error mt-2 font-bold" id="c-telefono-error" data-error hidden></p>
+          </div>
+        </div>
+        <div class="bg-claro border-linea mt-7 rounded-[10px] rounded-br-none border p-5">
+          <h4 class="text-madera font-bold">Así llegará tu mensaje</h4>
+          <p class="mt-2 [overflow-wrap:anywhere] whitespace-pre-line" data-vista></p>
+        </div>
+        <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+          <button type="button" class="boton boton-suave" data-regresar>Regresar</button>
+          <a class="boton boton-cobre" href={baseWhatsapp} target="_blank" rel="noopener" data-enviar>
+            <IconoWhatsapp />
+            <span>Abrir WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Final */}
+      <div data-paso="4" hidden>
+        <h3 tabindex="-1" class="outline-none sm:text-[1.5rem]">Tu mensaje ya está en WhatsApp</h3>
+        <p class="mt-3 max-w-[48ch]">
+          Solo falta que presiones enviar ahí. Si WhatsApp no se abrió, inténtalo de nuevo con este botón.
+        </p>
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <a class="boton boton-cobre" href={baseWhatsapp} target="_blank" rel="noopener" data-reintentar>
+            <IconoWhatsapp />
+            <span>Abrir WhatsApp otra vez</span>
+          </a>
+          <button type="button" class="boton boton-suave" data-otra>Cotizar otro seguro</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .tramo {
+    stroke: var(--color-linea);
+    stroke-width: 7;
+    stroke-dasharray: 96 300;
+  }
+  .activo {
+    stroke: var(--color-cobre);
+    stroke-dasharray: 0 400;
+    opacity: 0;
+    transition:
+      stroke-dasharray 0.45s ease-out,
+      opacity 0.1s;
+  }
+  .activo:global(.lleno) {
+    stroke-dasharray: 96 300;
+    opacity: 1;
+  }
+  [data-paso] {
+    animation: entrar 0.28s ease-out;
+  }
+  @keyframes entrar {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { iniciarCotizador } from '../lib/cotizador.ts';
+  iniciarCotizador();
+</script>

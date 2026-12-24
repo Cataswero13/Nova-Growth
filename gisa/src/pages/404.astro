@@ -1,0 +1,18 @@
+---
+import BotonWhatsapp from '../components/BotonWhatsapp.astro';
+import { mensajes } from '../datos.ts';
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Página no encontrada | GISA Agente de Seguros" descripcion="Esta página no existe." indexar={false}>
+  <section class="duela grid min-h-[70svh] items-center pt-[4.25rem]">
+    <div class="contenido py-16">
+      <h1>No encontramos esta página</h1>
+      <p class="mt-5 text-[1.125rem]">Puede que el enlace esté mal escrito o que la página haya cambiado de lugar.</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="/" class="boton boton-cobre">Ir al inicio</a>
+        <BotonWhatsapp mensaje={mensajes.contacto} estilo="linea">Escríbenos</BotonWhatsapp>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { enlaceWhatsapp } from '../datos.ts';
+import IconoWhatsapp from './IconoWhatsapp.astro';
+
+type Props = Omit<HTMLAttributes<'a'>, 'href'> & {
+  mensaje: string;
+  estilo?: 'cobre' | 'linea' | 'suave';
+  icono?: boolean;
+};
+const { mensaje, estilo = 'cobre', icono = true, class: clase, ...resto } = Astro.props;
+---
+
+<a
+  href={enlaceWhatsapp(mensaje)}
+  target="_blank"
+  rel="noopener"
+  class:list={['boton', `boton-${estilo}`, clase]}
+  {...resto}
+>
+  {icono && <IconoWhatsapp />}
+  <span><slot /></span>
+</a>

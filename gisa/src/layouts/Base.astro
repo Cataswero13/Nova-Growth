@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import archivo from '../assets/fonts/archivo-ancha.woff2?url';
+import atkinson from '../assets/fonts/atkinson-next.woff2?url';
+import Encabezado from '../components/Encabezado.astro';
+import Flotante from '../components/Flotante.astro';
+import Pie from '../components/Pie.astro';
+import { listo, negocio, seguros } from '../datos.ts';
+
+type Props = { titulo: string; descripcion: string; indexar?: boolean };
+const { titulo, descripcion, indexar = true } = Astro.props;
+
+// Sin dominio no se pueden formar direcciones completas; esas etiquetas se omiten.
+const url = (ruta: string) => (Astro.site ? new URL(ruta, Astro.site).href : undefined);
+const canonica = url(Astro.url.pathname);
+const imagen = url('/compartir.jpg');
+const { telefono, correo, direccion, horario, facebook } = negocio;
+
+const datosEstructurados = {
+  '@context': 'https://schema.org',
+  '@type': 'InsuranceAgency',
+  '@id': url('/#negocio'),
+  name: negocio.nombre,
+  description:
+    'Asesores en seguros certificados por la CNSF, con más de 10 años de experiencia y convenio con las principales compañías de seguros en México.',
+  url: url('/'),
+  image: imagen,
+  telephone: `+52 ${telefono}`,
+  email: correo,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: direccion.calle,
+    addressLocality: direccion.alcaldia,
+    addressRegion: direccion.ciudad,
+    postalCode: direccion.cp,
+    addressCountry: 'MX',
+  },
+  areaServed: { '@type': 'City', name: direccion.ciudad },
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'sales',
+    telephone: `+52 ${negocio.whatsapp}`,
+    availableLanguage: 'es',
+  },
+  makesOffer: seguros.map((s) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name: `Seguro: ${s.nombre}`, description: s.protege },
+  })),
+  openingHours: listo(horario.google) ? horario.google : undefined,
+  sameAs: listo(facebook) ? [facebook] : undefined,
+};
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {!indexar && <meta name="robots" content="noindex" />}
+    {canonica && indexar && <link rel="canonical" href={canonica} />}
+    <meta name="theme-color" content="#27221B" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={atkinson} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content={negocio.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    {canonica && <meta property="og:url" content={canonica} />}
+    {
+      imagen && (
+        <>
+          <meta property="og:image" content={imagen} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="GISA Agente de Seguros en Tlalpan, Ciudad de México" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
+    {indexar && <script type="application/ld+json" is:inline set:html={JSON.stringify(datosEstructurados)} />}
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="bg-dorado text-oscuro fixed top-2 left-2 z-50 -translate-y-20 rounded-[6px] px-5 py-3 font-bold focus:translate-y-0"
+    >
+      Saltar al contenido
+    </a>
+    <Encabezado />
+    <main id="contenido" tabindex="-1" class="outline-none"><slot /></main>
+    <Pie />
+    <Flotante />
+    {/* Espacio para que la barra de WhatsApp no tape el final de la página en celular. */}
+    <div class="bg-oscuro h-[calc(4.25rem+env(safe-area-inset-bottom,0px))] xl:hidden" aria-hidden="true"></div>
+  </body>
+</html>

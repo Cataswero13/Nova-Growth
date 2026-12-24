@@ -1,0 +1,32 @@
+---
+import {
+  direccionCompleta,
+  enlaceCorreo,
+  enlaceMapa,
+  enlaceTelefono,
+  enlaceWhatsapp,
+  listo,
+  mensajes,
+  negocio,
+} from '../datos.ts';
+import Marca from './Marca.astro';
+---
+
+<footer class="duela border-cobre/35 border-t">
+  <div class="contenido grid gap-8 py-12 md:grid-cols-[1fr_1.6fr] md:gap-12">
+    <div><Marca /></div>
+    <ul class="grid gap-x-10 gap-y-1 sm:grid-cols-2 [&_a]:inline-block [&_a]:py-1.5 [&_a]:underline [&_a]:decoration-cobre [&_a]:underline-offset-4">
+      <li>WhatsApp: <a href={enlaceWhatsapp(mensajes.contacto)} target="_blank" rel="noopener">{negocio.whatsapp}</a></li>
+      <li>Teléfono: <a href={enlaceTelefono}>{negocio.telefono}</a></li>
+      <li class="sm:col-span-2">Correo: <a href={enlaceCorreo} class="[overflow-wrap:anywhere]">{negocio.correo}</a></li>
+      <li class="sm:col-span-2"><a href={enlaceMapa} target="_blank" rel="noopener">{direccionCompleta}</a></li>
+      {listo(negocio.facebook) && <li><a href={negocio.facebook} target="_blank" rel="noopener">Facebook</a></li>}
+    </ul>
+  </div>
+  <div class="contenido">
+    <div class="border-cobre/25 flex flex-col gap-2 border-t py-6 sm:flex-row sm:items-center sm:justify-between">
+    <p>© {new Date().getFullYear()} {negocio.nombre}</p>
+    <a href="/aviso-de-privacidad/" class="decoration-cobre self-start py-1 underline underline-offset-4">Aviso de privacidad</a>
+    </div>
+  </div>
+</footer>

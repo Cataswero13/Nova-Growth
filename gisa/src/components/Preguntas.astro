@@ -1,0 +1,24 @@
+---
+import { preguntasFrecuentes } from '../datos.ts';
+---
+
+<section id="preguntas" class="seccion bg-marmol" aria-labelledby="t-preguntas">
+  <div class="contenido grid gap-8 lg:grid-cols-[1fr_1.9fr] lg:gap-16">
+    <h2 id="t-preguntas">Preguntas frecuentes</h2>
+    <div class="border-cobre border-t-2">
+      {
+        preguntasFrecuentes.map((p) => (
+          <details class="group border-madera/25 border-b">
+            <summary class="flex list-none items-center justify-between gap-5 py-5 text-[1.1875rem] leading-[1.35] font-bold [&::-webkit-details-marker]:hidden">
+              <h3 class="font-texto text-[length:inherit] leading-[inherit]">{p.pregunta}</h3>
+              <svg viewBox="0 0 24 24" class="text-madera size-6 shrink-0 transition-transform duration-200 group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </summary>
+            <p class="max-w-[65ch] pr-8 pb-6">{p.respuesta}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

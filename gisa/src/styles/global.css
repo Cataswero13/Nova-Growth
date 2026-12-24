@@ -1,0 +1,163 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Archivo Ancha';
+  src: url('../assets/fonts/archivo-ancha.woff2') format('woff2');
+  font-weight: 500 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('../assets/fonts/atkinson-next.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* Letras de respaldo con las mismas proporciones: la página no brinca al cargar. */
+@font-face {
+  font-family: 'Archivo Respaldo';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  size-adjust: 122.5%;
+  ascent-override: 71.7%;
+  descent-override: 17.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Atkinson Respaldo';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 99.5%;
+  ascent-override: 98.9%;
+  descent-override: 31.8%;
+  line-gap-override: 0%;
+}
+
+/* Colores y letras de la marca. Se usan como variables CSS en todo el sitio. */
+@theme static {
+  --color-oscuro: #27221b;
+  --color-madera: #5c4b40;
+  --color-cobre: #c09a79;
+  --color-dorado: #f9e0b1;
+  --color-claro: #f7f5f2;
+  /* Apoyos derivados de los anteriores */
+  --color-marmol: #ebe5de;
+  --color-linea: #d9cdc1;
+  --color-error: #97301f;
+
+  --font-titulo: 'Archivo Ancha', 'Archivo Respaldo', Arial, sans-serif;
+  --font-texto: 'Atkinson Next', 'Atkinson Respaldo', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-claro text-oscuro font-texto text-[1.0625rem] leading-[1.6] antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo text-balance;
+    font-weight: 700;
+    line-height: 1.12;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.3rem + 2.7vw, 3.35rem);
+    line-height: 1.06;
+  }
+  h2 {
+    font-size: clamp(1.6rem, 1.25rem + 1.6vw, 2.4rem);
+  }
+  h3 {
+    font-size: 1.25rem;
+  }
+  p {
+    @apply text-pretty;
+  }
+  a,
+  button,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--foco, var(--color-madera));
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-dorado);
+    color: var(--color-oscuro);
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .contenido {
+    @apply mx-auto w-full max-w-[72rem] px-5 md:px-10;
+  }
+  .seccion {
+    @apply py-16 md:py-24;
+  }
+  /* Fondo oscuro con las líneas del muro de madera de la recepción. */
+  .duela {
+    --foco: var(--color-dorado);
+    background-color: var(--color-oscuro);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 45px,
+      rgb(0 0 0 / 0.28) 45px 46px,
+      rgb(249 224 177 / 0.035) 46px 47px
+    );
+    @apply text-claro;
+  }
+  .boton {
+    @apply inline-flex min-h-13 items-center justify-center gap-2.5 rounded-[6px] px-6 py-3 text-center text-[1.0625rem] leading-tight font-bold no-underline;
+    transition:
+      background-color 0.18s,
+      border-color 0.18s;
+  }
+  .boton-cobre {
+    @apply bg-cobre text-oscuro;
+  }
+  .boton-cobre:hover {
+    background-color: #d0ad8e;
+  }
+  .boton-linea {
+    @apply border border-cobre text-claro;
+  }
+  .boton-linea:hover {
+    background-color: rgb(192 154 121 / 0.16);
+  }
+  .boton-suave {
+    @apply border border-linea bg-white text-oscuro;
+  }
+  .boton-suave:hover {
+    @apply border-cobre;
+  }
+  .enlace {
+    @apply font-bold underline decoration-cobre decoration-2 underline-offset-4;
+  }
+  .enlace:hover {
+    text-decoration-thickness: 3px;
+  }
+}

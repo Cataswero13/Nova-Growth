@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "fidelidad/**",
     // Club La Chiquita: proyecto independiente con su propio ESLint.
     "club-la-chiquita/**",
+    // GISA Agente de Seguros: proyecto independiente (Astro).
+    "gisa/**",
   ]),
 ]);
 

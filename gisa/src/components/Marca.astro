@@ -1,0 +1,19 @@
+---
+import { listo, negocio } from '../datos.ts';
+// Mientras no exista el archivo original del logo, el nombre va en texto.
+const conLogo = listo(negocio.logo);
+---
+
+<a href="/" class="inline-flex flex-col leading-none no-underline">
+  {
+    conLogo ? (
+      <img src={negocio.logo} alt={negocio.nombre} class="h-12 w-auto" />
+    ) : (
+      <>
+        <span class="font-titulo text-cobre text-[1.55rem] leading-none font-extrabold tracking-[0.12em]">GISA</span>{' '}
+        <span class="text-dorado mt-1 text-[0.8125rem] leading-none tracking-[0.02em]">Agente de Seguros</span>
+      </>
+    )
+  }
+  <span class="sr-only">, ir al inicio</span>
+</a>

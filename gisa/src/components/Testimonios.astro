@@ -1,0 +1,27 @@
+---
+/* Oculta mientras la lista de src/datos.ts esté vacía. */
+import { testimonios } from '../datos.ts';
+---
+
+{
+  testimonios.length > 0 && (
+    <section id="testimonios" class="seccion bg-madera text-claro" aria-labelledby="t-testimonios">
+      <div class="contenido">
+        <h2 id="t-testimonios">Lo que dicen nuestros clientes</h2>
+        <ul class="mt-8 grid gap-10 md:mt-12 md:grid-cols-2 lg:gap-16">
+          {testimonios.map((t) => (
+            <li class="border-cobre border-t-2 pt-6">
+              <figure>
+                <blockquote class="text-[1.25rem] leading-[1.5]">“{t.texto}”</blockquote>
+                <figcaption class="text-dorado mt-4 font-bold">
+                  {t.nombre}
+                  {t.seguro && <span class="font-normal">, seguro de {t.seguro.toLowerCase()}</span>}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

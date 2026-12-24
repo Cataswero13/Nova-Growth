@@ -1,0 +1,57 @@
+---
+import { mensajes } from '../datos.ts';
+import BotonWhatsapp from './BotonWhatsapp.astro';
+
+const puntos = [
+  { termino: 'Deducible', duda: '¿Cuánto pagas tú antes de que pague la aseguradora?' },
+  { termino: 'Exclusiones', duda: '¿En qué casos no te cubre?' },
+  { termino: 'Beneficiarios', duda: '¿Quién recibe el dinero? ¿Sigue siendo quien tú quieres?' },
+  { termino: 'Vigencia', duda: '¿Hasta qué día estás protegido?' },
+];
+---
+
+<section id="revision" class="duela seccion" aria-labelledby="t-revision">
+  <div class="contenido grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+    <div>
+      <h2 id="t-revision">¿Ya tienes seguro? Revisa qué dice tu póliza</h2>
+      <p class="mt-5 max-w-[46ch] text-[1.125rem]">
+        La póliza es el contrato de tu seguro, y no siempre es fácil de leer. Mándanos la tuya por WhatsApp y un
+        asesor te explica qué cubre y qué no.
+      </p>
+      <BotonWhatsapp mensaje={mensajes.revision} class="mt-8 w-full sm:w-auto">Quiero que revisen mi póliza</BotonWhatsapp>
+    </div>
+
+    <div class="hoja bg-claro text-oscuro relative rounded-[4px] px-6 pt-7 pb-8 sm:px-10 sm:pt-9">
+      <h3 class="text-madera text-[1.0625rem]">Lo primero que conviene buscar</h3>
+      <dl class="mt-2">
+        {
+          puntos.map((p) => (
+            <div class="border-linea border-b py-4 last:border-0 last:pb-0">
+              <dt>
+                <span class="marca font-titulo text-[1.1875rem] font-bold">{p.termino}</span>
+              </dt>
+              <dd class="mt-1">{p.duda}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Una hoja de póliza con lo importante marcado y otras hojas debajo. */
+  .hoja {
+    box-shadow:
+      0 1px 0 var(--color-linea),
+      7px 7px 0 -1px #d8cbbd,
+      14px 14px 0 -2px #b7a796,
+      0 26px 50px rgb(0 0 0 / 0.4);
+    margin-right: 14px;
+  }
+  .marca {
+    background: linear-gradient(transparent 55%, var(--color-dorado) 55% 94%, transparent 94%);
+    padding-inline: 0.15em;
+    margin-left: -0.15em;
+  }
+</style>

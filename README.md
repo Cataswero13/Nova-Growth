@@ -67,3 +67,6 @@ La carpeta **`fidelidad/`** contiene un proyecto independiente (tarjeta de sello
 
 La carpeta **`club-la-chiquita/`** es otro proyecto independiente: tarjeta de sellos digital, pedidos sin fila, vista de barra y panel de la dueña, con la identidad de La Chiquita Coffee. Instrucciones paso a paso en [`club-la-chiquita/README.md`](club-la-chiquita/README.md). En Vercel se despliega como proyecto aparte con *Root Directory* = `club-la-chiquita`.
 
+## GISA Agente de Seguros
+
+La carpeta **`gisa/`** es otro proyecto independiente: sitio web estático (Astro + Tailwind CSS) de una agencia de seguros en Tlalpan, con cotizador guiado que termina en WhatsApp. Instrucciones en [`gisa/README.md`](gisa/README.md). En Vercel se despliega como proyecto aparte con *Root Directory* = `gisa`.

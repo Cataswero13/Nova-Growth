@@ -1,0 +1,26 @@
+---
+import { listo, negocio } from '../datos.ts';
+---
+
+<section id="nosotros" class="seccion border-linea border-t bg-white" aria-labelledby="t-nosotros">
+  <div class="contenido grid gap-6 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
+    <h2 id="t-nosotros">Tu agente de seguros en Tlalpan</h2>
+    <div class="max-w-[60ch] space-y-6 text-[1.1875rem]">
+      <p class="text-[1.3125rem] leading-[1.45] md:text-[1.5rem]">
+        En GISA somos asesores, no una aseguradora. Como tenemos convenio con las principales compañías de seguros en
+        México, nuestra tarea es ayudarte a elegir entre ellas, no convencerte de una.
+      </p>
+      <p>
+        Llevamos más de una década haciéndolo, certificados por la autoridad que supervisa el sector. Nos encuentras sobre la carretera
+        federal México-Cuernavaca, en el sur de la ciudad.
+      </p>
+      {
+        listo(negocio.cedula) && (
+          <p class="border-cobre border-l-2 pl-4">
+            Cédula de la Comisión Nacional de Seguros y Fianzas: <strong>{negocio.cedula}</strong>
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>

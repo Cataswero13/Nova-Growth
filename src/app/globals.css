@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../../gisa"; /* sitio independiente: no mezcla sus estilos */
 
 @theme {
   --color-navy: #0b1f3a;

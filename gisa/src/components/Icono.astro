@@ -1,0 +1,53 @@
+---
+/** Íconos propios: cada objeto va resguardado por un arco de cobre. */
+type Props = {
+  nombre: 'vida' | 'gastos-medicos' | 'autos' | 'empresariales';
+  class?: string;
+};
+const { nombre, class: clase } = Astro.props;
+---
+
+<svg viewBox="0 0 96 96" class={clase} fill="none" aria-hidden="true" focusable="false">
+  <path
+    fill="var(--color-cobre)"
+    d="M9 55C7 27 34 7 62 11c13 2 23 9 26 19-9-9-20-13-32-13C33 17 16 31 9 55Z"></path>
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    {
+      nombre === 'vida' && (
+        <>
+          <circle cx="39" cy="43" r="8" />
+          <path d="M22 83v-9a17 17 0 0 1 28.5-12.5" />
+          <circle cx="63" cy="57" r="6" />
+          <path d="M50 83v-3a13 13 0 0 1 26 0v3" />
+        </>
+      )
+    }
+    {
+      nombre === 'gastos-medicos' && (
+        <>
+          <path d="M42 38h14v14h14v14H56v14H42V66H28V52h14Z" />
+          <path d="M42 59h14M49 52v14" stroke="var(--color-cobre)" />
+        </>
+      )
+    }
+    {
+      nombre === 'autos' && (
+        <>
+          <path d="M24 74h-6v-9c0-3 2-5 5-6l8-2 9-12c1-1 3-2 5-2h14c2 0 4 1 5 2l10 12 6 2c3 1 4 3 4 6v9h-6" />
+          <path d="M42 74h20M37 57h31M52 43v14" />
+          <circle cx="33" cy="74" r="7" />
+          <circle cx="71" cy="74" r="7" />
+        </>
+      )
+    }
+    {
+      nombre === 'empresariales' && (
+        <>
+          <path d="M31 39h36l6 14H25Z" />
+          <path d="M25 53a6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0" />
+          <path d="M29 60v23h40V60M54 83V69h8v14M36 69h10v7H36Z" />
+        </>
+      )
+    }
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+---
+/* Oculta mientras la lista de src/datos.ts esté vacía. */
+import { aseguradoras } from '../datos.ts';
+---
+
+{
+  aseguradoras.length > 0 && (
+    <section id="aseguradoras" class="seccion" aria-labelledby="t-aseguradoras">
+      <div class="contenido">
+        <h2 id="t-aseguradoras">Aseguradoras con las que trabajamos</h2>
+        <ul class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-12 lg:grid-cols-5">
+          {aseguradoras.map((a) => (
+            <li class="border-linea grid h-28 place-items-center rounded-[10px] border bg-white p-5">
+              <img src={a.logo} alt={a.nombre} loading="lazy" class="max-h-14 w-auto max-w-full object-contain" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

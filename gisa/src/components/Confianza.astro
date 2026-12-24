@@ -1,0 +1,29 @@
+---
+const puntos = [
+  {
+    titulo: 'Certificados por la CNSF',
+    texto: 'Es la Comisión Nacional de Seguros y Fianzas, la autoridad que supervisa los seguros en México.',
+  },
+  {
+    titulo: 'Más de 10 años de experiencia',
+    texto: 'Asesorando a personas, familias y empresas.',
+  },
+  {
+    titulo: 'Convenio con las principales aseguradoras',
+    texto: 'Tienes varias opciones para elegir con un solo asesor.',
+  },
+];
+---
+
+<section class="bg-madera text-claro" aria-label="Por qué confiar en GISA">
+  <ul class="contenido divide-cobre/45 grid divide-y py-3 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-10">
+    {
+      puntos.map((p) => (
+        <li class="py-5 md:px-7 md:py-0 md:first:pl-0 md:last:pr-0">
+          <h2 class="text-dorado text-[1.125rem] leading-[1.25] lg:text-[1.25rem]">{p.titulo}</h2>
+          <p class="mt-2 leading-[1.5]">{p.texto}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

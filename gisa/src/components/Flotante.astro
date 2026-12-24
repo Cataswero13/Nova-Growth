@@ -1,0 +1,104 @@
+---
+import { enlaceWhatsapp, mensajes } from '../datos.ts';
+import IconoWhatsapp from './IconoWhatsapp.astro';
+const href = enlaceWhatsapp(mensajes.flotante);
+---
+
+{/*
+  En pantallas anchas es un círculo en el margen. En celular y tableta es una barra al pie,
+  porque un círculo quedaría encima de los textos.
+*/}
+<aside data-flotante class="flotante oculto" aria-label="Contacto por WhatsApp">
+  <a {href} target="_blank" rel="noopener" class="boton boton-cobre">
+    <IconoWhatsapp class="icono" />
+    <span class="rotulo">Escríbenos por WhatsApp</span>
+  </a>
+</aside>
+<noscript>
+  <style is:inline>
+    [data-flotante] {
+      transform: none !important;
+      visibility: visible !important;
+    }
+  </style>
+</noscript>
+
+<style>
+  .flotante {
+    --foco: var(--color-dorado);
+    position: fixed;
+    z-index: 30;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 1.25rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    background: var(--color-oscuro);
+    border-top: 1px solid rgb(192 154 121 / 0.45);
+    transition:
+      transform 0.25s ease-out,
+      visibility 0.25s;
+  }
+  .flotante a {
+    width: 100%;
+    max-width: 26rem;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .flotante :global(.icono) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .flotante:global(.oculto) {
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+  @media (min-width: 1280px) {
+    .flotante {
+      --foco: var(--color-madera);
+      inset: auto 0.75rem 1.25rem auto;
+      padding: 0;
+      background: none;
+      border: 0;
+    }
+    .flotante a {
+      width: 3.75rem;
+      height: 3.75rem;
+      padding: 0;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 2px var(--color-oscuro),
+        0 8px 20px rgb(39 34 27 / 0.35);
+    }
+    .flotante :global(.icono) {
+      width: 1.9rem;
+      height: 1.9rem;
+    }
+    .rotulo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .flotante:global(.oculto) {
+      transform: none;
+      visibility: visible;
+    }
+  }
+</style>
+
+<script>
+  // En celular la barra se esconde donde ya hay un botón de WhatsApp a la vista.
+  const barra = document.querySelector('[data-flotante]');
+  const zonas = document.querySelectorAll('[data-portada] .texto, [data-sin-flotante], #revision .boton, #contacto dl');
+  if (barra && !zonas.length) barra.classList.remove('oculto');
+  else if (barra) {
+    const aLaVista = new Set<Element>();
+    const vigia = new IntersectionObserver((cambios) => {
+      cambios.forEach((c) => (c.isIntersecting ? aLaVista.add(c.target) : aLaVista.delete(c.target)));
+      barra.classList.toggle('oculto', aLaVista.size > 0);
+    });
+    zonas.forEach((z) => vigia.observe(z));
+  }
+</script>
