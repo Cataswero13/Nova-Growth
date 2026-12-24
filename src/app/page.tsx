@@ -9,6 +9,7 @@ import Automation from "@/components/sections/Automation";
 import BeforeAfter from "@/components/sections/BeforeAfter";
 import Calculator from "@/components/sections/Calculator";
 import Reel from "@/components/sections/Reel";
+import Portfolio from "@/components/sections/Portfolio";
 import Process from "@/components/sections/Process";
 import Pricing from "@/components/sections/Pricing";
 import Faq from "@/components/sections/Faq";
@@ -33,6 +34,7 @@ export default function Home() {
         <BeforeAfter /> {/* ¿Qué cambia? */}
         <Calculator /> {/* ¿Vale la pena? */}
         <Reel /> {/* Contenido */}
+        <Portfolio /> {/* Proyectos reales + WinkCard */}
         <Process /> {/* ¿Cómo funciona? */}
         <Start /> {/* Formas de empezar gratis + formulario */}
         <Pricing /> {/* ¿Cuánto cuesta? + garantías */}
