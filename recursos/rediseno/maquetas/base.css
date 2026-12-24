@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--c:#7a4b2e;--c2:#5a3420;--crema:#faf6f1;--ink:#1f1510;--muted:#7b6a5d;--line:#ece3d8;--ok:#1f7a4d;--okbg:#e5f4ec;--gold:#f2b84b}
+html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:Inter,system-ui,sans-serif;background:var(--crema);color:var(--ink);font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;position:relative}
+.status{height:47px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-weight:600;font-size:15px}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#a8998c;width:70px}
+.tab.on{color:var(--c)}
+.tab .ic{width:24px;height:24px}
+.card{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(31,21,16,.04),0 8px 24px rgba(31,21,16,.06)}
+.h{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}

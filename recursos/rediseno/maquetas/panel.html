@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.top{display:flex;align-items:center;gap:12px;padding:6px 20px 6px}
+.top img{width:40px;height:40px;border-radius:50%}
+.top .n{font-weight:700;font-size:16px}.top .s{font-size:13px;color:var(--muted)}
+.hi{padding:14px 20px 4px;font-size:26px;font-weight:800;letter-spacing:-.6px}
+.sub{padding:0 20px;font-size:14px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 0}
+.k{padding:14px}
+.k .l{font-size:12.5px;color:var(--muted);font-weight:600}
+.k .v{font-size:28px;font-weight:800;letter-spacing:-.8px;margin-top:4px}
+.k .t{font-size:12px;font-weight:700;margin-top:2px}.up{color:var(--ok)}.dn{color:#b42318}
+.k svg{display:block;margin-top:6px}
+.alert{margin:14px 20px 0;padding:16px;border-radius:20px;background:linear-gradient(135deg,#fff4e3,#fde8cf);display:flex;gap:14px;align-items:center}
+.alert .i{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.alert b{font-size:16px}.alert p{font-size:13px;color:#7a4b14;margin-top:2px}
+.alert .go{margin-left:auto;background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:9px 12px;border-radius:12px;white-space:nowrap}
+.chart{margin:14px 20px 0;padding:16px}
+.chart .row{display:flex;justify-content:space-between;align-items:baseline}
+.chart .row b{font-size:15px}.chart .row span{font-size:12px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:96px;margin-top:14px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted);height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:#e9dccb}
+.bars .pk i{background:var(--c)}
+.fab{position:absolute;right:20px;bottom:100px;height:56px;padding:0 20px;border-radius:18px;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 12px 26px rgba(122,75,46,.4);font-size:15px}
+</style></head><body>
+<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="top"><img src="logo.png"><div><div class="n">Café La Esquina ▾</div><div class="s">Panel del dueño</div></div></div>
+<div class="hi">Buenos días ☀️</div>
+<div class="sub">Así va tu negocio esta semana</div>
+<div class="kpis">
+ <div class="card k"><div class="l">Clientes</div><div class="v">83</div><div class="t up">▲ 12 esta semana</div>
+  <svg width="140" height="26"><polyline points="0,22 20,20 40,21 60,15 80,16 100,9 120,10 140,4" fill="none" stroke="#1f7a4d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div class="card k"><div class="l">Visitas</div><div class="v">122</div><div class="t up">▲ 18% vs. semana pasada</div>
+  <svg width="140" height="26"><polyline points="0,18 20,21 40,14 60,16 80,10 100,12 120,6 140,8" fill="none" stroke="#1f7a4d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div class="card k"><div class="l">Premios canjeados</div><div class="v">26</div><div class="t" style="color:var(--muted)">últimos 30 días</div></div>
+ <div class="card k"><div class="l">Regresan</div><div class="v">64%</div><div class="t dn">▼ 3% este mes</div></div>
+</div>
+<div class="alert"><div class="i">⚠️</div><div><b>72 clientes no han vuelto</b><p>49 llevan 15 a 29 días sin venir</p></div><span class="go">Escribirles</span></div>
+<div class="card chart"><div class="row"><b>Visitas por día</b><span>Últimos 90 días</span></div>
+ <div class="bars"><div><i style="height:30%"></i>L</div><div><i style="height:38%"></i>M</div><div><i style="height:55%"></i>M</div><div><i style="height:42%"></i>J</div><div><i style="height:34%"></i>V</div><div class="pk"><i style="height:100%"></i>S</div><div><i style="height:22%"></i>D</div></div>
+</div>
+<div class="tabs">
+ <div class="tab on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</div>
+ <div class="tab"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5.5 5.5 0 0 1 3.5 6"/></svg>Clientes</div>
+ <div class="tab"><span style="width:52px;height:52px;margin-top:-22px;border-radius:18px;background:var(--c);display:grid;place-items:center;box-shadow:0 10px 22px rgba(122,75,46,.4)"><svg class="ic" viewBox="0 0 24 24" style="color:#fff;width:26px;height:26px"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></span><span style="color:var(--c)">Escanear</span></div>
+ <div class="tab"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>Reportes</div>
+ <div class="tab"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</div>
+</div>
+</body></html>
