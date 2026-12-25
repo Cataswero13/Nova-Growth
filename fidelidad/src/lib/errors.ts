@@ -6,6 +6,7 @@ const MESSAGES: Record<string, string> = {
   cumple_invalido: "Revisa tu fecha de cumpleaños.",
   pin_incorrecto: "PIN incorrecto.",
   bloqueado: "Demasiados intentos. Espera unos minutos.",
+  demasiados_registros: "Demasiados registros desde esta conexión. Espera un minuto e inténtalo de nuevo.",
   sesion_invalida: "Tu sesión terminó. Vuelve a ingresar tu PIN.",
   tarjeta_no_existe: "No encontramos esa tarjeta.",
   otro_negocio: "Esta tarjeta es de otro negocio.",
