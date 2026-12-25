@@ -29,6 +29,16 @@ function parseRef(text: string): string | null {
   return /^[A-Za-z0-9_-]{4,64}$/.test(t) ? t : null;
 }
 
+/** Iniciales del cliente para su avatar. */
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+}
+
 export function Scanner({
   slug,
   color,
@@ -87,6 +97,7 @@ export function Scanner({
         ? { tone: "ok", text: okNotice(card) }
         : undefined
       : { tone: "bad", text: res.message ?? "No se pudo completar." };
+    if (res.ok && okNotice) navigator.vibrate?.([40, 60, 40]);
     setPhase({ kind: "card", card, notice });
   }, []);
 
@@ -309,32 +320,41 @@ export function Scanner({
       )}
 
       {phase.kind === "card" && (
-        <div className="panel space-y-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-xl font-bold">{phase.card.customer_name}</p>
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <span
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-xl font-extrabold"
+              style={{ background: `${color}1f`, color }}
+              aria-hidden
+            >
+              {initials(phase.card.customer_name)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[22px] font-extrabold leading-tight tracking-tight">{phase.card.customer_name}</p>
               <p className="text-sm text-muted">
                 {plural(phase.card.total_stamps, "visita")} · {plural(phase.card.total_redemptions, "canje")} · {phase.card.code}
               </p>
             </div>
             {phase.card.is_birthday_month && (
-              <span className="shrink-0 rounded-full bg-warn-bg px-3 py-1 text-sm font-medium text-warn">🎂 Cumple este mes</span>
+              <span className="shrink-0 rounded-full bg-warn-bg px-3 py-1 text-sm font-semibold text-warn">🎂 Cumple</span>
             )}
           </div>
 
           {phase.notice && (
             <p
               role="status"
-              className={`flex items-center gap-2 rounded-xl px-4 py-3 font-medium ${
-                phase.notice.tone === "ok" ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"
+              className={`aviso-empleado flex items-center gap-3 rounded-2xl px-4 py-4 text-[17px] font-bold leading-snug text-white ${
+                phase.notice.tone === "ok" ? "bg-ok shadow-[0_10px_24px_rgba(35,112,74,0.3)]" : "bg-bad"
               }`}
             >
-              {phase.notice.tone === "ok" && <CheckIcon className="h-5 w-5 shrink-0" />}
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20">
+                {phase.notice.tone === "ok" ? <CheckIcon className="h-5 w-5" /> : <span className="text-lg">!</span>}
+              </span>
               {phase.notice.text}
             </p>
           )}
 
-          <div>
+          <div className="panel p-4">
             <StampGrid
               filled={phase.card.stamps_count}
               total={phase.card.stamps_required}
@@ -343,14 +363,31 @@ export function Scanner({
               icon={icon}
               giftsAt={(phase.card.mid_rewards ?? []).map((m) => m.at)}
             />
-            <p className="mt-2 text-center text-lg font-semibold">
-              {Math.min(phase.card.stamps_count, phase.card.stamps_required)} de {phase.card.stamps_required} sellos
-              {phase.card.stamps_count > phase.card.stamps_required && (
-                <span className="block text-sm font-medium text-muted">
-                  +{phase.card.stamps_count - phase.card.stamps_required} para la siguiente tarjeta
-                </span>
-              )}
-            </p>
+          </div>
+          <div>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="shrink-0 whitespace-nowrap text-muted">
+                <strong className="text-base text-ink">
+                  {Math.min(phase.card.stamps_count, phase.card.stamps_required)} de {phase.card.stamps_required}
+                </strong>{" "}
+                sellos
+              </span>
+              <span className="min-w-0 truncate text-muted">Premio: {phase.card.reward_text}</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-crema-2">
+              <div
+                className="h-full rounded-full transition-[width] duration-500"
+                style={{
+                  width: `${Math.min(100, (phase.card.stamps_count / phase.card.stamps_required) * 100)}%`,
+                  background: color,
+                }}
+              />
+            </div>
+            {phase.card.stamps_count > phase.card.stamps_required && (
+              <p className="mt-1 text-sm font-medium text-muted">
+                +{phase.card.stamps_count - phase.card.stamps_required} para la siguiente tarjeta
+              </p>
+            )}
           </div>
 
           {(phase.card.pending_mid ?? []).map((m) => (
@@ -359,7 +396,7 @@ export function Scanner({
               type="button"
               disabled={pending}
               onClick={() => onRedeemMid(phase.card, m.at, m.text)}
-              className="btn h-14 w-full border-2 text-base"
+              className="btn h-14 w-full rounded-2xl border-2 text-base"
               style={
                 confirmRedeem === m.at
                   ? { background: "var(--color-ok)", borderColor: "var(--color-ok)", color: "#fff" }
@@ -407,7 +444,7 @@ export function Scanner({
                 type="button"
                 disabled={pending}
                 onClick={() => onStamp(phase.card)}
-                className="btn h-16 w-full text-xl"
+                className="btn h-16 w-full rounded-2xl text-xl"
                 style={{ background: color, color: onColor }}
               >
                 {pending ? "Guardando…" : count === 1 ? "Dar 1 sello" : `Dar ${count} sellos`}
@@ -421,7 +458,7 @@ export function Scanner({
                 type="button"
                 disabled={pending}
                 onClick={() => onRedeem(phase.card)}
-                className="btn h-16 w-full text-lg"
+                className="btn h-16 w-full rounded-2xl text-lg"
                 style={{
                   background: confirmRedeem === "final" ? "var(--color-ok)" : color,
                   color: confirmRedeem === "final" ? "#fff" : onColor,
@@ -435,25 +472,31 @@ export function Scanner({
               )}
             </div>
           ) : (
-            <div className="space-y-2">
+            phase.card.minutes_to_next_stamp > 0 ? (
+              <p className="flex h-16 items-center justify-center gap-2 rounded-2xl bg-crema-2 px-4 text-center font-bold text-muted">
+                <span aria-hidden>⏱</span> Siguiente sello en {phase.card.minutes_to_next_stamp} min
+              </p>
+            ) : (
               <button
                 type="button"
-                disabled={pending || phase.card.minutes_to_next_stamp > 0}
+                disabled={pending}
                 onClick={() => onStamp(phase.card)}
-                className="btn h-16 w-full text-xl"
+                className="btn h-16 w-full rounded-2xl text-xl"
                 style={{ background: color, color: onColor }}
               >
                 {pending ? "Guardando…" : "+1 sello"}
               </button>
-              {phase.card.minutes_to_next_stamp > 0 && (
-                <p className="text-center text-sm text-warn">
-                  Ya recibió un sello. Podrá recibir otro en {phase.card.minutes_to_next_stamp} min.
-                </p>
-              )}
-            </div>
+            )
           )}
 
-          <button type="button" onClick={scanAgain} className="btn btn-secondary w-full">
+          <button
+            type="button"
+            onClick={scanAgain}
+            className="btn h-16 w-full gap-2 rounded-2xl bg-ink text-lg text-white hover:bg-ink/90"
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16" />
+            </svg>
             Escanear otra tarjeta
           </button>
         </div>
