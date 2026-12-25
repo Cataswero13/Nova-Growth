@@ -5,17 +5,17 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { BusinessLogo } from "@/components/BusinessLogo";
 import { QrCode } from "@/components/QrCode";
-import { StampGrid } from "@/components/StampGrid";
 import { cleanMidRewards, nextReward, pendingMidRewards } from "@/lib/rewards";
-import { GiftIcon, WalletIcon } from "@/components/icons";
+import { CheckIcon, GiftIcon, WalletIcon } from "@/components/icons";
 import { readableTextOn } from "@/lib/color";
 import { formatDate } from "@/lib/format";
 import { getNiche } from "@/lib/niches";
 import { getEnabledWalletProviders } from "@/lib/integrations/wallet";
 import { getSiteUrl } from "@/lib/site";
 import { createAnonClient } from "@/lib/supabase/server";
-import type { PublicCard } from "@/lib/types";
+import type { MidReward, PublicCard } from "@/lib/types";
 import { CardLive } from "./CardLive";
+import { CodeSheet } from "./CodeSheet";
 import { IosSaveHint } from "./IosSaveHint";
 import { ReviewPrompt } from "./ReviewPrompt";
 
@@ -38,6 +38,45 @@ export async function generateMetadata({ params }: PageProps<"/t/[id]">): Promis
   };
 }
 
+/** Anillo de progreso de la tarjeta (sellos de la vuelta actual). */
+function ProgressRing({ value, total }: { value: number; total: number }) {
+  const r = 41;
+  const len = 2 * Math.PI * r;
+  const shown = Math.min(value, total);
+  return (
+    <svg viewBox="0 0 96 96" className="h-24 w-24 shrink-0" role="img" aria-label={`${shown} de ${total} sellos`}>
+      <circle cx="48" cy="48" r={r} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={9} />
+      <circle
+        cx="48"
+        cy="48"
+        r={r}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={9}
+        strokeLinecap="round"
+        strokeDasharray={len}
+        strokeDashoffset={len * (1 - shown / total)}
+        transform="rotate(-90 48 48)"
+      />
+      <text x="48" y="55" textAnchor="middle" fill="currentColor" fontSize={total >= 10 ? 22 : 26} fontWeight={800}>
+        {shown}/{total}
+      </text>
+    </svg>
+  );
+}
+
+type Step = { at: number; text: string; state: "canjeado" | "listo" | "falta"; missing: number };
+
+/** Escalera de premios: regalos intermedios y el final, con su estado en esta vuelta. */
+function rewardSteps(count: number, required: number, mids: MidReward[], redeemed: number[], finalText: string): Step[] {
+  const steps = [...mids, { at: required, text: finalText }];
+  return steps.map((m) => ({
+    ...m,
+    missing: Math.max(0, m.at - count),
+    state: m.at < required && redeemed.includes(m.at) ? "canjeado" : count >= m.at ? "listo" : "falta",
+  }));
+}
+
 export default async function CardPage({ params, searchParams }: PageProps<"/t/[id]">) {
   const { id } = await params;
   const { nueva, recuperada } = await searchParams;
@@ -51,6 +90,9 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
   const mids = cleanMidRewards(business.mid_rewards, required);
   const next = nextReward(card.stamps_count, required, mids, business.reward_text);
   const readyMids = pendingMidRewards(card.stamps_count, mids, card.mid_redeemed);
+  const steps = rewardSteps(card.stamps_count, required, mids, card.mid_redeemed ?? [], business.reward_text);
+  const shown = Math.min(card.stamps_count, required);
+  const giftAt = new Set(steps.map((st) => st.at));
   const niche = getNiche(business.category, business.category_label);
   const cardUrl = `${await getSiteUrl()}/t/${card.public_id}`;
   // Google Wallet no existe en iPhone y Apple Wallet no existe en Android: solo mostramos el que sirve.
@@ -59,7 +101,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
   const wallets = getEnabledWalletProviders().filter((w) => (w.id === "google" ? !isApple : isApple));
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md pb-10">
+    <main className="mx-auto min-h-dvh max-w-md pb-32">
       <CardLive
         slug={business.slug}
         publicId={card.public_id}
@@ -86,88 +128,121 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
           </p>
         )}
 
-        {/* Tarjeta */}
-        <div className="overflow-hidden rounded-3xl shadow-lg" style={{ background: business.color, color: onColor }}>
-          <div className="flex items-center gap-3 px-5 pt-5">
-            <BusinessLogo name={business.name} logoUrl={business.logo_url} color={business.color} size={52} />
-            <div className="min-w-0">
-              <p className="truncate text-lg font-bold leading-tight">{business.name}</p>
-              <p className="text-sm opacity-85">Tarjeta de {card.first_name}</p>
-            </div>
+        <header className="mb-4 flex items-center gap-3">
+          <BusinessLogo name={business.name} logoUrl={business.logo_url} color={business.color} size={44} />
+          <div className="min-w-0">
+            <p className="truncate font-bold leading-tight">{business.name}</p>
+            <p className="text-sm text-muted">Hola, {card.first_name} 👋</p>
           </div>
+        </header>
 
-          <div className="mx-4 my-5 rounded-2xl bg-white p-4 text-ink">
-            <StampGrid
-              filled={card.stamps_count}
-              total={required}
-              color={business.color}
-              highlightLast
-              icon={niche.icon}
-              giftsAt={mids.map((m) => m.at)}
-            />
-            <p className="mt-4 text-center text-2xl font-bold">
-              {Math.min(card.stamps_count, required)} <span className="text-base font-medium text-muted">de {required} sellos</span>
-            </p>
-            <p className="mt-1 text-center text-sm text-muted">
+        {/* Tarjeta tipo cartera */}
+        <div
+          className="tarjeta-cartera relative overflow-hidden rounded-[26px] p-5 shadow-[0_18px_40px_rgba(31,21,16,0.28)]"
+          style={{
+            background: business.color,
+            backgroundImage: `radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,0.18), transparent 55%), linear-gradient(150deg, ${business.color}, color-mix(in srgb, ${business.color} 72%, #000))`,
+            color: onColor,
+          }}
+        >
+          <div className="flex items-center justify-between text-[13px] font-medium tracking-wide opacity-85">
+            <span>TARJETA DE LEALTAD</span>
+            <span className="font-mono">{card.code}</span>
+          </div>
+          <div className="mt-4 flex items-center gap-4">
+            <ProgressRing value={card.stamps_count} total={required} />
+            <div className="min-w-0">
               {isFull ? (
-                <span className="font-semibold text-ok">¡Completaste tu tarjeta!</span>
+                <>
+                  <p className="text-2xl font-extrabold leading-tight">¡Tarjeta completa!</p>
+                  <p className="mt-1 text-[15px] opacity-85">Ya puedes pedir: {business.reward_text}</p>
+                </>
               ) : (
                 <>
-                  Te {next.missing === 1 ? "falta" : "faltan"} <strong className="text-ink">{next.missing}</strong> para{" "}
-                  <strong className="text-ink">{next.text}</strong>
+                  <p className="text-2xl font-extrabold leading-tight">
+                    ¡Te {next.missing === 1 ? "falta 1 sello" : `faltan ${next.missing} sellos`}!
+                  </p>
+                  <p className="mt-1 text-[15px] opacity-85">para {next.text}</p>
                 </>
               )}
-            </p>
+            </div>
+          </div>
+          <div className="mt-5 flex gap-1.5" aria-hidden>
+            {Array.from({ length: required }, (_, i) => {
+              const filled = i < shown;
+              const gift = giftAt.has(i + 1);
+              return (
+                <i
+                  key={i}
+                  className={`h-2 flex-1 rounded-full ${filled && i === shown - 1 ? "sello-nuevo" : ""}`}
+                  style={{
+                    background: filled ? "currentColor" : gift ? "rgba(242,184,75,0.55)" : "currentColor",
+                    opacity: filled || gift ? 1 : 0.22,
+                  }}
+                />
+              );
+            })}
+          </div>
+          <div className="mt-2.5 flex justify-between text-xs opacity-80">
+            <span>Último sello: {card.last_stamp_at ? formatDate(card.last_stamp_at) : "todavía no"}</span>
+            <span>
+              {card.total_redemptions} {card.total_redemptions === 1 ? "premio ganado" : "premios ganados"}
+            </span>
           </div>
         </div>
 
-        {mids.length > 0 && (
-          <ul className="mt-3 space-y-1 text-sm text-muted">
-            {mids.map((m) => (
-              <li key={m.at} className="flex items-center gap-2">
-                <span style={{ color: business.color }}><GiftIcon className="h-4 w-4 shrink-0" /></span>
-                <span>
-                  Sello {m.at}: <strong className="text-ink">{m.text}</strong>
-                  {(card.mid_redeemed ?? []).includes(m.at) && " · ya canjeado"}
-                </span>
-              </li>
-            ))}
-            <li className="flex items-center gap-2">
-              <span style={{ color: business.color }}><GiftIcon className="h-4 w-4 shrink-0" /></span>
-              <span>
-                Sello {required}: <strong className="text-ink">{business.reward_text}</strong>
-              </span>
-            </li>
-          </ul>
-        )}
-
-        {readyMids.map((m) => (
-          <div key={m.at} className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed p-4" style={{ borderColor: business.color }}>
-            <GiftIcon className="h-8 w-8 shrink-0" />
+        {/* Premios listos para pedir */}
+        {[...readyMids.map((m) => ({ key: `m${m.at}`, title: `Tu regalo del sello ${m.at} está listo`, text: m.text, extra: "Tus sellos siguen sumando." })),
+          ...(isFull ? [{ key: "final", title: "Tu recompensa está lista", text: business.reward_text, extra: "" }] : [])].map((r) => (
+          <div key={r.key} className="mt-4 flex items-center gap-3 rounded-2xl bg-[#fff4df] p-4 text-ink ring-1 ring-[#f2b84b]/60">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#f2b84b] text-ink">
+              <GiftIcon className="h-6 w-6" />
+            </span>
             <p className="text-sm">
-              <strong className="block text-base">Tu regalo del sello {m.at} está listo: {m.text}</strong>
-              Muestra este código a quien te atiende para canjearlo. Tus sellos siguen sumando.
+              <strong className="block text-base">
+                {r.title}: {r.text}
+              </strong>
+              Toca «Mostrar mi código» y enséñalo para canjearlo. {r.extra}
             </p>
           </div>
         ))}
 
-        {isFull && (
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed p-4" style={{ borderColor: business.color }}>
-            <GiftIcon className="h-8 w-8 shrink-0" />
-            <p className="text-sm">
-              <strong className="block text-base">Tu recompensa está lista: {business.reward_text}</strong>
-              Muestra este código a quien te atiende para canjearla.
-            </p>
-          </div>
-        )}
+        {/* Escalera de premios */}
+        <h2 className="mb-2 mt-6 text-[13px] font-bold uppercase tracking-wider text-muted">Tus premios</h2>
+        <ol className="panel divide-y divide-line px-4 py-1">
+          {steps.map((st) => (
+            <li key={st.at} className="flex items-center gap-3 py-3">
+              <span
+                className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${
+                  st.state === "canjeado" ? "bg-ok-bg text-ok" : st.state === "listo" ? "bg-[#f2b84b] text-ink" : "bg-crema-2 text-muted"
+                }`}
+              >
+                {st.at}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold leading-snug">{st.text}</p>
+                <p className="text-[13px] text-muted">
+                  {st.state === "canjeado"
+                    ? "Ya lo canjeaste en esta tarjeta"
+                    : st.state === "listo"
+                      ? "¡Listo para pedir!"
+                      : `Te ${st.missing === 1 ? "falta 1 sello" : `faltan ${st.missing} sellos`}`}
+                </p>
+              </div>
+              {st.state === "canjeado" ? (
+                <span className="flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-ok">
+                  <CheckIcon className="h-3.5 w-3.5" /> Canjeado
+                </span>
+              ) : st.state === "listo" ? (
+                <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-white">Pídelo</span>
+              ) : null}
+            </li>
+          ))}
+        </ol>
 
-        {/* QR para quien da los sellos */}
-        <div className="panel mt-4 text-center">
-          <p className="text-sm font-medium text-muted">Muestra este código al pedir</p>
-          <QrCode value={cardUrl} label="Código QR de tu tarjeta" className="mx-auto mt-3 aspect-square w-full max-w-[240px]" />
-          <p className="mt-3 text-xs text-muted">Si no se puede escanear, dicta este código:</p>
-          <p className="font-mono text-2xl font-bold tracking-[0.3em]">{card.code}</p>
-        </div>
+        <CodeSheet code={card.code}>
+          <QrCode value={cardUrl} label="Código QR de tu tarjeta" className="aspect-square w-full" />
+        </CodeSheet>
 
         {business.review_url && (card.stamps_count >= 3 || card.total_redemptions > 0) && (
           <ReviewPrompt
@@ -193,17 +268,6 @@ export default async function CardPage({ params, searchParams }: PageProps<"/t/[
             ))}
           </div>
         )}
-
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-center text-sm">
-          <div className="panel p-3">
-            <dt className="text-muted">Recompensas canjeadas</dt>
-            <dd className="text-xl font-bold">{card.total_redemptions}</dd>
-          </div>
-          <div className="panel p-3">
-            <dt className="text-muted">Último sello</dt>
-            <dd className="text-base font-semibold">{formatDate(card.last_stamp_at)}</dd>
-          </div>
-        </dl>
 
         <p className="mt-6 text-center text-xs text-muted">
           Máximo 1 sello por visita (cada 60 minutos).{" "}

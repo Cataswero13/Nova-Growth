@@ -88,8 +88,16 @@ body {
   animation: sello 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
+@keyframes codigo {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.codigo-abierto {
+  animation: codigo 0.18s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .aviso, .sello-nuevo, .tarjeta-demo { animation-duration: 0.01s; }
+  .aviso, .sello-nuevo, .tarjeta-demo, .codigo-abierto { animation-duration: 0.01s; }
 }
 
 @media print {
