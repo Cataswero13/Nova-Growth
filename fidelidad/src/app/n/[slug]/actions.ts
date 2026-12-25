@@ -1,7 +1,8 @@
 "use server";
 
 import { errorMessage } from "@/lib/errors";
-import { createAnonClient } from "@/lib/supabase/server";
+import { clientIp } from "@/lib/client-ip";
+import { createServerOnlyClient } from "@/lib/supabase/server";
 import { formError, type ActionState } from "@/lib/types";
 
 export async function registerCustomer(slug: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -14,12 +15,13 @@ export async function registerCustomer(slug: string, _prev: ActionState, formDat
   if (whatsapp.replace(/\D/g, "").length < 7) return formError(errorMessage("whatsapp_invalido"), formData);
   if (birthday && !/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return formError(errorMessage("cumple_invalido"), formData);
 
-  const { data, error } = await createAnonClient().rpc("register_customer", {
+  const { data, error } = await createServerOnlyClient().rpc("register_customer", {
     p_slug: slug,
     p_name: name,
     p_country_code: country,
     p_whatsapp: whatsapp,
     p_birthday: birthday || null,
+    p_ip: await clientIp(),
   });
 
   if (error || !data?.ok) return formError(errorMessage(data?.error), formData);

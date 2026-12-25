@@ -2,7 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { SUPABASE_KEY, SUPABASE_URL, assertSupabaseEnv } from "@/lib/env";
+import { SUPABASE_KEY, SUPABASE_SECRET_KEY, SUPABASE_URL, assertSupabaseEnv } from "@/lib/env";
 
 /** Cliente con la sesión del dueño (cookies). Respeta RLS como "authenticated". */
 export async function createClient() {
@@ -31,6 +31,18 @@ export async function createClient() {
 export function createAnonClient() {
   assertSupabaseEnv();
   return createPlainClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
+/**
+ * Cliente del servidor para las funciones que ya no son públicas (registro de
+ * clientes y PIN del equipo). Usa la llave secreta; si todavía no está
+ * configurada, usa la pública para no romper nada mientras tanto.
+ */
+export function createServerOnlyClient() {
+  assertSupabaseEnv();
+  return createPlainClient(SUPABASE_URL, SUPABASE_SECRET_KEY || SUPABASE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }

@@ -5,7 +5,8 @@ import { after } from "next/server";
 import { getBaristaSessions, saveBaristaTokens } from "@/lib/barista";
 import { errorMessage } from "@/lib/errors";
 import { updateGoogleWalletCard } from "@/lib/integrations/wallet/google";
-import { createAnonClient } from "@/lib/supabase/server";
+import { clientIp } from "@/lib/client-ip";
+import { createAnonClient, createServerOnlyClient } from "@/lib/supabase/server";
 import type { ActionState, StaffCardState } from "@/lib/types";
 
 export type CardActionResult = {
@@ -19,11 +20,15 @@ export async function baristaLogin(slug: string, _prev: ActionState, formData: F
   const pin = String(formData.get("pin") ?? "").replace(/\D/g, "");
   if (pin.length < 4) return { ok: false, message: "Escribe tu PIN de 4 a 6 números." };
 
-  const { data, error } = await createAnonClient().rpc("staff_login", { p_slug: slug, p_pin: pin });
+  const { data, error } = await createServerOnlyClient().rpc("staff_login", {
+    p_slug: slug,
+    p_pin: pin,
+    p_ip: await clientIp(),
+  });
   if (error || !data?.ok) {
     const msg =
       data?.error === "bloqueado"
-        ? `Demasiados intentos fallidos. Espera ${data.minutes} min.`
+        ? `Demasiados intentos fallidos. Espera ${data.minutes} ${data.minutes === 1 ? "minuto" : "min"}.`
         : errorMessage(data?.error);
     return { ok: false, message: msg };
   }
