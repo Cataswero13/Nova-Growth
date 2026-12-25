@@ -63,6 +63,7 @@ export const nav = [
   { label: "Servicios", href: "#servicios" },
   { label: "Para quién", href: "#para-quien" },
   { label: "Ejemplos", href: "#ejemplos" },
+  { label: "Proyectos", href: "#portafolio" },
   { label: "Cómo funciona", href: "#como-funciona" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -337,6 +338,74 @@ export const reel = {
   poster: "/video/reel-poster.jpg",
 };
 
+
+// ------------------------------------------------------------
+// 12. PORTAFOLIO REAL (solo proyectos reales)
+// ------------------------------------------------------------
+/**
+ * Agrega tus proyectos reales. Mientras "placeholder" sea true,
+ * la tarjeta se muestra como marcador para que sepas qué falta.
+ * image: ruta dentro de /public, ej. "/portafolio/mi-proyecto.jpg"
+ */
+export const portfolio = {
+  eyebrow: "Portafolio",
+  title: "Proyectos que ya hemos hecho",
+  subtitle: "Trabajo real con marcas reales. Los conceptos de arriba son ejemplos; esto es lo que ya entregamos.",
+  items: [
+    {
+      placeholder: false,
+      name: "Quinta Rubi",
+      industry: "Villa vacacional · Oaxtepec, Morelos",
+      work: "Página web con recorrido en video, galería y reservas en línea.",
+      result: "", // solo si es real, ej. "más mensajes por WhatsApp"
+      link: "https://quinta-rubi.vercel.app",
+      image: "/portafolio/quinta-rubi.jpg",
+    },
+    {
+      placeholder: false,
+      name: "Casa el Mangrullo",
+      industry: "Hospedaje y jardín para eventos · Tlalpan, CDMX",
+      work: "Página web con habitaciones, eventos y reservas directas por WhatsApp.",
+      result: "",
+      link: "https://casa-el-mangrullo.vercel.app/#inicio",
+      image: "/portafolio/casa-el-mangrullo.jpg",
+    },
+    {
+      placeholder: false,
+      name: "Cariocas F.C.",
+      industry: "Fútbol y entrenamiento funcional · Querétaro",
+      work: "Página web con video, clases, horarios y agenda por WhatsApp.",
+      result: "",
+      link: "https://cariocasfc.github.io/cariocasfuntionaleffect/",
+      image: "/portafolio/cariocas.jpg",
+    },
+  ],
+  // Proyecto destacado: aparece en grande debajo de las tarjetas.
+  featured: {
+    eyebrow: "Software a la medida · Desarrollado por Nova Growth",
+    name: "WinkCard",
+    tagline: "La tarjeta de sellos de tu negocio, ahora en el celular",
+    description:
+      "Una tarjeta de lealtad digital para cafeterías, barberías, estéticas, gyms y cualquier negocio con clientes que regresan. Sin apps ni tarjetas de papel.",
+    features: [
+      "Tus clientes reciben su tarjeta escaneando un QR",
+      "Tu equipo da sellos con la cámara del celular",
+      "Panel con visitas, clientes frecuentes y clientes en riesgo",
+      "Recordatorios por WhatsApp para que vuelvan",
+    ],
+    link: "https://tarjeta.novagrowth.company",
+    linkLabel: "Probar WinkCard",
+    image: "/portafolio/winkcard.jpg",
+    waMessage: "Hola Nova Growth, vi WinkCard y me interesa una tarjeta de lealtad digital para mi negocio.",
+    waLabel: "Quiero WinkCard",
+  },
+  // Mientras placeholder sea true, el testimonio NO se muestra en la página.
+  testimonial: {
+    placeholder: true,
+    quote: "[TESTIMONIO DE CLIENTE]",
+    author: "[NOMBRE, CARGO Y NEGOCIO]",
+  },
+};
 
 // ------------------------------------------------------------
 // 13. CÓMO FUNCIONA
