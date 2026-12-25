@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.top{display:flex;align-items:center;gap:12px;padding:6px 20px 14px}
+.top img{width:40px;height:40px;border-radius:50%}
+.top .n{font-weight:700;font-size:16px}.top .s{font-size:13px;color:var(--muted)}
+.top .bell{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.wallet{margin:0 20px;border-radius:26px;padding:22px;color:#fff;position:relative;overflow:hidden;
+ background:radial-gradient(120% 90% at 100% 0%,#a2694a 0%,transparent 55%),linear-gradient(150deg,#8a5636,#4f2d1b);box-shadow:0 18px 40px rgba(79,45,27,.35)}
+.wallet:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.12) 45%,transparent 60%)}
+.wtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.85;font-weight:500}
+.ring{display:flex;align-items:center;gap:18px;margin-top:18px}
+.ring svg{flex:none}
+.big{font-size:15px;opacity:.85}.big b{display:block;font-size:26px;line-height:1.15;font-weight:800;opacity:1;letter-spacing:-.4px;margin-bottom:4px}
+.dots{display:flex;gap:7px;margin-top:20px}
+.dots i{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.22)}
+.dots i.f{background:#fff}.dots i.g{background:var(--gold)}
+.foot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;opacity:.8}
+.qr{margin:16px 20px 0;height:58px;border-radius:16px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:17px;box-shadow:0 8px 20px rgba(31,21,16,.25)}
+.sec{margin:24px 20px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sec a{font-size:13px;color:var(--c);font-weight:600}
+.ladder{margin:0 20px;padding:6px 16px}
+.step{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0}
+.bd{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.done .bd{background:var(--okbg);color:var(--ok)}
+.next .bd{background:#f6ead9;color:var(--c)}
+.step .t{font-weight:650;font-size:15px}.step .d{font-size:13px;color:var(--muted);margin-top:2px}
+.tag{margin-left:auto;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px}
+.done .tag{background:var(--okbg);color:var(--ok)}.next .tag{background:var(--ink);color:#fff}
+.act{margin:0 20px;padding:4px 16px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row span{margin-left:auto;color:var(--muted);font-size:13px}
+.dot{width:32px;height:32px;border-radius:50%;background:#f6ead9;display:grid;place-items:center;color:var(--c)}
+</style></head><body>
+<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="top"><img src="logo.png"><div><div class="n">Café La Esquina</div><div class="s">Hola, Renata 👋</div></div>
+<div class="bell"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></div></div>
+<div class="wallet">
+ <div class="wtop"><span>TARJETA DE LEALTAD</span><span>Nº K7M2QX</span></div>
+ <div class="ring">
+  <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="41" stroke="rgba(255,255,255,.2)" stroke-width="9" fill="none"/>
+  <circle cx="48" cy="48" r="41" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="32.2" transform="rotate(-90 48 48)"/>
+  <text x="48" y="54" text-anchor="middle" fill="#fff" font-size="26" font-weight="800" font-family="Inter">7/8</text></svg>
+  <div class="big"><b>¡Te falta 1 sello!</b>para tu café americano o latte gratis</div>
+ </div>
+ <div class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="g" style="background:rgba(242,184,75,.35)"></i></div>
+ <div class="foot"><span>Último sello: hoy, 9:12</span><span>3 premios ganados</span></div>
+</div>
+<div class="qr"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg>Mostrar mi código</div>
+<div class="sec"><span class="h">Tus premios</span><a>Ver todos</a></div>
+<div class="card ladder">
+ <div class="step done"><div class="bd">4</div><div><div class="t">Galleta de la casa</div><div class="d">Canjeado el 18 dic</div></div><span class="tag">✓ Listo</span></div>
+ <div class="step next"><div class="bd">8</div><div><div class="t">Café americano o latte</div><div class="d">Te falta 1 sello</div></div><span class="tag">Casi</span></div>
+</div>
+<div class="tabs">
+ <div class="tab on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Tarjeta</div>
+ <div class="tab"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3 8 4s1 4 4 4ZM12 8s1.5-5 4-4-1 4-4 4Z"/></svg>Premios</div>
+ <div class="tab"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historial</div>
+ <div class="tab"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Local</div>
+</div>
+</body></html>
