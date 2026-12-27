@@ -10,3 +10,7 @@ export function assertSupabaseEnv() {
     );
   }
 }
+
+// Solo del servidor (nunca NEXT_PUBLIC_): llave secreta de Supabase (sb_secret_…).
+export const SUPABASE_SECRET_KEY =
+  typeof window === "undefined" ? (process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "") : "";
