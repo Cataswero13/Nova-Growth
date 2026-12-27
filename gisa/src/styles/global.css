@@ -1,32 +1,32 @@
 @import 'tailwindcss';
 
 @font-face {
-  font-family: 'Archivo Ancha';
-  src: url('../assets/fonts/archivo-ancha.woff2') format('woff2');
-  font-weight: 500 800;
+  font-family: 'GISA Titulo';
+  src: url('../assets/fonts/gisa-titulo.woff2') format('woff2');
+  font-weight: 500 750;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Atkinson Next';
-  src: url('../assets/fonts/atkinson-next.woff2') format('woff2');
+  font-family: 'GISA Texto';
+  src: url('../assets/fonts/gisa-texto.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 /* Letras de respaldo con las mismas proporciones: la página no brinca al cargar. */
 @font-face {
-  font-family: 'Archivo Respaldo';
+  font-family: 'Titulo Respaldo';
   src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
-  size-adjust: 122.5%;
-  ascent-override: 71.7%;
-  descent-override: 17.1%;
+  size-adjust: 109.8%;
+  ascent-override: 99.3%;
+  descent-override: 29.1%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: 'Atkinson Respaldo';
+  font-family: 'Texto Respaldo';
   src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
-  size-adjust: 99.5%;
-  ascent-override: 98.9%;
-  descent-override: 31.8%;
+  size-adjust: 103.1%;
+  ascent-override: 105.7%;
+  descent-override: 31%;
   line-gap-override: 0%;
 }
 
@@ -38,19 +38,31 @@
   --color-dorado: #f9e0b1;
   --color-claro: #f7f5f2;
   /* Apoyos derivados de los anteriores */
+  --color-noche: #17120e;
   --color-marmol: #ebe5de;
   --color-linea: #d9cdc1;
   --color-error: #97301f;
+  /* Verde de WhatsApp: solo en el botón flotante y en su ventana, para que se reconozca. */
+  --color-whatsapp: #25d366;
 
-  --font-titulo: 'Archivo Ancha', 'Archivo Respaldo', Arial, sans-serif;
-  --font-texto: 'Atkinson Next', 'Atkinson Respaldo', Arial, sans-serif;
+  --font-titulo: 'GISA Titulo', 'Titulo Respaldo', Arial, sans-serif;
+  --font-texto: 'GISA Texto', 'Texto Respaldo', Arial, sans-serif;
+
+  --ease-salida: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    --encabezado: 4.4rem;
+    scroll-padding-top: var(--encabezado);
     color-scheme: light;
+    background: var(--color-noche);
+  }
+  @media (min-width: 768px) {
+    html {
+      --encabezado: 4.9rem;
+    }
   }
   body {
     @apply bg-claro text-oscuro font-texto text-[1.0625rem] leading-[1.6] antialiased;
@@ -60,18 +72,22 @@
   h2,
   h3 {
     @apply font-titulo text-balance;
-    font-weight: 700;
-    line-height: 1.12;
+    font-weight: 650;
+    letter-spacing: -0.022em;
+    line-height: 1.08;
   }
   h1 {
-    font-size: clamp(2rem, 1.3rem + 2.7vw, 3.35rem);
-    line-height: 1.06;
+    font-size: clamp(2rem, min(0.9rem + 4.1vw, 9.2svh), 4.6rem);
+    line-height: 1.02;
   }
   h2 {
-    font-size: clamp(1.6rem, 1.25rem + 1.6vw, 2.4rem);
+    font-size: clamp(1.85rem, 1.2rem + 2.6vw, 3.4rem);
+    line-height: 1.05;
   }
   h3 {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
+    letter-spacing: -0.012em;
+    line-height: 1.18;
   }
   p {
     @apply text-pretty;
@@ -113,51 +129,85 @@
 
 @layer components {
   .contenido {
-    @apply mx-auto w-full max-w-[72rem] px-5 md:px-10;
+    @apply mx-auto w-full max-w-[84rem] px-5 md:px-10 xl:px-14;
   }
   .seccion {
-    @apply py-16 md:py-24;
+    @apply py-20 md:py-32;
   }
-  /* Fondo oscuro con las líneas del muro de madera de la recepción. */
-  .duela {
+  .noche {
     --foco: var(--color-dorado);
-    background-color: var(--color-oscuro);
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0 45px,
-      rgb(0 0 0 / 0.28) 45px 46px,
-      rgb(249 224 177 / 0.035) 46px 47px
-    );
-    @apply text-claro;
+    @apply bg-noche text-claro;
   }
+  .entrada {
+    @apply text-[1.125rem] leading-[1.55] md:text-[1.25rem];
+  }
+
+  /* El botón lleva su ícono en una celda aparte, como una placa atornillada a otra. */
   .boton {
-    @apply inline-flex min-h-13 items-center justify-center gap-2.5 rounded-[6px] px-6 py-3 text-center text-[1.0625rem] leading-tight font-bold no-underline;
+    @apply font-texto relative inline-flex min-h-13 items-stretch overflow-hidden rounded-[7px] text-left text-[1.0625rem] leading-tight font-semibold no-underline;
     transition:
-      background-color 0.18s,
-      border-color 0.18s;
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s,
+      transform 0.25s var(--ease-salida);
+  }
+  .boton > .rotulo {
+    @apply flex flex-1 items-center justify-center px-6 py-3 text-center;
+  }
+  .boton > .celda {
+    @apply grid w-13 shrink-0 place-items-center;
+    transition: background-color 0.25s;
+  }
+  .boton:active {
+    transform: scale(0.985);
   }
   .boton-cobre {
     @apply bg-cobre text-oscuro;
   }
+  .boton-cobre > .celda {
+    background-color: rgb(39 34 27 / 0.13);
+  }
   .boton-cobre:hover {
-    background-color: #d0ad8e;
+    background-color: #d6b596;
   }
   .boton-linea {
-    @apply border border-cobre text-claro;
+    @apply border-cobre/80 text-claro border;
+    background-color: rgb(23 18 14 / 0.35);
+  }
+  .boton-linea > .celda {
+    border-right: 1px solid rgb(192 154 121 / 0.45);
   }
   .boton-linea:hover {
-    background-color: rgb(192 154 121 / 0.16);
+    background-color: rgb(192 154 121 / 0.2);
+    @apply border-dorado;
   }
   .boton-suave {
-    @apply border border-linea bg-white text-oscuro;
+    @apply border-madera/35 text-oscuro border;
   }
   .boton-suave:hover {
-    @apply border-cobre;
+    @apply border-madera bg-white;
   }
   .enlace {
-    @apply font-bold underline decoration-cobre decoration-2 underline-offset-4;
+    @apply decoration-cobre font-semibold underline decoration-2 underline-offset-4;
   }
   .enlace:hover {
     text-decoration-thickness: 3px;
+  }
+
+  /* Aparición suave al deslizar. Sin soporte del navegador, o sin movimiento, se ve todo desde el inicio. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .aparece {
+        animation: aparece linear both;
+        animation-timeline: view();
+        animation-range: entry 5% entry 65%;
+      }
+    }
+  }
+  @keyframes aparece {
+    from {
+      opacity: 0;
+      transform: translateY(2.5rem);
+    }
   }
 }

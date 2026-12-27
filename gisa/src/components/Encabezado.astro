@@ -10,17 +10,15 @@ const menu = [
 ];
 ---
 
-<header
-  class="bg-oscuro text-claro border-cobre/35 fixed inset-x-0 top-0 z-40 border-b [--foco:var(--color-dorado)]"
->
-  <div class="contenido flex h-[4.25rem] items-center justify-between gap-4">
+<header class="encabezado text-claro fixed inset-x-0 top-0 z-40 [--foco:var(--color-dorado)]" data-encabezado>
+  <div class="contenido flex h-[4.5rem] items-center justify-between gap-4 md:h-20">
     <Marca />
     <nav aria-label="Principal" class="hidden lg:block">
-      <ul class="flex items-center gap-7">
+      <ul class="flex items-center gap-8 font-medium">
         {
           menu.map((m) => (
             <li>
-              <a href={m.href} class="decoration-cobre block py-3 decoration-2 underline-offset-8 hover:underline">
+              <a href={m.href} class="vinculo relative block py-3">
                 {m.texto}
               </a>
             </li>
@@ -29,10 +27,10 @@ const menu = [
       </ul>
     </nav>
     <div class="flex items-center gap-2">
-      <a href="/#cotizador" class="boton boton-cobre min-h-11 px-5 py-2">Cotizar</a>
+      <a href="/#cotizador" class="boton boton-cobre min-h-11"><span class="rotulo px-5 py-2">Cotizar</span></a>
       <details class="group lg:hidden" data-menu>
         <summary
-          class="border-cobre/60 flex size-11 list-none items-center justify-center rounded-[6px] border [&::-webkit-details-marker]:hidden"
+          class="border-cobre/60 flex size-11 list-none items-center justify-center rounded-[7px] border [&::-webkit-details-marker]:hidden"
         >
           <span class="sr-only">Menú</span>
           <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -42,13 +40,13 @@ const menu = [
         </summary>
         <nav
           aria-label="Principal"
-          class="bg-oscuro border-cobre/35 absolute inset-x-0 top-full border-y shadow-[0_18px_30px_rgb(0_0_0/0.35)]"
+          class="bg-noche border-cobre/35 absolute inset-x-0 top-full border-y shadow-[0_24px_40px_rgb(0_0_0/0.5)]"
         >
           <ul class="contenido divide-cobre/20 divide-y py-2">
             {
               menu.map((m) => (
                 <li>
-                  <a href={m.href} class="block py-3.5 text-lg">
+                  <a href={m.href} class="font-titulo block py-4 text-[1.25rem] font-semibold tracking-[-0.01em]">
                     {m.texto}
                   </a>
                 </li>
@@ -61,7 +59,44 @@ const menu = [
   </div>
 </header>
 
+<style>
+  /* Degradado sobre la escena, para que el menú se lea siempre; sólido cuando empieza el contenido claro. */
+  .encabezado {
+    background: linear-gradient(rgb(23 18 14 / 0.92), rgb(23 18 14 / 0.6) 60%, rgb(23 18 14 / 0)) no-repeat;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.35s,
+      border-color 0.35s;
+  }
+  .encabezado:global(.solido),
+  .encabezado:has(details[open]) {
+    background-color: var(--color-noche);
+    border-color: rgb(192 154 121 / 0.3);
+  }
+  .vinculo::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.55rem;
+    height: 2px;
+    background: var(--color-cobre);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-salida);
+  }
+  .vinculo:hover::after {
+    transform: none;
+  }
+</style>
+
 <script>
+  const encabezado = document.querySelector('[data-encabezado]')!;
+  const escena = document.querySelector<HTMLElement>('[data-recorrido]');
+  const pintar = () =>
+    encabezado.classList.toggle('solido', !escena || escena.getBoundingClientRect().bottom < 90);
+  addEventListener('scroll', pintar, { passive: true });
+  addEventListener('resize', pintar);
+  pintar();
+
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
   if (menu) {
     const cerrar = () => (menu.open = false);

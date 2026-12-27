@@ -1,0 +1,9 @@
+# Archivos de trabajo que generan estos programas
+f/
+z/
+ph/
+pv/
+*.blend*
+logo/*.svg
+__pycache__/
+venv/

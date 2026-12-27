@@ -1,22 +1,35 @@
 ---
+import { Picture } from 'astro:assets';
+import letras from '../assets/recepcion/letras.webp';
 import { listo, negocio } from '../datos.ts';
 ---
 
-<section id="nosotros" class="seccion border-linea border-t bg-white" aria-labelledby="t-nosotros">
-  <div class="contenido grid gap-6 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
-    <h2 id="t-nosotros">Tu agente de seguros en Tlalpan</h2>
-    <div class="max-w-[60ch] space-y-6 text-[1.1875rem]">
-      <p class="text-[1.3125rem] leading-[1.45] md:text-[1.5rem]">
+<section id="nosotros" class="nosotros noche" aria-labelledby="t-nosotros">
+  <div class="imagen">
+    <Picture
+      src={letras}
+      alt="Letras de GISA en metal cobrizo, iluminadas por detrás, sobre madera oscura"
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[480, 800, 1200, 1600]}
+      sizes="(min-width: 1024px) 58vw, 100vw"
+      quality={68}
+    />
+  </div>
+  <div class="contenido">
+    <div class="texto">
+      <h2 id="t-nosotros">Tu agente de seguros en Tlalpan</h2>
+      <p class="mt-7 text-[1.25rem] leading-[1.45] md:text-[1.4375rem]">
         En GISA somos asesores, no una aseguradora. Como tenemos convenio con las principales compañías de seguros en
         México, nuestra tarea es ayudarte a elegir entre ellas, no convencerte de una.
       </p>
-      <p>
-        Llevamos más de una década haciéndolo, certificados por la autoridad que supervisa el sector. Nos encuentras sobre la carretera
-        federal México-Cuernavaca, en el sur de la ciudad.
+      <p class="text-claro/85 mt-6 max-w-[52ch]">
+        Llevamos más de una década haciéndolo, certificados por la autoridad que supervisa el sector. Nos encuentras
+        sobre la carretera federal México-Cuernavaca, en el sur de la ciudad.
       </p>
       {
         listo(negocio.cedula) && (
-          <p class="border-cobre border-l-2 pl-4">
+          <p class="border-cobre mt-8 border-t pt-4">
             Cédula de la Comisión Nacional de Seguros y Fianzas: <strong>{negocio.cedula}</strong>
           </p>
         )
@@ -24,3 +37,76 @@ import { listo, negocio } from '../datos.ts';
     </div>
   </div>
 </section>
+
+<style>
+  .nosotros {
+    position: relative;
+    overflow: hidden;
+  }
+  .imagen {
+    position: relative;
+    overflow: hidden;
+  }
+  .imagen :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+  }
+  .imagen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--color-noche), transparent 45%);
+  }
+  .texto {
+    position: relative;
+    margin-top: -1rem;
+    padding-bottom: 5.5rem;
+  }
+  @media (min-width: 1024px) {
+    .nosotros {
+      display: grid;
+      align-items: center;
+      min-height: min(100svh, 60rem);
+    }
+    .imagen {
+      position: absolute;
+      inset: 0 0 0 42%;
+    }
+    .imagen :global(picture),
+    .imagen :global(img) {
+      display: block;
+      height: 100%;
+    }
+    .imagen :global(img) {
+      height: 116%;
+      aspect-ratio: auto;
+      object-position: 40% 50%;
+    }
+    .imagen::after {
+      background: linear-gradient(to right, var(--color-noche), rgb(23 18 14 / 0.35) 32%, transparent 60%);
+    }
+    .texto {
+      max-width: 34rem;
+      margin-top: 0;
+      padding-block: 7rem;
+    }
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .imagen :global(img) {
+          animation: recorre linear both;
+          animation-timeline: view();
+        }
+      }
+    }
+  }
+  @keyframes recorre {
+    from {
+      transform: translateY(-13.5%);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>

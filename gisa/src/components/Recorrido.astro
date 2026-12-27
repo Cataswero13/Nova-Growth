@@ -1,0 +1,382 @@
+---
+/**
+ * Portada, confianza y seguros en un solo recorrido: la escena queda fija al fondo
+ * y la cámara avanza de una parada a otra mientras deslizas.
+ */
+import { getImage } from 'astro:assets';
+import { mensajes, seguros } from '../datos.ts';
+import BotonWhatsapp from './BotonWhatsapp.astro';
+import Icono from './Icono.astro';
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/recepcion/parada-*.webp', { eager: true });
+const parada = (forma: 'h' | 'v', i: number) => archivos[`../assets/recepcion/parada-${forma}-${i}.webp`]!.default;
+const numeros = [0, 1, 2, 3, 4, 5];
+const fijas = async (forma: 'h' | 'v') =>
+  (await Promise.all(numeros.map((i) => getImage({ src: parada(forma, i), format: 'webp', quality: 74 })))).map((x) => x.src);
+const [fijasH, fijasV] = await Promise.all([fijas('h'), fijas('v')]);
+
+const conjunto = async (forma: 'h' | 'v', format: 'avif' | 'webp', widths: number[]) =>
+  (await getImage({ src: parada(forma, 0), format, widths, quality: format === 'avif' ? 55 : 72 })).srcSet.attribute;
+const anchos = { h: [960, 1440, 1920], v: [480, 640, 864] };
+
+const razones = [
+  {
+    titulo: 'Certificados por la CNSF',
+    texto: 'La Comisión Nacional de Seguros y Fianzas es la autoridad del sector en México.',
+  },
+  { titulo: 'Más de 10 años de experiencia', texto: 'Con personas, familias y empresas.' },
+  {
+    titulo: 'Convenio con las principales compañías',
+    texto: 'Comparas varias opciones con un solo asesor.',
+  },
+];
+---
+
+<div
+  class="recorrido noche"
+  data-recorrido
+  data-base="/recorrido/"
+  data-fijas-h={fijasH.join(' ')}
+  data-fijas-v={fijasV.join(' ')}
+>
+  <div class="pista">
+  <div class="escenario">
+    <div class="marco" data-marco>
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={await conjunto('v', 'avif', anchos.v)} sizes="100vw" />
+        <source media="(max-aspect-ratio: 1/1)" srcset={await conjunto('v', 'webp', anchos.v)} sizes="100vw" />
+        <source type="image/avif" srcset={await conjunto('h', 'avif', anchos.h)} sizes="max(100vw, 178svh)" />
+        <img
+          src={fijasH[0]}
+          srcset={await conjunto('h', 'webp', anchos.h)}
+          sizes="max(100vw, 178svh)"
+          width="1920"
+          height="1080"
+          alt="Recepción con el logo de GISA Agente de Seguros en metal cobrizo sobre un muro de madera oscura"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="velo"></div>
+  </div>
+  </div>
+
+  <section class="escena" data-escena data-portada aria-labelledby="t-portada">
+    <div class="fija">
+      <div class="contenido">
+        <div class="texto con-pie" data-texto>
+          <h1 id="t-portada">¿Sabes si tu seguro de verdad te cubre?</h1>
+          <p class="entrada text-claro/90 mt-4 max-w-[30ch] md:mt-6">
+            Te ayudamos a elegirlo y a entenderlo antes de que lo necesites.
+          </p>
+          <div class="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap md:mt-9" data-acciones>
+            <BotonWhatsapp mensaje={mensajes.portada}>Cotiza por WhatsApp</BotonWhatsapp>
+            <BotonWhatsapp mensaje={mensajes.revision} estilo="linea" icono={false}>Revisar mi póliza actual</BotonWhatsapp>
+          </div>
+        </div>
+      </div>
+      <p class="senal" aria-hidden="true" data-senal>Desliza para entrar</p>
+    </div>
+  </section>
+
+  <section class="escena" data-escena aria-labelledby="t-confianza">
+    <div class="fija">
+      <div class="contenido">
+        <div class="texto" data-texto>
+          <h2 id="t-confianza">Por qué confiar en GISA</h2>
+          <ul class="mt-4 max-w-[29rem] md:mt-9">
+            {
+              razones.map((r) => (
+                <li class="border-cobre/45 border-t py-2.5 max-md:last:pr-20 md:py-5">
+                  <h3 class="text-dorado text-[1.0625rem] md:text-[1.3rem]">{r.titulo}</h3>
+                  <p class="text-claro/90 mt-1 max-w-[42ch] text-[1rem] leading-[1.45] md:mt-1.5 md:text-[1.0625rem]">{r.texto}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="seguros" class="grupo" aria-labelledby="t-seguros">
+    <h2 id="t-seguros" class="sr-only">Seguros: elige lo que quieres proteger</h2>
+    {
+      seguros.map((s) => (
+        <div class="escena" id={`seguro-${s.id}`} data-escena>
+          <div class="fija">
+            <div class="contenido">
+              <div class="texto con-pie" data-texto>
+                <h3 class="nombre">{s.nombre}</h3>
+                <p class="entrada text-claro/90 mt-3 max-w-[32ch] md:mt-5">{s.protege}</p>
+                <BotonWhatsapp mensaje={s.mensaje} class="mt-5 w-full sm:w-auto md:mt-8">
+                  Cotizar<span class="sr-only"> {s.enFrase} por WhatsApp</span>
+                </BotonWhatsapp>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+    <nav class="indice" aria-label="Tipos de seguro">
+      <ul class="contenido">
+        {
+          seguros.map((s, i) => (
+            <li>
+              <a href={`#seguro-${s.id}`} data-pestana={i + 2}>
+                <Icono nombre={s.id} class="size-8 md:hidden" />
+                <span class="max-md:sr-only">{s.nombre}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
+</div>
+
+<style>
+  .recorrido {
+    position: relative;
+    isolation: isolate;
+  }
+  .pista {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .escenario {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+  }
+
+  /* El marco conserva la proporción de las imágenes y siempre cubre la pantalla. */
+  .marco {
+    position: absolute;
+    top: 50%;
+    width: max(100vw, 177.78vh);
+    left: calc((100vw - max(100vw, 177.78vh)) * 0.72);
+    aspect-ratio: 16 / 9;
+    translate: 0 -50%;
+    will-change: transform;
+  }
+  /* Margen para que la escena siga al ratón sin dejar ver la orilla. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .marco {
+      transform: scale(1.02);
+    }
+  }
+  .marco img,
+  .marco canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .velo {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgb(23 18 14 / 0.75), transparent 9rem),
+      linear-gradient(to top, rgb(23 18 14 / 0.85), transparent 13rem),
+      linear-gradient(to right, rgb(23 18 14 / 0.9), rgb(23 18 14 / 0.62) 32%, transparent 60%);
+  }
+
+  .escena {
+    --pausa: 32svh;
+    position: relative;
+    min-height: calc(100svh + var(--pausa));
+    scroll-margin-top: calc(var(--encabezado) * -1);
+  }
+  .grupo {
+    position: relative;
+    scroll-margin-top: calc(var(--encabezado) * -1);
+  }
+  .fija {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 5.5rem 3rem;
+  }
+  .texto {
+    max-width: 35rem;
+  }
+  .nombre {
+    font-size: clamp(2.1rem, min(1rem + 4.2vw, 11svh), 4.8rem);
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+
+  .indice {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: -5.75rem;
+    padding-bottom: 1.5rem;
+  }
+  .indice ul {
+    display: flex;
+  }
+  .indice a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding-right: 2.25rem;
+    border-top: 1px solid rgb(192 154 121 / 0.5);
+    font-weight: 500;
+    color: rgb(247 245 242 / 0.82);
+    transition: color 0.25s;
+  }
+  .indice a::before {
+    content: '';
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 3px;
+    background: var(--color-dorado);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-salida);
+  }
+  .indice a:hover {
+    color: var(--color-claro);
+  }
+  .indice a:global([aria-current]) {
+    color: var(--color-dorado);
+  }
+  .indice a:global([aria-current])::before {
+    transform: none;
+  }
+
+  .senal {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    translate: -50% 0;
+    padding-bottom: 2.75rem;
+    font-size: 0.9375rem;
+    color: rgb(247 245 242 / 0.85);
+  }
+  .senal::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 1px;
+    height: 2.25rem;
+    background: linear-gradient(var(--color-dorado), var(--color-cobre));
+    transform-origin: top;
+    animation: baja 2.4s var(--ease-salida) infinite;
+  }
+  @keyframes baja {
+    0% {
+      transform: scaleY(0);
+    }
+    55%,
+    80% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+
+  /* Pantallas casi cuadradas, como una tableta acostada: la escena completa, sin recortar el logo. */
+  @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+    .marco {
+      top: 0;
+      left: -17vw;
+      width: 118vw;
+      translate: none;
+    }
+    .velo {
+      background:
+        linear-gradient(to bottom, rgb(23 18 14 / 0.75), transparent 9rem),
+        linear-gradient(to top, var(--color-noche) calc(100% - 64vw), transparent calc(100% - 40vw)),
+        linear-gradient(to right, rgb(23 18 14 / 0.9), rgb(23 18 14 / 0.62) 32%, transparent 60%);
+    }
+    .texto {
+      max-width: 41vw;
+    }
+  }
+
+  /* Pantallas verticales: la escena arriba y el texto abajo. */
+  @media (max-aspect-ratio: 1/1) {
+    .marco {
+      --alto: calc(100vw * 16 / 9);
+      top: min(0px, calc(28svh - var(--alto) * 0.36));
+      left: 0;
+      width: 100vw;
+      aspect-ratio: 9 / 16;
+      translate: none;
+    }
+    .velo {
+      background:
+        linear-gradient(to bottom, rgb(23 18 14 / 0.8), transparent 8rem),
+        linear-gradient(to top, var(--color-noche) 22%, rgb(23 18 14 / 0.94) 38%, rgb(23 18 14 / 0.72) 48%, transparent 64%);
+    }
+    .escena {
+      --pausa: 24svh;
+    }
+    .fija {
+      align-items: end;
+      padding-bottom: 1.75rem;
+    }
+    .texto {
+      max-width: 38rem;
+    }
+    /* Lugar para el índice y el botón flotante. */
+    .con-pie {
+      padding-bottom: 4.75rem;
+    }
+    .senal {
+      display: none;
+    }
+    .indice {
+      padding-bottom: 1.25rem;
+      margin-top: -4.75rem;
+    }
+  }
+  /* Celulares muy chicos: el texto alcanza la escena, así que el fondo se oscurece más arriba. */
+  @media (max-aspect-ratio: 1/1) and (max-height: 620px) {
+    .velo {
+      background: linear-gradient(to top, var(--color-noche) 38%, rgb(23 18 14 / 0.88) 62%, rgb(23 18 14 / 0.8) 78%, rgb(23 18 14 / 0.6));
+    }
+  }
+  @media (max-width: 767px) {
+    .indice ul {
+      gap: clamp(0.3rem, 2vw, 0.5rem);
+    }
+    .indice a {
+      justify-content: center;
+      width: clamp(3rem, 15.2vw, 3.4rem);
+      min-height: 3.4rem;
+      padding: 0;
+      border: 1px solid rgb(192 154 121 / 0.45);
+      border-radius: 7px;
+      overflow: hidden;
+      background: rgb(23 18 14 / 0.6);
+    }
+    .indice a::before {
+      inset: auto 0 0;
+    }
+    .indice a:global([aria-current]) {
+      border-color: var(--color-dorado);
+      background: rgb(92 75 64 / 0.8);
+    }
+  }
+</style>
+
+<script>
+  import { iniciarRecorrido } from '../lib/recorrido.ts';
+  iniciarRecorrido();
+</script>

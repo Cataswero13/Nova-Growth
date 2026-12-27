@@ -32,8 +32,10 @@ export const negocio = {
   // Dirección final del sitio, por ejemplo: 'https://www.tudominio.com.mx'
   dominio: '[PENDIENTE: dominio del sitio]',
 
-  // Coloca el archivo en la carpeta "public" y escribe aquí su nombre: '/logo.svg'
-  logo: '[PENDIENTE: archivo original del logo]',
+  // Logo redibujado a partir de la foto de la recepción. Si consigues el archivo original,
+  // guárdalo en la carpeta "public" y cambia aquí los nombres.
+  logo: '/logo.svg', // completo, para fondo oscuro
+  logoCorto: '/logo-corto.svg', // sin la línea "Agente de Seguros", para tamaños chicos
 
   // "texto" es lo que se lee en el sitio; "google" es para el buscador (Mo, Tu, We, Th, Fr, Sa, Su).
   horario: {
@@ -219,9 +221,16 @@ export const seguros: Seguro[] = [
 export const mensajes = {
   portada: 'Hola, GISA. Quiero cotizar un seguro.',
   revision: 'Hola, GISA. Ya tengo un seguro y quiero que un asesor revise mi póliza.',
-  flotante: 'Hola, GISA. Estoy en su sitio web y quiero hablar con un asesor.',
+  flotante: 'Hola, GISA. Vi su sitio web y quiero hablar con un asesor.',
   contacto: 'Hola, GISA. Quiero hablar con un asesor.',
 };
+
+/** Atajos de la ventana "Enviar mensaje": lo que se lee en el botón y lo que se escribe. */
+export const atajos = [
+  ...seguros.map((s) => ({ texto: s.nombre, mensaje: s.mensaje })),
+  { texto: 'Revisar mi póliza', mensaje: mensajes.revision },
+  { texto: 'Tengo una duda', mensaje: 'Hola, GISA. Tengo una duda sobre un seguro.' },
+];
 
 // ------------------------------------------------------------
 // 4. ASEGURADORAS Y TESTIMONIOS (ocultos mientras estén vacíos)

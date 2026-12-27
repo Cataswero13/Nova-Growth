@@ -36,6 +36,9 @@ export function iniciarCotizador() {
 
   form.reset(); // algunos navegadores recuerdan lo escrito al recargar
 
+  const vacio = uno('[data-vista]').textContent!;
+  const avisar = (mensaje: string) => document.dispatchEvent(new CustomEvent('gisa:seguro', { detail: mensaje }));
+
   const grupo = () => uno(`[data-grupo="${elegido!.dataset.elegir}"]`);
   const preguntas = () => todos('[data-pregunta]', grupo()).filter((p) => !p.hidden);
   const respuesta = (p: HTMLElement) =>
@@ -48,14 +51,13 @@ export function iniciarCotizador() {
     todos('[data-paso]').forEach((p) => (p.hidden = Number(p.dataset.paso) !== paso));
     const visible = Math.min(paso, 3);
     todos('[data-tramo]').forEach((t) => t.classList.toggle('lleno', Number(t.dataset.tramo) <= visible));
-    uno('[data-numero]').textContent = String(visible);
     estado.textContent = paso > 3 ? 'Listo' : `Paso ${paso} de 3${elegido ? `: ${elegido.textContent!.trim()}` : ''}`;
-    if (paso === 3) actualizar();
+    actualizar();
     if (enfocar) {
       uno('h3', uno(`[data-paso="${paso}"]`)).focus({ preventScroll: true });
       // Si el inicio del formulario quedó fuera de la pantalla, regresa a él.
       const arriba = form!.getBoundingClientRect().top;
-      if (arriba < 70 || arriba > innerHeight * 0.6) form!.scrollIntoView({ block: 'start' });
+      if (arriba < 60 || arriba > innerHeight * 0.6) form!.scrollIntoView({ block: 'start' });
     }
   }
 
@@ -92,17 +94,22 @@ export function iniciarCotizador() {
       [telefono.parentElement!, limpiarTelefono(telefono.value) ? '' : 'Escribe tu teléfono a 10 dígitos.'],
     ]);
 
-  /** Escribe el mensaje, lo muestra y lo pone en los enlaces. */
+  /** Escribe el mensaje con lo contestado hasta ahora, lo muestra y lo pone en los enlaces. */
   function actualizar() {
+    const vista = uno('[data-vista]');
+    if (!elegido) {
+      vista.textContent = vacio;
+      return;
+    }
     const quien = nombre.value.trim().replace(/\s+/g, ' ');
     const tel = limpiarTelefono(telefono.value);
+    const contestadas = preguntas().filter(respuesta).map((p) => `- ${p.dataset.resumen}: ${respuesta(p)}`);
     const mensaje = [
-      `Hola, GISA. ${quien ? `Soy ${quien} y quiero` : 'Quiero'} cotizar ${elegido!.dataset.frase}.`,
-      '',
-      ...preguntas().map((p) => `- ${p.dataset.resumen}: ${respuesta(p)}`),
+      `Hola, GISA. ${quien ? `Soy ${quien} y quiero` : 'Quiero'} cotizar ${elegido.dataset.frase}.`,
+      ...(contestadas.length ? ['', ...contestadas] : []),
       ...(tel ? ['', `Mi teléfono es ${formatoTelefono(tel)}.`] : []),
     ].join('\n');
-    uno('[data-vista]').textContent = mensaje;
+    vista.textContent = mensaje;
     enviar.href = reintentar.href = `${base}?text=${encodeURIComponent(mensaje)}`;
   }
 
@@ -112,9 +119,7 @@ export function iniciarCotizador() {
       todos('[data-elegir]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
       todos('[data-grupo]').forEach((g) => (g.hidden = g.dataset.grupo !== b.dataset.elegir));
       // El botón flotante habla del seguro que elegiste.
-      document.querySelectorAll<HTMLAnchorElement>('[data-flotante] a').forEach((a) => {
-        a.href = `${base}?text=${encodeURIComponent(b.dataset.mensaje!)}`;
-      });
+      avisar(b.dataset.mensaje!);
       irA(2);
     }),
   );
@@ -127,12 +132,13 @@ export function iniciarCotizador() {
     todos(`[data-si="${caja.dataset.pregunta}"]`, grupo()).forEach((p) => {
       p.hidden = p.dataset.siValor !== respuesta(caja);
     });
+    actualizar();
   });
 
   form.addEventListener('input', (e) => {
     const caja = (e.target as HTMLElement).closest<HTMLElement>('[data-pregunta], [data-campo]');
     if (caja && !uno('[data-error]', caja).hidden) error(caja, '');
-    if (paso === 3) actualizar();
+    actualizar();
   });
 
   form.addEventListener('submit', (e) => {
@@ -155,6 +161,7 @@ export function iniciarCotizador() {
     todos('[data-si]').forEach((p) => (p.hidden = true));
     todos('[data-elegir]').forEach((o) => o.setAttribute('aria-pressed', 'false'));
     elegido = null;
+    avisar('');
     irA(1);
   });
 

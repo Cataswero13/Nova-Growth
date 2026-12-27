@@ -6,36 +6,109 @@ const pasos = [
     texto: 'Buscamos entre las aseguradoras con las que tenemos convenio y te explicamos las diferencias sin tecnicismos.',
   },
   { titulo: 'Contratas', texto: 'Eliges el plan que te conviene y te guiamos en el trámite.' },
+  {
+    titulo: 'Te acompañamos si tienes un siniestro',
+    texto:
+      'Un siniestro es justo aquello para lo que te aseguraste: un choque, un robo, una enfermedad. Ahí te orientamos para usar tu seguro.',
+  },
 ];
 ---
 
 <section id="como-trabajamos" class="seccion" aria-labelledby="t-como">
-  <div class="contenido">
-    <h2 id="t-como">Cómo trabajamos</h2>
-    <ol class="mt-8 grid gap-y-9 md:mt-12 md:grid-cols-3 md:gap-x-8 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
+  <div class="contenido grid gap-10 lg:grid-cols-[1fr_1.75fr] lg:gap-20">
+    <h2 id="t-como" class="self-start lg:sticky lg:top-32">Cómo trabajamos</h2>
+    <ol class="pasos">
       {
         pasos.map((p, i) => (
-          <li class="border-cobre flex gap-5 border-t-2 pt-5 md:block">
-            <span class="font-titulo text-madera block w-8 shrink-0 text-[2rem] leading-none font-extrabold md:w-auto md:text-[2.5rem]" aria-hidden="true">
-              {i + 1}
-            </span>
-            <div class="md:mt-6">
+          <li>
+            <span class="numero" aria-hidden="true">{i + 1}</span>
+            <div class="aparece">
               <h3>{p.titulo}</h3>
-              <p class="mt-2">{p.texto}</p>
+              <p class="entrada mt-3 max-w-[44ch]">{p.texto}</p>
             </div>
           </li>
         ))
       }
-      <li class="bg-madera text-claro flex gap-5 rounded-[10px] p-6 md:col-span-3 lg:col-span-1 lg:block lg:p-7">
-        <span class="font-titulo text-dorado block w-8 shrink-0 text-[2rem] leading-none font-extrabold md:text-[2.5rem]" aria-hidden="true">4</span>
-        <div class="lg:mt-6">
-          <h3 class="text-dorado">Te acompañamos si tienes un siniestro</h3>
-          <p class="mt-2">
-            Un siniestro es justo aquello para lo que te aseguraste: un choque, un robo, una enfermedad. Ahí te
-            orientamos para usar tu seguro.
-          </p>
-        </div>
-      </li>
     </ol>
   </div>
 </section>
+
+<style>
+  /* La línea de cobre avanza contigo de un paso al siguiente. */
+  .pasos {
+    position: relative;
+    --ancho: 2.75rem;
+  }
+  .pasos::before,
+  .pasos::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--ancho) / 2 - 1px);
+    top: 1.5rem;
+    bottom: 6rem;
+    width: 2px;
+    background: var(--color-linea);
+  }
+  .pasos::after {
+    background: var(--color-cobre);
+    transform-origin: top;
+  }
+  .pasos li {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--ancho) 1fr;
+    gap: 1.25rem;
+    padding-bottom: 3.5rem;
+  }
+  .pasos li:last-child {
+    padding-bottom: 0;
+  }
+  .numero {
+    display: grid;
+    place-items: center;
+    width: var(--ancho);
+    height: var(--ancho);
+    border: 2px solid var(--color-cobre);
+    border-radius: 50%;
+    background: var(--color-claro);
+    font-family: var(--font-titulo);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .pasos h3 {
+    padding-top: 0.3rem;
+    font-size: clamp(1.5rem, 1rem + 1.9vw, 2.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+  @media (min-width: 768px) {
+    .pasos {
+      --ancho: 3.75rem;
+    }
+    .pasos li {
+      gap: 2.25rem;
+      padding-bottom: 5.5rem;
+    }
+    .numero {
+      font-size: 1.5rem;
+    }
+    .pasos h3 {
+      padding-top: 0.45rem;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .pasos::after {
+        animation: avanzar linear both;
+        animation-timeline: view();
+        animation-range: cover 30% cover 78%;
+      }
+    }
+  }
+  @keyframes avanzar {
+    from {
+      transform: scaleY(0);
+    }
+  }
+</style>

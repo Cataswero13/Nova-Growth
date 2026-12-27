@@ -18,6 +18,6 @@ const { mensaje, estilo = 'cobre', icono = true, class: clase, ...resto } = Astr
   class:list={['boton', `boton-${estilo}`, clase]}
   {...resto}
 >
-  {icono && <IconoWhatsapp />}
-  <span><slot /></span>
+  {icono && <span class="celda"><IconoWhatsapp /></span>}
+  <span class="rotulo"><span><slot /></span></span>
 </a>

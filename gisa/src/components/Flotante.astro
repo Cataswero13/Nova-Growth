@@ -1,86 +1,236 @@
 ---
-import { enlaceWhatsapp, mensajes } from '../datos.ts';
+import { atajos, baseWhatsapp, enlaceWhatsapp, mensajes, negocio } from '../datos.ts';
 import IconoWhatsapp from './IconoWhatsapp.astro';
-const href = enlaceWhatsapp(mensajes.flotante);
 ---
 
 {/*
-  En pantallas anchas es un círculo en el margen. En celular y tableta es una barra al pie,
-  porque un círculo quedaría encima de los textos.
+  Botón de WhatsApp siempre a la mano. Abre una ventana con el mensaje listo para editar y mandar.
+  Sin JavaScript funciona como enlace directo.
 */}
-<aside data-flotante class="flotante oculto" aria-label="Contacto por WhatsApp">
-  <a {href} target="_blank" rel="noopener" class="boton boton-cobre">
+<aside class="flotante" aria-label="Mensaje por WhatsApp" data-flotante>
+  <a href={enlaceWhatsapp(mensajes.flotante)} target="_blank" rel="noopener" class="disparo" data-directo>
     <IconoWhatsapp class="icono" />
-    <span class="rotulo">Escríbenos por WhatsApp</span>
+    <span class="rotulo-f">Enviar mensaje</span>
   </a>
+  <button type="button" class="disparo" aria-expanded="false" aria-controls="ventana-wa" data-abrir hidden>
+    <IconoWhatsapp class="icono" />
+    <span class="rotulo-f">Enviar mensaje</span>
+  </button>
+
+  <div
+    id="ventana-wa"
+    class="ventana"
+    role="dialog"
+    aria-labelledby="t-ventana"
+    data-ventana
+    data-base={baseWhatsapp}
+    data-inicial={mensajes.flotante}
+    hidden
+  >
+    <div class="bg-noche text-claro flex items-center gap-3 px-4 py-3">
+      <img src={negocio.logoCorto} alt="" width="1445" height="1030" loading="lazy" class="h-10 w-auto" />
+      <div class="min-w-0 flex-1">
+        <h2 id="t-ventana" class="text-[1.0625rem] leading-tight tracking-normal">Mándanos un mensaje</h2>
+        <p class="text-claro/85 text-[0.9375rem] leading-snug">WhatsApp {negocio.whatsapp}</p>
+      </div>
+      <button type="button" class="grid size-11 shrink-0 place-items-center rounded-[7px] hover:bg-white/10" data-cerrar>
+        <span class="sr-only">Cerrar</span>
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="p-4">
+      <p id="t-atajos" class="font-semibold">¿De qué quieres hablar?</p>
+      <div class="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="t-atajos">
+        {
+          atajos.map((a) => (
+            <button type="button" class="atajo" data-atajo={a.mensaje} aria-pressed="false">
+              {a.texto}
+            </button>
+          ))
+        }
+      </div>
+      <label for="wa-mensaje" class="mt-4 block font-semibold">Tu mensaje</label>
+      <textarea id="wa-mensaje" rows="3" maxlength="600" class="mensaje" data-mensaje>{mensajes.flotante}</textarea>
+      <a href={enlaceWhatsapp(mensajes.flotante)} target="_blank" rel="noopener" class="mandar" data-mandar>
+        <IconoWhatsapp class="size-6" />
+        <span>Enviar por WhatsApp</span>
+      </a>
+      <p class="text-madera mt-2.5 text-center text-[0.9375rem] leading-snug">Se abre WhatsApp con tu mensaje escrito.</p>
+    </div>
+  </div>
 </aside>
-<noscript>
-  <style is:inline>
-    [data-flotante] {
-      transform: none !important;
-      visibility: visible !important;
-    }
-  </style>
-</noscript>
 
 <style>
   .flotante {
-    --foco: var(--color-dorado);
     position: fixed;
     z-index: 30;
-    inset: auto 0 0;
-    display: flex;
-    justify-content: center;
-    padding: 0.5rem 1.25rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
-    background: var(--color-oscuro);
-    border-top: 1px solid rgb(192 154 121 / 0.45);
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     transition:
-      transform 0.25s ease-out,
-      visibility 0.25s;
+      transform 0.3s var(--ease-salida),
+      visibility 0.3s;
   }
-  .flotante a {
+  .disparo {
+    --foco: var(--color-dorado);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 50%;
+    background: var(--color-whatsapp);
+    color: #0d2316;
+    font-weight: 650;
+    text-decoration: none;
+    box-shadow:
+      0 0 0 1px rgb(23 18 14 / 0.12),
+      0 10px 26px rgb(23 18 14 / 0.42);
+    transition:
+      background-color 0.2s,
+      transform 0.25s var(--ease-salida);
+  }
+  .disparo:hover {
+    background: #4ae083;
+  }
+  .disparo:active {
+    transform: scale(0.95);
+  }
+  .disparo:focus-visible {
+    border-radius: 999px;
+    box-shadow: 0 0 0 7px var(--color-noche);
+  }
+  .disparo :global(.icono) {
+    width: 2rem;
+    height: 2rem;
+  }
+  .rotulo-f {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ventana {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.9rem);
+    width: min(23.5rem, calc(100vw - 2rem));
+    max-height: calc(100svh - 8.5rem);
+    overflow: hidden auto;
+    border-radius: 12px;
+    background: var(--color-claro);
+    color: var(--color-oscuro);
+    box-shadow: 0 24px 60px rgb(23 18 14 / 0.5);
+    transform-origin: bottom right;
+    animation: abre 0.28s var(--ease-salida);
+  }
+  @keyframes abre {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.96);
+    }
+  }
+  /* En celular la ventana sube desde abajo y ocupa todo el ancho. */
+  @media (max-width: 639px) {
+    .flotante:has(.ventana:not([hidden])) {
+      z-index: 50;
+      inset: auto 0 0;
+    }
+    .flotante:has(.ventana:not([hidden])) .disparo {
+      display: none;
+    }
+    .ventana {
+      position: static;
+      width: 100%;
+      max-height: 96svh;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -20px 60px rgb(23 18 14 / 0.65);
+      animation-name: sube;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  }
+  @keyframes sube {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  .atajo {
+    min-height: 2.6rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid rgb(92 75 64 / 0.45);
+    border-radius: 7px;
+    background: white;
+    font-size: 1rem;
+    line-height: 1.2;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .atajo:hover {
+    border-color: var(--color-madera);
+  }
+  .atajo[aria-pressed='true'] {
+    border-color: var(--color-madera);
+    background: var(--color-dorado);
+  }
+  .mensaje {
+    display: block;
     width: 100%;
-    max-width: 26rem;
-    min-height: 3rem;
-    padding: 0.5rem 0.75rem;
+    margin-top: 0.4rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #8d7b6d;
+    border-radius: 7px;
+    background: white;
+    line-height: 1.45;
+    resize: none;
   }
-  .flotante :global(.icono) {
-    width: 1.5rem;
-    height: 1.5rem;
+  .mandar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 3.35rem;
+    margin-top: 0.9rem;
+    border-radius: 7px;
+    background: var(--color-whatsapp);
+    color: #0d2316;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+  .mandar:hover {
+    background: #4ae083;
   }
   .flotante:global(.oculto) {
-    transform: translateY(100%);
+    transform: translateY(calc(100% + 2rem));
     visibility: hidden;
   }
-  @media (min-width: 1280px) {
+  @media (min-width: 1024px) {
     .flotante {
-      --foco: var(--color-madera);
-      inset: auto 0.75rem 1.25rem auto;
-      padding: 0;
-      background: none;
-      border: 0;
+      right: 1.75rem;
+      bottom: 1.6rem;
     }
-    .flotante a {
-      width: 3.75rem;
-      height: 3.75rem;
-      padding: 0;
-      border-radius: 50%;
-      box-shadow:
-        0 0 0 2px var(--color-oscuro),
-        0 8px 20px rgb(39 34 27 / 0.35);
+    .disparo {
+      width: auto;
+      height: 3.5rem;
+      padding: 0 1.5rem 0 1.15rem;
+      border-radius: 999px;
     }
-    .flotante :global(.icono) {
-      width: 1.9rem;
-      height: 1.9rem;
+    .disparo :global(.icono) {
+      width: 1.75rem;
+      height: 1.75rem;
     }
-    .rotulo {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+    .rotulo-f {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      font-size: 1.0625rem;
     }
+    /* En pantalla ancha nunca estorba: siempre está visible. */
     .flotante:global(.oculto) {
       transform: none;
       visibility: visible;
@@ -89,16 +239,53 @@ const href = enlaceWhatsapp(mensajes.flotante);
 </style>
 
 <script>
-  // En celular la barra se esconde donde ya hay un botón de WhatsApp a la vista.
-  const barra = document.querySelector('[data-flotante]');
-  const zonas = document.querySelectorAll('[data-portada] .texto, [data-sin-flotante], #revision .boton, #contacto dl');
-  if (barra && !zonas.length) barra.classList.remove('oculto');
-  else if (barra) {
-    const aLaVista = new Set<Element>();
-    const vigia = new IntersectionObserver((cambios) => {
-      cambios.forEach((c) => (c.isIntersecting ? aLaVista.add(c.target) : aLaVista.delete(c.target)));
-      barra.classList.toggle('oculto', aLaVista.size > 0);
-    });
-    zonas.forEach((z) => vigia.observe(z));
-  }
+  const caja = document.querySelector<HTMLElement>('[data-flotante]')!;
+  const uno = <T extends HTMLElement>(s: string) => caja.querySelector<T>(s)!;
+  const directo = uno<HTMLAnchorElement>('[data-directo]');
+  const abrir = uno<HTMLButtonElement>('[data-abrir]');
+  const ventana = uno('[data-ventana]');
+  const texto = uno<HTMLTextAreaElement>('[data-mensaje]');
+  const mandar = uno<HTMLAnchorElement>('[data-mandar]');
+  const atajos = [...caja.querySelectorAll<HTMLButtonElement>('[data-atajo]')];
+  const inicial = ventana.dataset.inicial!;
+
+  const enlazar = () => {
+    const m = texto.value.trim() || inicial;
+    mandar.href = `${ventana.dataset.base}?text=${encodeURIComponent(m)}`;
+    atajos.forEach((a) => a.setAttribute('aria-pressed', String(a.dataset.atajo === m)));
+  };
+  const escribir = (m: string) => {
+    texto.value = m;
+    enlazar();
+  };
+  const mostrar = (si: boolean, regresarFoco = false) => {
+    ventana.hidden = !si;
+    abrir.setAttribute('aria-expanded', String(si));
+    if (si) uno('[data-atajo]').focus({ preventScroll: true });
+    else if (regresarFoco) abrir.focus({ preventScroll: true });
+  };
+
+  directo.remove();
+  abrir.hidden = false;
+  escribir(inicial);
+  abrir.addEventListener('click', () => mostrar(Boolean(ventana.hidden)));
+  uno('[data-cerrar]').addEventListener('click', () => mostrar(false, true));
+  atajos.forEach((a) => a.addEventListener('click', () => escribir(a.dataset.atajo!)));
+  texto.addEventListener('input', enlazar);
+  mandar.addEventListener('click', () => setTimeout(() => mostrar(false), 0));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !ventana.hidden) mostrar(false, true);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!ventana.hidden && !caja.contains(e.target as Node)) mostrar(false);
+  });
+  // Cuando eliges un seguro en el cotizador, este botón también habla de ese seguro.
+  document.addEventListener('gisa:seguro', (e) => escribir((e as CustomEvent<string>).detail || inicial));
+
+  // En celular se retira mientras contestas el cotizador, para no tapar sus botones.
+  const formulario = document.querySelector('[data-cotizador]');
+  if (formulario)
+    new IntersectionObserver(([c]) => caja.classList.toggle('oculto', c!.isIntersecting && Boolean(ventana.hidden)), {
+      rootMargin: '-35% 0px -12% 0px',
+    }).observe(formulario);
 </script>

@@ -10,27 +10,26 @@ const puntos = [
 ];
 ---
 
-<section id="revision" class="duela seccion" aria-labelledby="t-revision">
-  <div class="contenido grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
-    <div>
+<section id="revision" class="revision text-claro" aria-labelledby="t-revision">
+  <div class="contenido grid gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-24">
+    <div class="self-start lg:sticky lg:top-[max(7rem,calc(50svh-15rem))]">
       <h2 id="t-revision">¿Ya tienes seguro? Revisa qué dice tu póliza</h2>
-      <p class="mt-5 max-w-[46ch] text-[1.125rem]">
+      <p class="entrada mt-6 max-w-[42ch]">
         La póliza es el contrato de tu seguro, y no siempre es fácil de leer. Mándanos la tuya por WhatsApp y un
         asesor te explica qué cubre y qué no.
       </p>
-      <BotonWhatsapp mensaje={mensajes.revision} class="mt-8 w-full sm:w-auto">Quiero que revisen mi póliza</BotonWhatsapp>
+      <BotonWhatsapp mensaje={mensajes.revision} class="mt-9 w-full sm:w-auto">Quiero que revisen mi póliza</BotonWhatsapp>
     </div>
 
-    <div class="hoja bg-claro text-oscuro relative rounded-[4px] px-6 pt-7 pb-8 sm:px-10 sm:pt-9">
-      <h3 class="text-madera text-[1.0625rem]">Lo primero que conviene buscar</h3>
-      <dl class="mt-2">
+    <div class="hoja text-oscuro">
+      <h3 class="text-madera font-texto text-[1.0625rem] tracking-normal">Lo primero que conviene buscar en tu póliza</h3>
+      <dl>
         {
-          puntos.map((p) => (
-            <div class="border-linea border-b py-4 last:border-0 last:pb-0">
-              <dt>
-                <span class="marca font-titulo text-[1.1875rem] font-bold">{p.termino}</span>
-              </dt>
-              <dd class="mt-1">{p.duda}</dd>
+          puntos.map((p, i) => (
+            <div class="punto">
+              <span class="renglones" aria-hidden="true" style={`--a:${[92, 78, 96, 84][i]}%;--b:${[64, 88, 52, 70][i]}%`} />
+              <dt><span class="marca">{p.termino}</span></dt>
+              <dd>{p.duda}</dd>
             </div>
           ))
         }
@@ -40,18 +39,76 @@ const puntos = [
 </section>
 
 <style>
-  /* Una hoja de póliza con lo importante marcado y otras hojas debajo. */
+  .revision {
+    --foco: var(--color-dorado);
+    padding-block: 5rem 6rem;
+    background: var(--color-madera);
+  }
+  /* Una hoja de póliza: la letra chica en gris y lo importante marcado al pasar. */
   .hoja {
-    box-shadow:
-      0 1px 0 var(--color-linea),
-      7px 7px 0 -1px #d8cbbd,
-      14px 14px 0 -2px #b7a796,
-      0 26px 50px rgb(0 0 0 / 0.4);
-    margin-right: 14px;
+    padding: clamp(1.5rem, 5vw, 3.25rem);
+    background: var(--color-claro);
+    border-radius: 3px;
+    box-shadow: 0 40px 80px -20px rgb(23 18 14 / 0.6);
+  }
+  .punto {
+    padding-block: 1.6rem 0.4rem;
+  }
+  .renglones {
+    display: block;
+    height: 1.55rem;
+    margin-bottom: 1.35rem;
+    background:
+      linear-gradient(var(--color-linea) 0 0) 0 0 / var(--a) 0.42rem no-repeat,
+      linear-gradient(var(--color-linea) 0 0) 0 100% / var(--b) 0.42rem no-repeat;
   }
   .marca {
-    background: linear-gradient(transparent 55%, var(--color-dorado) 55% 94%, transparent 94%);
-    padding-inline: 0.15em;
-    margin-left: -0.15em;
+    font-family: var(--font-titulo);
+    font-size: clamp(1.45rem, 1rem + 1.7vw, 2.15rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    padding-inline: 0.18em;
+    margin-left: -0.18em;
+    background: linear-gradient(var(--color-dorado) 0 0) 0 60% / 100% 78% no-repeat;
+  }
+  .punto dd {
+    margin-top: 0.4rem;
+    font-size: 1.125rem;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .marca {
+        animation: marcar linear both;
+        animation-timeline: view();
+        animation-range: cover 18% cover 42%;
+      }
+      @media (min-width: 1024px) {
+        .hoja {
+          transform-origin: 50% 0;
+          animation: asentar linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 90%;
+        }
+      }
+    }
+  }
+  @keyframes marcar {
+    from {
+      background-size: 0% 78%;
+    }
+  }
+  @keyframes asentar {
+    from {
+      transform: perspective(1400px) rotateX(14deg) rotateZ(1.6deg) translateY(4rem);
+    }
+  }
+  @media (min-width: 768px) {
+    .revision {
+      padding-block: 8rem 9rem;
+    }
+    .punto {
+      padding-block: 2.2rem 0.6rem;
+    }
   }
 </style>

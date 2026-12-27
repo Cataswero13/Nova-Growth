@@ -14,10 +14,15 @@ Los datos de contacto, los seguros, las preguntas del cotizador, las preguntas f
 - Los colores están como variables CSS en `src/styles/global.css`.
 - El aviso de privacidad está en `src/pages/aviso-de-privacidad.astro`. Cuando esté aprobado, quita el recuadro de "Borrador" y `indexar={false}`; en `astro.config.mjs`, quita el filtro del `sitemap`.
 
-### Poner el logo original
+### El logo
 
-1. Guarda el archivo en la carpeta `public`, por ejemplo `public/logo.svg` (mejor en SVG, o PNG con fondo transparente).
-2. En `src/datos.ts` escribe `logo: '/logo.svg'`.
+El logo se redibujó en vectores a partir de la foto de la recepción, porque no había un archivo original:
+
+- `public/logo.svg`: completo, para fondo oscuro.
+- `public/logo-oscuro.svg`: completo, en un solo color, para fondo claro (papelería, documentos).
+- `public/logo-corto.svg`: sin la línea "Agente de Seguros", para tamaños chicos.
+
+Si consigues el original, guárdalo en `public` y cambia los nombres en `logo` y `logoCorto` de `src/datos.ts`.
 
 ## 2. Verlo en tu computadora
 
@@ -44,8 +49,15 @@ Los cambios se ven al guardar. Para detenerlo: `Ctrl + C`.
 
 Al compilar, la terminal muestra la lista de datos pendientes.
 
-## 4. Imágenes
+## 4. El recorrido y las imágenes
 
-- `src/assets/recepcion.jpg`: recorte del muro con el logo para la portada.
+La recepción es una recreación en 3D basada en la foto que compartió GISA; no es una fotografía de la oficina. Al deslizar, la página muestra una secuencia de imágenes que hace avanzar la cámara.
+
+- `public/recorrido/h` y `public/recorrido/v`: la secuencia, para pantallas horizontales y verticales.
+- `src/assets/recepcion`: las imágenes fijas de cada parada, las figuras del cotizador y las de "Nosotros" y "Contacto".
+- `src/components/Recorrido.astro` y `src/lib/recorrido.ts`: los textos y el movimiento.
+- `herramientas/recepcion`: los archivos con los que se hizo la escena, por si hay que cambiar el logo o una figura. No se publican.
 - `public/compartir.jpg`: imagen de 1200 × 630 que aparece al compartir el enlace.
-- `src/assets/fonts`: Archivo y Atkinson Hyperlegible Next, reducidas a los caracteres que usa el español. Ambas tienen licencia abierta (SIL OFL 1.1).
+- `src/assets/fonts`: letra Mona Sans, reducida a los caracteres del español. Tiene licencia abierta (SIL OFL 1.1).
+
+Si el visitante pidió menos movimiento o ahorro de datos en su equipo, se usan solo las imágenes fijas.
