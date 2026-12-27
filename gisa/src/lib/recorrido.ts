@@ -198,7 +198,8 @@ export function iniciarRecorrido() {
     antes = ahora;
     const p = posicion();
     textosEn(p);
-    meta = sinMovimiento ? Math.round(p) : Math.floor(p) + suave(p % 1);
+    // El destino siempre es un cuadro completo: al detenerse, la imagen queda nítida.
+    meta = sinMovimiento ? Math.round(p) : Math.round((Math.floor(p) + suave(p % 1)) * porTramo) / porTramo;
     const previo = actual;
     if (actual < 0) actual = meta;
     else actual += (meta - actual) * (1 - Math.exp(-dt * (sinMovimiento ? 7 : 10)));
