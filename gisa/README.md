@@ -36,14 +36,19 @@ Los cambios se ven al guardar. Para detenerlo: `Ctrl + C`.
 
 ## 3. Publicarlo
 
-**Antes de publicar**, escribe tu dominio en `src/datos.ts` (`dominio: 'https://www.tudominio.com.mx'`). Con él se generan el mapa del sitio para Google y la imagen que aparece al compartir el enlace.
+**Ya está publicado en Vercel:** https://gisa-seguros.vercel.app (proyecto `gisa-seguros`, carpeta `gisa`).
 
-**Opción A. Vercel o Netlify (se actualiza solo con cada cambio en GitHub)**
-1. Crea un proyecto nuevo y elige este repositorio.
-2. En *Root Directory* (Vercel) o *Base directory* (Netlify) escribe `gisa`. Lo demás se detecta solo.
-3. Publica y conecta tu dominio desde la configuración del proyecto.
+- Se actualiza solo con cada cambio que se guarda en GitHub en la rama de publicación, que hoy es `claude/ecstatic-dirac-6a2ykc`. No borres esa rama. Para usar otra, cámbiala en Vercel: *Settings > Environments > Production*.
+- Las demás ramas no se compilan en este proyecto, porque no todas tienen la carpeta `gisa`.
 
-**Opción B. Hosting tradicional (cPanel, Hostinger, GoDaddy y similares)**
+**Para usar tu propio dominio**
+1. En Vercel abre el proyecto y entra a *Settings > Domains*. Agrega el dominio y copia en tu proveedor los datos que te indique.
+2. Escríbelo en `src/datos.ts` (`dominio: 'https://www.tudominio.com.mx'`). Con él se forman el mapa del sitio para Google y la imagen que aparece al compartir el enlace. Mientras tanto se usa la dirección de Vercel.
+
+**Si prefieres otro hosting**
+
+Para cPanel, Hostinger, GoDaddy y similares:
+
 1. En la carpeta `gisa` escribe `npm install` y luego `npm run build`.
 2. Sube **el contenido** de la carpeta `dist` a `public_html`. El sitio debe quedar en la raíz del dominio, no en una subcarpeta.
 
