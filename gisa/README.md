@@ -11,8 +11,8 @@ Los datos de contacto, los seguros, las preguntas del cotizador, las preguntas f
 - Lo que empieza con `[PENDIENTE` no se muestra en el sitio (salvo en el borrador del aviso de privacidad). Reemplaza el texto completo, con todo y corchetes, y aparece solo.
 - El teléfono y el WhatsApp se escriben una sola vez. Los enlaces se forman con ese mismo número, así que siempre coinciden con lo que se ve.
 - La sección de aseguradoras aparece cuando agregas el primer elemento a su lista.
-- **Redes sociales:** sus iconos salen al final de la página. Mientras falta el enlace, el icono se ve pero no se puede presionar. Pega cada enlace en la lista `redes`; si no usas una red, borra su renglón.
-- **Reseñas:** el formulario del sitio las manda a tu WhatsApp; no se publican solas. Para publicar una, cópiala tal cual en la lista `resenas`, solo si la persona dio permiso. Con la primera, el título de la sección cambia a "Lo que dicen nuestros clientes".
+- **Redes sociales:** sus iconos salen al final de la página. Facebook ya está; para agregar Instagram o TikTok, quita las dos diagonales de su renglón en la lista `redes` y pega el enlace.
+- **Reseñas:** el formulario del sitio las manda a tu WhatsApp; no se publican solas. Para publicar una, cópiala tal cual en la lista `resenas`, solo si la persona dio permiso. Con la primera, el título de la sección cambia a "Lo que dicen nuestros clientes". Debajo del formulario hay un enlace a Google Maps: mientras no pongas `resenasGoogle`, busca el negocio por nombre y dirección.
 - **Preguntas frecuentes:** agrega las que quieras a la lista. `preguntasALaVista` dice cuántas se ven al abrir la página; el resto aparece con el botón o al buscar.
 - Los colores están como variables CSS en `src/styles/global.css`.
 - El aviso de privacidad está en `src/pages/aviso-de-privacidad.astro`. Cuando esté aprobado, quita el recuadro de "Borrador" y `indexar={false}`; en `astro.config.mjs`, quita el filtro del `sitemap`.

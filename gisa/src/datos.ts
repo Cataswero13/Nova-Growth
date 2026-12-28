@@ -43,7 +43,8 @@ export const negocio = {
     google: '[PENDIENTE: horario para Google]', // ej. 'Mo-Fr 09:00-18:00'
   },
   cedula: '[PENDIENTE: número de cédula CNSF]',
-  // En tu Perfil de Empresa de Google: "Pedir reseñas" te da este enlace. Al ponerlo aparece el botón.
+  // En tu Perfil de Empresa de Google: "Pedir reseñas" te da este enlace, que abre directo la ventana para escribirla.
+  // Mientras falta, "También puedes dejarla en Google Maps" busca el negocio por nombre y dirección.
   resenasGoogle: '[PENDIENTE: enlace para dejar reseñas en Google]',
 
   // Solo se usa en el aviso de privacidad.
@@ -52,13 +53,14 @@ export const negocio = {
 
 /**
  * Redes sociales: sus iconos salen al final de la página.
- * Mientras falta el enlace, el icono se ve pero no se puede presionar. Al pegar el enlace completo
- * ('https://www.facebook.com/tu-pagina') se activa solo. Si no usas una red, borra su renglón.
+ * Con un enlace '[PENDIENTE: ...]' el icono se ve pero no se puede presionar. Al pegar el enlace completo
+ * se activa solo. Si no usas una red, borra su renglón.
  */
 export const redes: { id: 'facebook' | 'instagram' | 'tiktok'; nombre: string; enlace: string }[] = [
-  { id: 'facebook', nombre: 'Facebook', enlace: '[PENDIENTE: enlace de Facebook]' },
-  { id: 'instagram', nombre: 'Instagram', enlace: '[PENDIENTE: enlace de Instagram]' },
-  { id: 'tiktok', nombre: 'TikTok', enlace: '[PENDIENTE: enlace de TikTok]' },
+  { id: 'facebook', nombre: 'Facebook', enlace: 'https://www.facebook.com/share/1aVKrcegam/' },
+  // Para mostrarlas, quita las dos diagonales y pega el enlace.
+  // { id: 'instagram', nombre: 'Instagram', enlace: '' },
+  // { id: 'tiktok', nombre: 'TikTok', enlace: '' },
 ];
 
 // ------------------------------------------------------------
@@ -509,6 +511,9 @@ const { calle, alcaldia, ciudad, cp } = negocio.direccion;
 export const direccionCompleta = `${calle}, ${alcaldia}, ${ciudad}, C.P. ${cp}`;
 const lugar = encodeURIComponent(`${calle}, ${alcaldia}, ${cp} ${ciudad}, México`);
 export const enlaceMapa = `https://www.google.com/maps/search/?api=1&query=${lugar}`;
+export const enlaceResenaGoogle = listo(negocio.resenasGoogle)
+  ? negocio.resenasGoogle
+  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${negocio.nombre}, `)}${lugar}`;
 export const mapaIncrustado = `https://www.google.com/maps?q=${lugar}&hl=es-419&z=16&output=embed`;
 
 /** Todo lo que falta por completar; se muestra en la terminal al compilar. */

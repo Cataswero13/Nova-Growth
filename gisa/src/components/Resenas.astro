@@ -1,5 +1,5 @@
 ---
-import { baseWhatsapp, enlaceWhatsapp, listo, mensajes, negocio, resenas, seguros } from '../datos.ts';
+import { baseWhatsapp, enlaceResenaGoogle, enlaceWhatsapp, mensajes, resenas, seguros } from '../datos.ts';
 import IconoWhatsapp from './IconoWhatsapp.astro';
 
 const hay = resenas.length > 0;
@@ -66,13 +66,6 @@ const permisos = [
               {guia.map((g) => <li>{g}</li>)}
             </ul>
           </>
-        )
-      }
-      {
-        listo(negocio.resenasGoogle) && (
-          <a class="boton boton-suave mt-8" href={negocio.resenasGoogle} target="_blank" rel="noopener">
-            <span class="rotulo">Dejar mi reseña en Google</span>
-          </a>
         )
       }
     </div>
@@ -165,6 +158,10 @@ const permisos = [
           <button type="button" class="boton boton-linea" data-corregir><span class="rotulo">Corregir</span></button>
         </div>
       </div>
+
+      <p class="google">
+        <a href={enlaceResenaGoogle} target="_blank" rel="noopener" data-resena-google>También puedes dejarla en Google Maps</a>
+      </p>
     </div>
   </div>
 </section>
@@ -204,6 +201,22 @@ const permisos = [
     padding: clamp(1.5rem, 5vw, 3rem);
     border-radius: 12px;
     color-scheme: dark;
+  }
+  .google {
+    margin-top: 1.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgb(192 154 121 / 0.25);
+    font-size: 0.9375rem;
+  }
+  .google a {
+    display: inline-block;
+    padding-block: 0.7rem;
+    text-decoration: underline;
+    text-decoration-color: var(--color-cobre);
+    text-underline-offset: 4px;
+  }
+  .google a:hover {
+    text-decoration-color: var(--color-dorado);
   }
   .estrellas {
     display: flex;
