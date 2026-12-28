@@ -3,10 +3,36 @@ import { mensajes } from '../datos.ts';
 import BotonWhatsapp from './BotonWhatsapp.astro';
 
 const puntos = [
-  { termino: 'Deducible', duda: '¿Cuánto pagas tú antes de que pague la aseguradora?' },
-  { termino: 'Exclusiones', duda: '¿En qué casos no te cubre?' },
-  { termino: 'Beneficiarios', duda: '¿Quién recibe el dinero? ¿Sigue siendo quien tú quieres?' },
-  { termino: 'Vigencia', duda: '¿Hasta qué día estás protegido?' },
+  {
+    termino: 'Suma asegurada',
+    duda: '¿Hasta cuánto paga la aseguradora?',
+    explica: 'Es el límite. Si el daño o la cuenta del hospital lo rebasa, la diferencia la pagas tú.',
+    lugar: 'En la carátula, la hoja que resume tu póliza.',
+  },
+  {
+    termino: 'Deducible',
+    duda: '¿Cuánto pagas tú antes de que pague la aseguradora?',
+    explica: 'Puede ser una cantidad fija o un porcentaje. Piensa si hoy podrías pagarlo de un día para otro.',
+    lugar: 'En la carátula, junto a cada cobertura.',
+  },
+  {
+    termino: 'Exclusiones',
+    duda: '¿En qué casos no te cubre?',
+    explica: 'Aquí están las sorpresas. Por ejemplo, un auto asegurado como particular puede quedar sin cobertura si lo usas para repartir o llevar pasajeros.',
+    lugar: 'En las condiciones generales, el documento largo que acompaña a tu póliza.',
+  },
+  {
+    termino: 'Beneficiarios',
+    duda: '¿Quién recibe el dinero? ¿Sigue siendo quien tú quieres?',
+    explica: 'Después de una boda, un divorcio o un nacimiento, puede que esos nombres ya no sean los correctos.',
+    lugar: 'En la carátula o en el certificado de tu seguro de vida.',
+  },
+  {
+    termino: 'Vigencia',
+    duda: '¿Hasta qué día estás protegido?',
+    explica: 'Revisa también tu fecha límite de pago. Si se te pasa, podrías quedarte sin seguro antes de tiempo.',
+    lugar: 'En la carátula, con la fecha de inicio y la de fin.',
+  },
 ];
 ---
 
@@ -22,14 +48,15 @@ const puntos = [
     </div>
 
     <div class="hoja text-oscuro">
-      <h3 class="text-madera font-texto text-[1.0625rem] tracking-normal">Lo primero que conviene buscar en tu póliza</h3>
+      <h3 class="text-madera font-texto text-[1.0625rem] tracking-normal">Cinco cosas que conviene buscar en tu póliza</h3>
       <dl>
         {
-          puntos.map((p, i) => (
+          puntos.map((p) => (
             <div class="punto">
-              <span class="renglones" aria-hidden="true" style={`--a:${[92, 78, 96, 84][i]}%;--b:${[64, 88, 52, 70][i]}%`} />
               <dt><span class="marca">{p.termino}</span></dt>
-              <dd>{p.duda}</dd>
+              <dd class="duda">{p.duda}</dd>
+              <dd>{p.explica}</dd>
+              <dd class="lugar"><strong>Dónde buscarlo:</strong> {p.lugar}</dd>
             </div>
           ))
         }
@@ -44,7 +71,7 @@ const puntos = [
     padding-block: 5rem 6rem;
     background: var(--color-madera);
   }
-  /* Una hoja de póliza: la letra chica en gris y lo importante marcado al pasar. */
+  /* Una hoja de póliza con lo importante marcado al pasar. */
   .hoja {
     padding: clamp(1.5rem, 5vw, 3.25rem);
     background: var(--color-claro);
@@ -52,15 +79,13 @@ const puntos = [
     box-shadow: 0 40px 80px -20px rgb(23 18 14 / 0.6);
   }
   .punto {
-    padding-block: 1.6rem 0.4rem;
+    padding-block: 1.6rem;
   }
-  .renglones {
-    display: block;
-    height: 1.55rem;
-    margin-bottom: 1.35rem;
-    background:
-      linear-gradient(var(--color-linea) 0 0) 0 0 / var(--a) 0.42rem no-repeat,
-      linear-gradient(var(--color-linea) 0 0) 0 100% / var(--b) 0.42rem no-repeat;
+  .punto + .punto {
+    border-top: 1px solid var(--color-linea);
+  }
+  .punto:last-child {
+    padding-bottom: 0;
   }
   .marca {
     font-family: var(--font-titulo);
@@ -73,8 +98,17 @@ const puntos = [
     background: linear-gradient(var(--color-dorado) 0 0) 0 60% / 100% 78% no-repeat;
   }
   .punto dd {
-    margin-top: 0.4rem;
-    font-size: 1.125rem;
+    margin-top: 0.45rem;
+  }
+  .punto .duda {
+    margin-top: 0.7rem;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .punto .lugar {
+    margin-top: 0.6rem;
+    color: var(--color-madera);
   }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
@@ -108,7 +142,7 @@ const puntos = [
       padding-block: 8rem 9rem;
     }
     .punto {
-      padding-block: 2.2rem 0.6rem;
+      padding-block: 1.9rem;
     }
   }
 </style>

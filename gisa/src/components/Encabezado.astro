@@ -5,6 +5,7 @@ const menu = [
   { texto: 'Seguros', href: '/#seguros' },
   { texto: 'Cómo trabajamos', href: '/#como-trabajamos' },
   { texto: 'Nosotros', href: '/#nosotros' },
+  { texto: 'Reseñas', href: '/#resenas' },
   { texto: 'Preguntas', href: '/#preguntas' },
   { texto: 'Contacto', href: '/#contacto' },
 ];
@@ -14,7 +15,7 @@ const menu = [
   <div class="contenido flex h-[4.5rem] items-center justify-between gap-4 md:h-20">
     <Marca />
     <nav aria-label="Principal" class="hidden lg:block">
-      <ul class="flex items-center gap-8 font-medium">
+      <ul class="flex items-center gap-5 font-medium whitespace-nowrap xl:gap-8">
         {
           menu.map((m) => (
             <li>

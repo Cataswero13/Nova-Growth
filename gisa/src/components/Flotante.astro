@@ -230,8 +230,8 @@ import IconoWhatsapp from './IconoWhatsapp.astro';
       clip-path: none;
       font-size: 1.0625rem;
     }
-    /* En pantalla ancha nunca estorba: siempre está visible. */
-    .flotante:global(.oculto) {
+    /* En pantalla ancha no estorba al cotizador; a la reseña sí, porque su tarjeta llega a la orilla. */
+    .flotante:global(.oculto:not(.sobre-resena)) {
       transform: none;
       visibility: visible;
     }
@@ -282,10 +282,16 @@ import IconoWhatsapp from './IconoWhatsapp.astro';
   // Cuando eliges un seguro en el cotizador, este botón también habla de ese seguro.
   document.addEventListener('gisa:seguro', (e) => escribir((e as CustomEvent<string>).detail || inicial));
 
-  // En celular se retira mientras contestas el cotizador, para no tapar sus botones.
-  const formulario = document.querySelector('[data-cotizador]');
-  if (formulario)
-    new IntersectionObserver(([c]) => caja.classList.toggle('oculto', c!.isIntersecting && Boolean(ventana.hidden)), {
-      rootMargin: '-35% 0px -12% 0px',
-    }).observe(formulario);
+  // Se retira mientras llenas un formulario, para no tapar sus campos ni sus botones.
+  const enPantalla = new Set<Element>();
+  const resena = document.querySelector('[data-tarjeta-resena]');
+  const vigia = new IntersectionObserver(
+    (cambios) => {
+      cambios.forEach((c) => (c.isIntersecting ? enPantalla.add(c.target) : enPantalla.delete(c.target)));
+      caja.classList.toggle('oculto', enPantalla.size > 0 && Boolean(ventana.hidden));
+      caja.classList.toggle('sobre-resena', Boolean(resena && enPantalla.has(resena)));
+    },
+    { rootMargin: '-35% 0px -12% 0px' },
+  );
+  document.querySelectorAll('[data-cotizador], [data-tarjeta-resena]').forEach((f) => vigia.observe(f));
 </script>

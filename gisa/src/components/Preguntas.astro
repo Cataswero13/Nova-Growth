@@ -1,24 +1,87 @@
 ---
-import { preguntasFrecuentes } from '../datos.ts';
+import { baseWhatsapp, enlaceWhatsapp, mensajes, preguntasALaVista, preguntasFrecuentes, temasPreguntas } from '../datos.ts';
+import IconoWhatsapp from './IconoWhatsapp.astro';
+
+const total = preguntasFrecuentes.length;
+const claves = Object.fromEntries(temasPreguntas.map((t) => [t.id, `${t.nombre} ${t.claves}`]));
 ---
 
 <section id="preguntas" class="seccion" aria-labelledby="t-preguntas">
-  <div class="contenido grid gap-10 lg:grid-cols-[1fr_1.75fr] lg:gap-20">
-    <h2 id="t-preguntas" class="self-start lg:sticky lg:top-32">Preguntas frecuentes</h2>
-    <div class="border-madera/30 border-t">
-      {
-        preguntasFrecuentes.map((p) => (
-          <details class="pregunta group border-madera/30 border-b">
-            <summary class="flex list-none items-center justify-between gap-6 py-6 md:py-7 [&::-webkit-details-marker]:hidden">
-              <h3 class="text-[1.125rem] md:text-[1.4375rem]">{p.pregunta}</h3>
-              <svg viewBox="0 0 24 24" class="text-madera size-7 shrink-0 transition-transform duration-300 group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 4v16M4 12h16" />
-              </svg>
-            </summary>
-            <p class="max-w-[62ch] pr-10 pb-8 text-[1.125rem]">{p.respuesta}</p>
-          </details>
-        ))
+  {/* Sin JavaScript se ven todas las preguntas y se ocultan los controles. */}
+  <noscript>
+    <style>
+      [data-preguntas] .extra {
+        display: block !important;
       }
+      [data-preguntas] .controles,
+      [data-preguntas] [data-mas] {
+        display: none !important;
+      }
+    </style>
+  </noscript>
+
+  <div class="contenido grid gap-10 lg:grid-cols-[1fr_1.75fr] lg:gap-20" data-preguntas>
+    <div class="min-w-0 self-start lg:sticky lg:top-32">
+      <h2 id="t-preguntas">Preguntas frecuentes</h2>
+      <div class="controles mt-7 md:mt-9" role="search" aria-label="Preguntas frecuentes">
+        <label for="busca-pregunta" class="font-semibold">Busca tu duda</label>
+        <div class="busca mt-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path>
+          </svg>
+          <input id="busca-pregunta" type="search" placeholder="Por ejemplo: choque" autocomplete="off" maxlength="80" enterkeyhint="search" data-busca />
+        </div>
+        <div class="temas mt-4" role="group" aria-label="Temas">
+          {
+            temasPreguntas.map((t) => (
+              <button type="button" class="tema" data-tema={t.id} aria-pressed="false">
+                {t.nombre}
+              </button>
+            ))
+          }
+        </div>
+        <p class="text-madera mt-4 min-h-[1.6em]" role="status" data-cuenta></p>
+      </div>
+    </div>
+
+    <div class="min-w-0">
+      <div class="lista border-madera/30 border-t" data-lista>
+        {
+          preguntasFrecuentes.map((p, i) => (
+            <details
+              class:list={['pregunta group border-madera/30 border-b', i >= preguntasALaVista && 'extra']}
+              data-pregunta-de={p.tema}
+              data-claves={`${claves[p.tema]} ${p.claves ?? ''}`}
+            >
+              <summary class="flex list-none items-center justify-between gap-6 py-6 md:py-7 [&::-webkit-details-marker]:hidden">
+                <h3 class="text-[1.125rem] md:text-[1.4375rem]">{p.pregunta}</h3>
+                <svg viewBox="0 0 24 24" class="text-madera size-7 shrink-0 transition-transform duration-300 group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M12 4v16M4 12h16" />
+                </svg>
+              </summary>
+              <p class="max-w-[62ch] pr-10 pb-8 text-[1.125rem]">{p.respuesta}</p>
+            </details>
+          ))
+        }
+      </div>
+
+      {
+        total > preguntasALaVista && (
+          <button type="button" class="boton boton-suave mt-8 w-full sm:w-auto" aria-expanded="false" data-mas>
+            <span class="rotulo" data-mas-texto data-menos="Ver menos preguntas">Ver {total - preguntasALaVista} preguntas más</span>
+          </button>
+        )
+      }
+
+      {/* Aparece al buscar; el mensaje lleva lo que escribiste. */}
+      <div data-invita hidden>
+        <h3 class="text-[1.25rem] md:text-[1.5rem]" data-invita-titulo>No tenemos esa pregunta aquí</h3>
+        <p class="mt-3 max-w-[48ch] text-[1.125rem]">Mándale tu duda a un asesor por WhatsApp. El mensaje ya lleva lo que escribiste.</p>
+        <a class="boton boton-cobre mt-6 w-full sm:w-auto" href={enlaceWhatsapp(mensajes.duda)} target="_blank" rel="noopener" data-preguntar data-base={baseWhatsapp}>
+          <span class="celda"><IconoWhatsapp /></span>
+          <span class="rotulo">Preguntar por WhatsApp</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -43,4 +106,82 @@ import { preguntasFrecuentes } from '../datos.ts';
     text-decoration-thickness: 2px;
     text-underline-offset: 5px;
   }
+
+  /* Al inicio solo se ven las principales. */
+  .lista:not(:global(.todas)) .extra {
+    display: none;
+  }
+  .lista:global(.todas) .extra {
+    animation: entra 0.4s var(--ease-salida);
+  }
+  @keyframes entra {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  .busca {
+    position: relative;
+  }
+  .busca svg {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    width: 1.4rem;
+    height: 1.4rem;
+    translate: 0 -50%;
+    color: var(--color-madera);
+    pointer-events: none;
+  }
+  .busca input {
+    display: block;
+    width: 100%;
+    padding: 0.9rem 1rem 0.9rem 3.1rem;
+    border: 1px solid #8d7b6d;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 1.0625rem;
+  }
+  .busca input::placeholder {
+    color: #6f6055;
+    opacity: 1;
+  }
+  .busca input::-webkit-search-cancel-button {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--color-madera);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / 100% no-repeat;
+    cursor: pointer;
+  }
+  .temas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tema {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.95rem;
+    border: 1px solid rgb(92 75 64 / 0.4);
+    border-radius: 7px;
+    font-weight: 500;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .tema:hover {
+    border-color: var(--color-madera);
+    background: #fff;
+  }
+  .tema[aria-pressed='true'] {
+    border-color: var(--color-madera);
+    background: var(--color-madera);
+    color: var(--color-claro);
+  }
 </style>
+
+<script>
+  import { iniciarPreguntas } from '../lib/preguntas.ts';
+  iniciarPreguntas();
+</script>
