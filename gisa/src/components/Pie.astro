@@ -8,19 +8,39 @@ import {
   listo,
   mensajes,
   negocio,
+  redes,
 } from '../datos.ts';
+import IconoRed from './IconoRed.astro';
 ---
 
 <footer class="noche">
   <div class="contenido">
     <div class="border-cobre/30 grid gap-10 border-t py-14 md:grid-cols-[1fr_1.5fr] md:gap-16 lg:py-20">
-      <img src={negocio.logo} alt={negocio.nombre} width="1505" height="1030" loading="lazy" class="h-auto w-48 lg:w-60" />
+      <div>
+        <img src={negocio.logo} alt={negocio.nombre} width="1505" height="1030" loading="lazy" class="h-auto w-48 lg:w-60" />
+        {
+          redes.length > 0 && (
+            <div class="redes mt-6 -ml-2.5 flex flex-wrap gap-1" data-redes>
+              {redes.map((r) =>
+                listo(r.enlace) ? (
+                  <a href={r.enlace} target="_blank" rel="noopener" aria-label={`${r.nombre} de GISA`}>
+                    <IconoRed red={r.id} />
+                  </a>
+                ) : (
+                  <span aria-hidden="true">
+                    <IconoRed red={r.id} />
+                  </span>
+                ),
+              )}
+            </div>
+          )
+        }
+      </div>
       <ul class="grid content-center gap-x-10 gap-y-1 sm:grid-cols-2 [&_a]:inline-block [&_a]:py-1.5 [&_a]:underline [&_a]:decoration-cobre [&_a]:underline-offset-4">
         <li>WhatsApp: <a href={enlaceWhatsapp(mensajes.contacto)} target="_blank" rel="noopener">{negocio.whatsapp}</a></li>
         <li>Teléfono: <a href={enlaceTelefono}>{negocio.telefono}</a></li>
         <li class="sm:col-span-2">Correo: <a href={enlaceCorreo} class="[overflow-wrap:anywhere]">{negocio.correo}</a></li>
         <li class="sm:col-span-2"><a href={enlaceMapa} target="_blank" rel="noopener">{direccionCompleta}</a></li>
-        {listo(negocio.facebook) && <li><a href={negocio.facebook} target="_blank" rel="noopener">Facebook</a></li>}
       </ul>
     </div>
     {/* El espacio de abajo evita que el botón flotante tape el aviso de privacidad. */}
@@ -30,3 +50,20 @@ import {
     </div>
   </div>
 </footer>
+
+<style>
+  .redes > * {
+    display: grid;
+    place-items: center;
+    width: 2.875rem;
+    height: 2.875rem;
+    border-radius: 7px;
+    color: var(--color-cobre);
+  }
+  .redes a {
+    transition: color 0.2s;
+  }
+  .redes a:hover {
+    color: var(--color-dorado);
+  }
+</style>

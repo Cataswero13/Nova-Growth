@@ -5,7 +5,7 @@ import letraTexto from '../assets/fonts/gisa-texto.woff2?url';
 import Encabezado from '../components/Encabezado.astro';
 import Flotante from '../components/Flotante.astro';
 import Pie from '../components/Pie.astro';
-import { listo, negocio, seguros } from '../datos.ts';
+import { listo, negocio, redes, seguros } from '../datos.ts';
 
 type Props = { titulo: string; descripcion: string; indexar?: boolean };
 const { titulo, descripcion, indexar = true } = Astro.props;
@@ -14,7 +14,8 @@ const { titulo, descripcion, indexar = true } = Astro.props;
 const url = (ruta: string) => (Astro.site ? new URL(ruta, Astro.site).href : undefined);
 const canonica = url(Astro.url.pathname);
 const imagen = url('/compartir.jpg');
-const { telefono, correo, direccion, horario, facebook } = negocio;
+const { telefono, correo, direccion, horario } = negocio;
+const perfiles = redes.map((r) => r.enlace).filter(listo);
 
 const datosEstructurados = {
   '@context': 'https://schema.org',
@@ -48,7 +49,7 @@ const datosEstructurados = {
     itemOffered: { '@type': 'Service', name: `Seguro: ${s.nombre}`, description: s.protege },
   })),
   openingHours: listo(horario.google) ? horario.google : undefined,
-  sameAs: listo(facebook) ? [facebook] : undefined,
+  sameAs: perfiles.length ? perfiles : undefined,
 };
 ---
 

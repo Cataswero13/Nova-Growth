@@ -43,13 +43,23 @@ export const negocio = {
     google: '[PENDIENTE: horario para Google]', // ej. 'Mo-Fr 09:00-18:00'
   },
   cedula: '[PENDIENTE: número de cédula CNSF]',
-  facebook: '[PENDIENTE: enlace de Facebook]',
   // En tu Perfil de Empresa de Google: "Pedir reseñas" te da este enlace. Al ponerlo aparece el botón.
   resenasGoogle: '[PENDIENTE: enlace para dejar reseñas en Google]',
 
   // Solo se usa en el aviso de privacidad.
   responsable: '[PENDIENTE: nombre completo o razón social del responsable]',
 };
+
+/**
+ * Redes sociales: sus iconos salen al final de la página.
+ * Mientras falta el enlace, el icono se ve pero no se puede presionar. Al pegar el enlace completo
+ * ('https://www.facebook.com/tu-pagina') se activa solo. Si no usas una red, borra su renglón.
+ */
+export const redes: { id: 'facebook' | 'instagram' | 'tiktok'; nombre: string; enlace: string }[] = [
+  { id: 'facebook', nombre: 'Facebook', enlace: '[PENDIENTE: enlace de Facebook]' },
+  { id: 'instagram', nombre: 'Instagram', enlace: '[PENDIENTE: enlace de Instagram]' },
+  { id: 'tiktok', nombre: 'TikTok', enlace: '[PENDIENTE: enlace de TikTok]' },
+];
 
 // ------------------------------------------------------------
 // 2. SEGUROS Y PREGUNTAS DEL COTIZADOR
@@ -510,6 +520,7 @@ export function listaPendientes(): string[] {
     } else if (valor && typeof valor === 'object') Object.values(valor).forEach(buscar);
   };
   buscar(negocio);
+  buscar(redes);
   if (!aseguradoras.length) faltan.push('[PENDIENTE: aseguradoras con convenio y logos autorizados]');
   if (!resenas.length) faltan.push('[PENDIENTE: primeras reseñas reales]');
   return faltan;

@@ -75,16 +75,6 @@ const vias = [
           </div>
         )
       }
-      {
-        listo(negocio.facebook) && (
-          <div>
-            <dt>Facebook</dt>
-            <dd>
-              <a href={negocio.facebook} class="via" target="_blank" rel="noopener">{negocio.nombre}</a>
-            </dd>
-          </div>
-        )
-      }
     </dl>
     <div class="mt-9" data-mapa={mapaIncrustado} data-titulo={`Mapa: ${direccionCompleta}`}>
       <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
